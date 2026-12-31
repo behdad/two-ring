@@ -327,7 +327,7 @@ dd code { white-space: nowrap; }
 
 <div class="card" id="life">
   <h2><a href="#life" class="anchor">∞</a>Game of Life</h2>
-  <p>Conway’s <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life">Game of Life</a> is played on a board, and a Turing machine has only a tape. So this machine has its tape wound round a tube, five cells to a turn. The neighbours of a cell are then the ones 1, 4, 5 and 6 cells away, before it and after it.</p>
+  <p>Conway’s <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life">Game of Life</a> is played on a board, and a Turing machine has only a tape. So this machine has its tape wound round a <a href="#board" id="tube" title="Roll it up, or unroll it">tube</a>, five cells to a turn. The neighbours of a cell are then the ones 1, 4, 5 and 6 cells away, before it and after it.</p>
   <p>Below is the tape, unrolled. The five columns in the middle are once round the tube, and each row goes on where the one above it ends. The faded ones are what you’d see going on round: the same cells again, so there’s only one glider. Click the cells to set the board yourself.</p>
   <canvas id="board"></canvas>
   <div class="buttons"><button id="live"><svg viewBox="0 0 16 16"><path/></svg><span></span></button><button id="restart" title="Back to the start"><svg viewBox="0 0 16 16"><path d="M2 2h2.4v12H2zM14 1.5v13L5.4 8z"/></svg></button><button id="glider">Glider</button><button id="blinker">Blinker</button><button id="clear">Clear</button><span id="generation"></span></div>
@@ -886,6 +886,7 @@ const LIFE = {
   // From life.py, with a glider.
   machine: "0RA1RB2RA3RB4RA5LL6RB7RB8RA9RB_8RC3RC4RC9RC5RC5RC6RC6RC2RC7RC_0RD1RD2RD3RD4RD5RD6RD7RD8RD9RD_0RE1RE2RE3RE4RE5RE6RE7RE8RE9RE_8RF3RF4RF9RF5RF5RF6RF6RF2RF7RF_8RG3RG4RG9RG5RG5RG6RG6RG2RG7RG_8LK3LK4LK9LK5LK5LK6LK6LK2LK7LK_0LA1LA2LA3LA4LA5LA6LA7LA8LA9LA_0LH1LH2LH3LH4LH5LH6LH7LH8LH9LH_0LI1LI2LI3LI4LI5LI6LI7LI8LI9LI_0LJ1LJ2LJ3LJ4LJ5LJ6LJ7LJ8LJ9LJ_0LN1RM0LN3RM1LN5LY6RM7RM0LN9RM_0RA1RA2RA3RA4RA5RA6RA7RA8RA9RA_0LN0LO0LN0LO1LN5LY0LO1LO0LN1LO_8LP3LP4LP9LP5LP5LP6LP6LP2LP7LP_0LQ1LQ2LQ3LQ4LQ5LQ6LQ7LQ8LQ9LQ_0LR1LR2LR3LR4LR5LR6LR7LR8LR9LR_8LS3LS4LS9LS5LS5LS6LS6LS2LS7LS_8LT3LT4LT9LT5LT5LT6LT6LT2LT7LT_8RX3RX4RX9RX5RX5RX6RX6RX2RX7RX_0RN1RN2RN3RN4RN5RN6RN7RN8RN9RN_0RU1RU2RU3RU4RU5RU6RU7RU8RU9RU_0RV1RV2RV3RV4RV5RV6RV7RV8RV9RV_0RW1RW2RW3RW4RW5RW6RW7RW8RW9RW_0RM1RZ2RZ3RZ4RZ5RZ6RZ7RZ8RZ9RZ_0LN0LN0LN0LN0LN0LN0LN0LN0LN0LN:05>00000000000000000000000000010000010011100000000000000000000000000000000000000000000500000000",
   turn: 5, first: 17, rows: 7, columns: 25,         // cells
+  more: 2,                                          // rows above and below, seen only on the tube
   every: 220,                                       // milliseconds
 };
 const NO_LIFE = LIFE.machine.replace(/>.*/, tape => tape.replaceAll("1", "0"));
@@ -901,37 +902,124 @@ const pace = () => PACES.get(lifeLine) || PACES.get(LIFE.machine);
 const lastOfLife = () => 8 * pace().generation;
 let lifeLine = LIFE.machine, life = 0, living, lifeIsSlow = false;
 const boards = new Map();                           // by how many steps
+const sheet = element("canvas");                    // the tape in rows, as it is now
 function showLife() {
   const board = $("board"), sharp = Math.ceil(devicePixelRatio), tile = Math.max(1, Math.round(board.clientWidth * sharp / LIFE.columns));
   if (board.width !== tile * LIFE.columns) {
     board.width = tile * LIFE.columns;
     board.height = tile * LIFE.rows;
+  }
+  const size = rolled ? Math.min(100, TUBE.zoom * tile) : tile, rows = LIFE.rows + 2 * LIFE.more;
+  if (sheet.width !== size * LIFE.columns) {
+    sheet.width = size * LIFE.columns;
+    sheet.height = size * rows;
     boards.clear();
   }
   if (!boards.has(life)) {
-    const tape = element("canvas"), rows = element("canvas");
-    tape.width = cellsIn(lifeLine) * tile;
-    tape.height = tile;
-    const pen = tape.getContext("2d"), size = tile / TILE_WIDTH;
-    pen.scale(size / 100, size / 100);
+    const tape = element("canvas"), pen = tape.getContext("2d"), scale = size / TILE_WIDTH / 100;
+    tape.width = ((rows - 1) * LIFE.turn + LIFE.columns) * size;
+    tape.height = size;
+    pen.translate(-(LIFE.first - LIFE.more * LIFE.turn) * size, 0);
+    pen.scale(scale, scale);
     pen.font = '100px "Two Ring"';
     pen.fillText(lifeLine + ".".repeat(life), -(lifeLine.indexOf(":") + 1) * LETTER_WIDTH * 100, .9 * TILE_WIDTH * 100);
-    rows.width = board.width;
-    rows.height = board.height;
-    for (let row = 0; row < LIFE.rows; row++) rows.getContext("2d").drawImage(tape, -(LIFE.first + row * LIFE.turn) * tile, row * tile);
-    const fade = rows.getContext("2d"), side = (LIFE.columns - LIFE.turn) / 2 * tile;           // all but once round the tube
-    fade.fillStyle = "#ffffffa8";
-    fade.fillRect(0, 0, side, rows.height);
-    fade.fillRect(rows.width - side, 0, side, rows.height);
-    boards.set(life, rows);
+    boards.set(life, tape);
   }
-  const pen = board.getContext("2d");
-  pen.clearRect(0, 0, board.width, board.height);
-  pen.drawImage(boards.get(life), 0, 0);
+  const pen = sheet.getContext("2d"), side = (LIFE.columns - LIFE.turn) / 2 * size;
+  pen.fillStyle = "#fff";
+  pen.fillRect(0, 0, sheet.width, sheet.height);
+  for (let row = 0; row < rows; row++) pen.drawImage(boards.get(life), -row * LIFE.turn * size, row * size);
+  pen.fillStyle = "#ffffffa8";                      // all but once round the tube
+  pen.fillRect(0, 0, side, sheet.height);
+  pen.fillRect(sheet.width - side, 0, side, sheet.height);
+  drawBoard();
   const steps = `${life.toLocaleString("en")} steps`;            // how long a generation takes depends on what's there
   $("generation").textContent = PACES.has(lifeLine) ? `Generation ${Math.floor(life / pace().generation)}, ${steps}` : steps;
   $("live").querySelector("path").setAttribute("d", living ? "M3 2h3.6v12H3zM9.4 2H13v12H9.4z" : "M3 1.5v13L14 8z");
   $("live").querySelector("span").textContent = living ? "Pause" : "Play";
+}
+function drawBoard() {
+  const board = $("board"), pen = board.getContext("2d");
+  pen.resetTransform();
+  pen.clearRect(0, 0, board.width, board.height);
+  if (rolled) drawTube(pen);
+  else pen.drawImage(sheet, 0, -LIFE.more * sheet.width / LIFE.columns);
+}
+
+// And rolled up: the same rows, bent till the ends of each meet those of its neighbours.
+const TUBE = {
+  radius: LIFE.turn / 2 / Math.PI,                  // in cells, as all of this
+  slices: 6,                                        // to a cell, each of them flat
+  tilt: .35, zoom: 2,                               // when it's lying down
+  roll: 1600, round: 12000,                         // milliseconds
+};
+let rolled = 0, unrolls = false, turned = 0;        // from 0, flat, to 1; and by what angle
+let slices = [];                                    // as they're drawn, those at the back first
+const ease = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+function drawTube(pen) {
+  const board = pen.canvas, size = sheet.width / LIFE.columns, width = size / TUBE.slices, middle = LIFE.columns / 2;
+  const curl = ease(rolled / .7), lie = ease((rolled - .4) / .6), tilt = TUBE.tilt * lie, radius = TUBE.radius / curl;
+  const scale = board.width / LIFE.columns * (1 + (TUBE.zoom - 1) * lie);
+  const whole = new DOMMatrix().translate(board.width / 2, board.height / 2).rotate(-90 * lie).scale(scale);
+  const place = x => {                              // of the top of the rows, so far from the middle
+    const angle = x / radius + turned * curl, z = radius * (Math.cos(angle) - 1) + TUBE.radius * lie;
+    const y = curl * x / LIFE.turn - LIFE.rows / 2 - LIFE.more;                // a turn is a row further down
+    return { angle, x: radius * Math.sin(angle), y: y * Math.cos(tilt) + z * Math.sin(tilt), z };
+  };
+  slices = [];
+  for (let i = 0; i < LIFE.columns * TUBE.slices; i++) {
+    const x = i / TUBE.slices - middle, isOnce = Math.abs(x + .5 / TUBE.slices) < LIFE.turn / 2;
+    if (curl === 1 && !isOnce) continue;            // they're all behind the others
+    const from = place(x), to = place(x + 1 / TUBE.slices), facing = Math.cos((from.angle + to.angle) / 2);
+    const matrix = whole.multiply(new DOMMatrix([(to.x - from.x) / width, (to.y - from.y) / width, 0, Math.cos(tilt) / size, from.x, from.y]));
+    slices.push({ i, isOnce, facing, matrix, z: from.z + to.z + (isOnce ? curl : 0) });
+  }
+  slices.sort((a, b) => a.z - b.z);
+  for (const { i, isOnce, facing, matrix } of slices) {
+    const box = [-.05 * width, 0, 1.1 * width, sheet.height];                  // a bit more, for no lines between them
+    pen.setTransform(matrix);
+    pen.globalAlpha = isOnce ? 1 : 1 - ease((curl - .7) / .3);
+    pen.drawImage(sheet, i * width, 0, width, sheet.height, ...box);
+    pen.fillStyle = `rgb(70 20 30 / ${curl * (facing < 0 ? .45 : .4 * (1 - facing))})`;
+    pen.fillRect(...box);
+  }
+  pen.globalAlpha = 1;
+}
+let lastTurn;
+function turnTube(now) {
+  const passed = Math.min(50, now - lastTurn);      // it waits while the font draws
+  lastTurn = now;
+  if (unrolls) rolled = Math.max(0, rolled - passed / TUBE.roll);
+  else if (rolled < 1) rolled = Math.min(1, rolled + passed / TUBE.roll);
+  else turned = (turned + passed / TUBE.round * 2 * Math.PI) % (2 * Math.PI);
+  if (!rolled) return showLife();
+  drawBoard();
+  requestAnimationFrame(turnTube);
+}
+$("tube").onclick = event => {
+  event.preventDefault();
+  if (rolled) {
+    unrolls = !unrolls;
+    if (turned > Math.PI) turned -= 2 * Math.PI;    // the short way back
+    return;
+  }
+  unrolls = false;
+  turned = 0;
+  rolled = 1e-6;
+  showLife();
+  $("board").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  lastTurn = performance.now();
+  requestAnimationFrame(turnTube);
+};
+// The cell there, if any.
+function cellAt(x, y) {
+  const size = sheet.width / LIFE.columns;
+  if (!rolled) return Math.floor(y / size) * LIFE.turn + Math.floor(x / size);
+  if (rolled < 1) return;
+  for (const { i, matrix } of slices.toReversed()) {
+    const at = matrix.inverse().transformPoint(new DOMPoint(x, y));
+    if (at.x >= 0 && at.x < size / TUBE.slices && at.y >= 0 && at.y < sheet.height) return (Math.floor(at.y / size) - LIFE.more) * LIFE.turn + Math.floor(i / TUBE.slices);
+  }
 }
 function live() {
   const start = performance.now(), step = lifeIsSlow ? pace().generation : pace().steps;       // then only whole generations
@@ -962,8 +1050,8 @@ $("blinker").onclick = () => setLife(BLINKER);
 $("clear").onclick = () => setLife(NO_LIFE);
 $("board").onclick = event => {
   const { left, top, width, height } = $("board").getBoundingClientRect();
-  const column = Math.floor((event.clientX - left) / width * LIFE.columns), row = Math.floor((event.clientY - top) / height * LIFE.rows);
-  setLife(turnOver(lifeLine, row * LIFE.turn + column));
+  const cell = cellAt((event.clientX - left) / width * $("board").width, (event.clientY - top) / height * $("board").height);
+  if (cell !== undefined) setLife(turnOver(lifeLine, cell));
 };
 $("to-input").onclick = event => {
   event.preventDefault();
