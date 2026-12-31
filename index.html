@@ -180,7 +180,7 @@ dd { margin: 0; }
   <p>In Chrome and Firefox it’s been tried. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
 
   <h3>Is this new?</h3>
-  <p>The idea is from 2015. The talk <a href="/doc/#universal-shaping">Universal Shaping</a> showed that GSUB is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
+  <p>The idea is from 2015. The talk <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a> showed that GSUB is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
   <p>In 2019 there was the <a href="https://litherum.blogspot.com/2019/03/addition-font.html">Addition Font</a>, which made the rounds as <a href="https://news.ycombinator.com/item?id=19358255">“Proving the Turing Completeness of Fonts”</a>. It makes the case that GSUB has what it takes, but what it shows is a font that adds two numbers, in a HarfBuzz with its limit on depth taken out. Adding takes much less than a Turing machine, so that alone shows neither Turing completeness nor universality.</p>
 
   <h3>What is it good for?</h3>
@@ -188,7 +188,7 @@ dd { margin: 0; }
 </div>
 
 <footer>For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari has a shaper of its own, and hasn’t been tried.<br>
-<a href="dist/TwoRing.ttf?v=e105e7f458">The font</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
+<a href="dist/TwoRing.ttf?v=e105e7f458">The font</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
 </main>
 
 <script>

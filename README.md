@@ -23,7 +23,7 @@ hang a program or use up its memory.
 where `GSUB` was shown to be Turing complete.)
 
 [small]: https://mural.maynoothuniversity.ie/id/eprint/12416/
-[talk]: https://behdad.org/doc/universal-shaping-slides.pdf
+[talk]: https://behdad.org/doc/?slide=31#universal-shaping
 
 ## What to type
 
