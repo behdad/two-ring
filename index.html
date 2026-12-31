@@ -15,17 +15,17 @@
 :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 18px/1.5 "PT Sans", sans-serif; }
-main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
+main { max-width: 940px; margin: 0 auto; padding: 28px 20px 60px; }
 h1 { font: 400 52px/1.1 Anton, sans-serif; color: var(--accent); margin: 0 0 12px; letter-spacing: .5px; }
 h2 { font: 600 24px/1.3 Aleo, serif; margin: 0 0 4px; }
 h3 { font: 600 19px/1.3 Aleo, serif; margin: 26px 0 6px; }
-p { margin: 0 0 12px; max-width: 46em; }
+p { margin: 0 0 12px; }
 a { color: var(--link); }
 .whole { white-space: nowrap; }
 /* In the text, a machine is to be read and not run: ccmp is the feature that the font's rules are in. */
 code { font: 17px "Two Ring", monospace; font-feature-settings: "ccmp" 0; background: var(--tint); border-radius: 4px; padding: 1px 5px; }
 h2 code, h3 code, th code { font-size: inherit; font-weight: 400; }
-ol, ul { margin: 0 0 12px; padding-left: 1.4em; max-width: 46em; }
+ol, ul { margin: 0 0 12px; padding-left: 1.4em; }
 li { margin-bottom: 8px; }
 header { display: flow-root; }
 header p { text-wrap: pretty; }
@@ -118,6 +118,7 @@ summary h2 svg { margin-right: 8px; }
 /* How to use it */
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
 dd { margin: 0; }
+dd code { white-space: nowrap; }
 #key { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; font-size: 15px; line-height: 1.2; color: var(--quiet); text-align: center; }
 #key .tape { display: block; }
 .walk { border-collapse: collapse; }
@@ -207,9 +208,12 @@ dd { margin: 0; }
   <dl>
     <dt><code>1RB</code></dt><dd>A rule: write 1, move right (or L, left), go on in state B.</dd>
     <dt><code>1RB1LB</code></dt><dd>A state: its rule for reading 0, then for 1 (then for 2, and on to 9).</dd>
-    <dt><code>_</code></dt><dd>Between states: A, B, C, up to Z. The machine starts in A. A state with no rules, or a rule of <code>---</code>, stops it.</dd>
+    <dt><code>_</code></dt><dd>Between one state and the next. They’re A, B, C and on, up to Z, in the order they’re typed. The machine starts in A. It stops in any state that has no rules, usually called Z.</dd>
+    <dt><code>---</code></dt><dd>No rule: it’s in the place of one, as long as one, and the machine stops if it gets there. In Sort, C is <code>------1LD</code>: nothing for 0, nothing for 1, and a rule for 2.</dd>
     <dt>: then 0 to 9</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.</dd>
-    <dt>. or !</dt><dd>Each dot at the end is one step. They’re shown eight to a letter, as in Braille, and those left once the machine has stopped aren’t. <b>!!</b> runs till the machine stops, and a single <b>!</b> does too, but for 512 steps at most.</dd>
+    <dt>. (dots)</dt><dd>One step for each. They’re shown eight to a letter, as in Braille, and those left once the machine has stopped aren’t.</dd>
+    <dt>!</dt><dd>Run it, but for 512 steps at most. If it stops by then there’s a green square, and if not, you see how far it got. This is the one to use for most machines.</dd>
+    <dt>!!</dt><dd>Run it with no limit, for a machine that takes more than 512 steps and does stop. If it never stops, nor does the font: HarfBuzz cuts it off in the middle of its work, and what you see is <a href="#nonsense">nonsense</a>.</dd>
   </dl>
 
   <h3>What you see</h3>
@@ -234,7 +238,7 @@ dd { margin: 0; }
   <h3>How far it goes</h3>
   <ul>
     <li>26 states, A to Z, and 10 symbols, 0 to 9.</li>
-    <li><b>!!</b> runs the machine till it stops, however long that takes. The font puts no limit to it, but HarfBuzz does, by the length of the line. In Chrome <code>1RB0LA---_0RB1RB2LA:20000000&gt;02!!</code>, which counts to 255 in binary, gets to its end, after 1,012 steps. With 400 more 0s at the end of the tape, one like it can take 16,000. A machine that never stops makes <a href="#nonsense">nonsense</a> of it.</li>
+    <li>With <b>!!</b> the font has no limit, but HarfBuzz does, by the length of the line. In Chrome <code>1RB0LA---_0RB1RB2LA:20000000&gt;02!!</code>, which counts to 255 in binary, gets to its end, after 1,012 steps; with a single <b>!</b> it’s cut short at 512. With 400 more 0s at the end of the tape, one like it can take 16,000. A machine that never stops makes <a href="#nonsense">nonsense</a> of it.</li>
     <li>A single <b>!</b> is careful. It ends after 512 steps, or with 48 cells more than are typed, so there’s always something to see. With dots, in Chrome, some 3,000 steps when the tape keeps growing to the right or the head goes from end to end, and 12,000 or more on a short tape.</li>
   </ul>
 
