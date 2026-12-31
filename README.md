@@ -7,9 +7,10 @@ font runs it.  Try it: <https://behdad.org/two-ring/>
 
 Set in Two Ring, that line is a four-state Busy Beaver, and its tape as the
 machine leaves it, 107 steps later.  Change the rules and it's another
-machine.  It's all in the font's `GSUB` table, which HarfBuzz runs as it
-shapes the text.  (There's a second font, Two Ring AAT, that is [a simulator in a
-`morx` table](#a-simulator-in-morx): any machine, but 480 steps and no more.)
+machine.  It's all in the font's `GSUB` table, a part of OpenType Layout, which
+HarfBuzz runs as it shapes the text.  (There's a second font, Two Ring AAT, that is [a simulator
+in `morx`](#a-simulator-in-aats-morx), a table of Apple Advanced Typography: any machine, but 480
+steps and no more.)
 
 It's universal as the machine isn't in the font, but in the text, and as it runs
 for as long as that machine does: nothing in the font ends the loop.  It has
@@ -43,7 +44,7 @@ where `GSUB` was shown to be Turing complete.)
 
 ## How it works
 
-This is the `GSUB` font.
+This is the `GSUB` font, so OpenType Layout.
 
 1. Each typed rule is tagged with the state and symbol it's for.
 2. The colon puts in the head and two stacks: the tape left of the head,
@@ -100,7 +101,7 @@ and `HB_BUFFER_MAX_LEN_MIN` raised, and `max_ops`, an `int`, made a `long long`.
 file ran `1RB2LA1RA1RA_1LB1LA3RB1RZ:!!`, the Busy Beaver of two states and four symbols, to
 its end: 3,932,964 steps, and 2,050 cells, all as they should be.
 
-## A simulator in morx
+## A simulator in AAT's `morx`
 
 Two Ring AAT takes the same lines, and any machine, but only for 480 steps.  They're in the font one
 by one, so **it isn't universal**: with all of HarfBuzz's limits lifted it would still end there.
@@ -153,6 +154,17 @@ text: mark `c`, put `a b` in before it, and then `X` at the mark, and HarfBuzz m
 
 [tweet]: https://x.com/behdadesfahbod/status/958065026262183936
 
+## Next to llama.ttf and the like
+
+Two Ring is a standard OpenType font, and needs nothing but a shaper that does OpenType Layout.
+`ots-sanitize`, of the [OpenType Sanitizer](https://github.com/khaledhosny/ots), passes it with all of its
+tables, `GSUB` included.  (Chrome lets that one through unchecked, so that the font works there wouldn't tell.)
+
+[llama.ttf](https://github.com/fuglede/llama.ttf) and
+[translate.ttf](https://bjia56.github.io/ai/translate-ttf-a-translation-engine-in-your-font) do a lot more, but
+with a program: they have WebAssembly code in a `Wasm` table, for a shaper in HarfBuzz that's experimental, in
+no standard, and not there unless HarfBuzz is built with it.  For this exercise that would be cheating.
+
 ## Before this
 
 The talk of 2015 has a Turing machine written in `GSUB` rules, one machine at a
@@ -173,9 +185,9 @@ It's Python, and writes the tables with [fontTools](https://github.com/fonttools
 
 | | |
 |---|---|
-| `machine.py` | the Turing machine, as GSUB rules: the one to read |
+| `machine.py` | the Turing machine, as `GSUB` rules: the one to read |
 | `glyphs.py`  | the glyphs it works with, and how the line looks as it runs |
-| `layout.py`  | a small vocabulary to write GSUB rules in |
+| `layout.py`  | a small vocabulary to write `GSUB` rules in |
 | `tiles.py`   | the drawings and colours of the tape |
 | `aat_machine.py` | the simulator, as `morx` state machines |
 | `aat_glyphs.py`  | the glyphs that one works with |
