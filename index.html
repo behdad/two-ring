@@ -84,6 +84,7 @@ button.chosen:hover { background: var(--dark); }
 .joined button:last-child { border-radius: 0 8px 8px 0; }
 #stepper { flex-wrap: wrap; gap: 8px; }
 #stepper[hidden] { display: none; }
+#play { min-width: 91px; }                          /* the same for Play and for Pause */
 .clock svg { width: 15px; height: 15px; fill: currentColor; }
 #steps { color: var(--quiet); }
 .card > details { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -114,6 +115,10 @@ summary h2 svg { margin-right: 8px; }
   #copy, #link { order: 2; }
   #machines { flex-wrap: nowrap; overflow-x: auto; margin-right: -20px; padding-right: 20px; scrollbar-width: none; }
   #machines button { flex: none; }
+}
+@media (max-width: 440px) {
+  #stepper svg { display: none; }
+  #play { min-width: 57px; }
 }
 
 /* A line of which only the tape is seen: the rules before it, and the dots after, are there but out of sight. */
@@ -193,6 +198,7 @@ dd code { white-space: nowrap; }
     <div id="stepper">
       <button id="start" title="Back to the start: no dots"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM14 2.5v11L6 8z"/></svg>Start</button>
       <button id="less" title="One step back: a dot less"><svg viewBox="0 0 16 16"><path d="M9.5 2.5v11L1.5 8zM11 2.5h2.5v11H11z"/></svg>Back</button>
+      <button id="play" title="One step after another: a dot more, ten times a second"><svg viewBox="0 0 16 16"><path/></svg><span></span></button>
       <button id="more" title="One step: a dot more"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM6.5 2.5v11l8-5.5z"/></svg>Step</button>
       <span id="steps"></span>
     </div>
@@ -222,7 +228,7 @@ dd code { white-space: nowrap; }
 
 <div class="card" id="use">
   <h2><a href="#use" class="anchor">∞</a>How to use it</h2>
-  <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there, or <b>!!</b> for a preset that takes more than 512 steps. Debug is for the dots: Step adds one, and the machine takes one more step; Back takes one off, and Start all of them. Under those are two sections to open and close: the tape after every step, and the machine’s rules, drawn.</p>
+  <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there, or <b>!!</b> for a preset that takes more than 512 steps. Debug is for the dots: Step adds one, and the machine takes one more step; Back takes one off, and Start all of them. Play adds one after another, ten a second, till you pause it. It can’t tell when the machine has stopped, as only the font knows that, so by itself it ends after 512. Under those are two sections to open and close: the tape after every step, and the machine’s rules, drawn.</p>
 
   <h3 id="type"><a href="#type" class="anchor">∞</a>What to type</h3>
   <dl>
@@ -487,6 +493,10 @@ function remember(text, isPreset) {
   }, 400);
 }
 
+function isLong(machine) {
+  return cellsIn(machine) > 100;
+}
+
 function cellsIn(machine) {
   return Math.max(1, machine.slice(machine.indexOf(":") + 1).replace(">", "").length);
 }
@@ -541,9 +551,16 @@ function showHistory(machine, first, count = past.count) {
 }
 
 function setLine(text) {
+  pause();
+  put(text);
+}
+
+function put(text) {
+  const { machine, clock } = split(text), stepping = split(line.value).machine === machine && !clock.includes("!"), at = line.scrollLeft;
   line.value = text;
   show();
-  scrollToTape();
+  if (stepping && isLong(machine)) line.scrollLeft = at;            // it's where you've gone to look
+  else scrollToTape();
 }
 
 function clockToRun(machine) {
@@ -556,12 +573,36 @@ function setClock(change) {
   setLine(machine + change(clock));
 }
 
-// Of a long line, the end is the part to see; but of a very long tape, its start.
+// Of a long line, the end is the part to see; but with dots, or of a very long tape, the tape is, from its start.
 function scrollToTape() {
-  const { machine } = split(line.value), letter = LETTER_WIDTH * parseFloat(getComputedStyle(line).fontSize);
-  line.scrollLeft = cellsIn(machine) > 100 ? machine.indexOf(":") * letter : line.scrollWidth;
+  const { machine, clock } = split(line.value), letter = LETTER_WIDTH * parseFloat(getComputedStyle(line).fontSize);
+  const end = line.scrollWidth - line.clientWidth, start = machine.indexOf(":") * letter;
+  line.scrollLeft = clock.includes("!") && !isLong(machine) ? end : Math.min(start, end);
 }
 
+// Play types the dots for you.  Whether the machine has stopped is for the font to know, so it goes on for as many steps as
+// a ! is good for.
+const PLAY = { steps: 512, every: 100 };            // in milliseconds
+let playing = 0;
+function showPlaying() {
+  $("play").querySelector("path").setAttribute("d", playing ? "M3 2h3.6v12H3zM9.4 2H13v12H9.4z" : "M3 1.5v13L14 8z");
+  $("play").querySelector("span").textContent = playing ? "Pause" : "Play";
+}
+function pause() {
+  clearInterval(playing);
+  playing = 0;
+  showPlaying();
+}
+function play() {
+  let left = PLAY.steps;
+  const step = () => { put(line.value + "."); if (--left === 0) pause(); };
+  playing = setInterval(step, PLAY.every);
+  showPlaying();
+  step();
+}
+showPlaying();
+
+$("play").onclick = () => playing ? pause() : play();
 $("run").onclick = () => setClock(() => clockToRun(split(line.value).machine));
 $("debug").onclick = () => setClock(clock => clock.replace(/!/g, ""));
 $("more").onclick = () => setClock(clock => clock + ".");
@@ -749,7 +790,7 @@ for (const count of COUNTS) {
   button.onclick = () => showHistory(past.machine, past.first - past.first % count, count);
   $("counts").querySelector(".joined").append(button);
 }
-line.oninput = show;
+line.oninput = () => { pause(); show(); };
 line.onkeydown = event => { if (event.key === "Enter") event.preventDefault(); };
 
 for (const [name, machine, whatItDoes] of MACHINES) {
