@@ -33,13 +33,17 @@ hang a program or use up its memory.
 
 [small]: https://mural.maynoothuniversity.ie/id/eprint/12416/
 [talk]: https://behdad.org/doc/?slide=31#universal-shaping
+[format]: https://www.sligocki.com/2022/10/09/standard-tm-format.html
 
 ## What to type
 
-- **Rules**, as the Busy Beaver people write them: `1RB` is write 1, move
+- **Rules**, in the [Standard TM Text Format][format], the one Busy Beaver hunters
+  share their machines in, so one from [bbchallenge.org](https://bbchallenge.org/)
+  can be pasted as it is, with `:!` after it.  `1RB` is write 1, move
   right, go on in state B.  A state is its rule for each symbol, 0 first;
   `_` goes between states.  It starts in A.  A state with no rules of its own
-  stops the machine, as does a rule `---`.
+  stops the machine, as does a rule `---`.  Beyond the standard, a state can leave out the
+  rules at its end if they'd all be `---`, and Z can have rules too.
 - **`:`**, then the tape, 0 to 9, blank (0) as far as it has to go; a `>`
   goes before the cell to start on.
 - **The clock:** each `.` at the end is one step.  They're shown eight to a glyph, as in
