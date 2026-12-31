@@ -4,7 +4,7 @@ A universal Turing machine that is a font: type a Turing machine, and the
 font runs it.  Try it: <https://behdad.org/two-ring/>
 
 By [Behdad Esfahbod](https://behdad.org/).  In 2015 I showed that fonts can do this, in my talk
-[Universal Shaping][talk].  That was a proof on slides.  This is the font.
+[Universal Shaping][talk].  That was a proof on slides.  This is the font, made with Claude.
 
     1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000!
 
