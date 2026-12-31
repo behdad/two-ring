@@ -29,8 +29,8 @@ footer { margin-top: 24px; font-size: 16px; color: var(--quiet); }
 
 /* The machine, and its buttons */
 #line {
-  display: block; width: 100%; height: 78px; padding: 12px 14px; resize: none; overflow: auto hidden; white-space: pre;
-  font: 26px/1.5 "Two Ring", monospace; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px;
+  display: block; width: 100%; height: 66px; padding: 12px 14px; resize: none; overflow: auto hidden; white-space: pre;
+  font: 20px/1.5 "Two Ring", monospace; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px;
 }
 #line:focus { outline: 2px solid #c84e4e66; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; align-items: center; }
@@ -40,6 +40,8 @@ button.chosen, .clock button { background: var(--accent); color: #fff; }
 button.chosen:hover, .clock button:hover { background: var(--dark); }
 .clock button { display: flex; align-items: center; gap: 7px; }
 .clock button:disabled { opacity: .4; cursor: default; background: var(--accent); }
+.clock #copy { margin-left: auto; background: var(--tint); color: var(--dark); }
+.clock #copy:hover { background: #f6dada; }
 .clock svg { width: 15px; height: 15px; fill: currentColor; }
 #steps { color: var(--quiet); }
 
@@ -89,6 +91,7 @@ dd { margin: 0; }
     <button id="more" title="One step: a dot more"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM6.5 2.5v11l8-5.5z"/></svg>Step</button>
     <button id="run" title="All the way: a !"><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>Run</button>
     <span id="steps"></span>
+    <button id="copy" title="Copy the line as it’s typed: rules, tape and dots"><svg viewBox="0 0 16 16"><path d="M5 1h9v10h-2.5V3.5H5zM2 5h8v10H2z"/></svg><span>Copy text</span></button>
   </div>
   <div class="buttons" id="machines"></div>
 </div>
@@ -345,6 +348,12 @@ $("more").onclick = () => setClock(clock => clock.replace(/!/g, "") + ".");
 $("less").onclick = () => setClock(clock => clock.slice(0, -1));
 $("run").onclick = () => setClock(() => "!");
 $("start").onclick = () => setClock(() => "");
+$("copy").onclick = async () => {
+  await navigator.clipboard.writeText(line.value);
+  const label = $("copy").querySelector("span");
+  label.textContent = "Copied";
+  setTimeout(() => label.textContent = "Copy text", 1500);
+};
 line.oninput = () => { rows = ROWS; show(); };
 line.onkeydown = event => { if (event.key === "Enter") event.preventDefault(); };
 
