@@ -311,8 +311,9 @@ dd { margin: 0; }
   <h3 id="nonsense">Why do I see nonsense, or nothing?</h3>
   <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
 
-  <h3>What about a machine that never stops?</h3>
-  <p>It stops with the dots, and then its disc is still red, with no green square. That can mean it never will, or that it needs more steps, and there’s no telling which in general: that’s the halting problem. With <b>!!</b> it goes on till HarfBuzz has had enough, and that’s nonsense.</p>
+  <h3 id="halting">Do all machines stop?</h3>
+  <p>No. A machine stops, or <i>halts</i>, when it has no rule for what to do next: it’s in a state such as Z, that has none, or at a rule of <code>---</code>. Then its disc turns green, and there’s a green square at the end of the line. Sort, 3 + 4 and the Busy Beavers all do. The two that count never do, as there’s always a next number.</p>
+  <p>So a <b>!</b> gives up after 512 steps, or sooner if the machine needs a lot more tape, and dots run out. Then the disc is still red, with no green square. That can mean that the machine never stops, or only that it needs more steps, and there’s no way to tell which for every machine there is. That’s the <a href="https://en.wikipedia.org/wiki/Halting_problem">halting problem</a>, which Turing showed in 1936 can’t be solved. With <b>!!</b> it goes on till HarfBuzz has had enough, and then what’s drawn is nonsense.</p>
 
   <h3>Where does it work?</h3>
   <p>It’s been tried in Chrome and Firefox. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
