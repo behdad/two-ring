@@ -20,7 +20,8 @@ TILE = .8                       # a tile's width and height, with the gap around
 GAP = .03
 BOTTOM = -.08                   # below the baseline
 STOP = .4                       # the stop sign, a square
-DOT = .1                        # one of nine in a glyph
+DOT = .125                      # one of nine in a glyph, a small square
+DOTS_FROM = .05                 # from the left and from the baseline: so they're in the middle of the tiles' height
 FRAME = .05                     # its line, where there are no colours
 DISC_RADIUS = .33
 LETTER_SCALE = .72
@@ -120,21 +121,18 @@ def draw_stop_sign(font):
 
 def draw_dots(font):
     """One to nine dots in the width of a letter, three to a row, from the bottom up: as far apart up as across, and as
-    from one letter to the next."""
-    glyf, hmtx = font["glyf"], font["hmtx"]
+    from one letter to the next.  At 20 pixels to the em, on a screen of two to the pixel, they fill whole ones."""
+    glyf, hmtx, em = font["glyf"], font["hmtx"], font["head"].unitsPerEm
     width = hmtx[typed["."]][0]
-    size, corner = int(DOT * font["head"].unitsPerEm), .45          # nearly round
+    size, start, apart = int(DOT * em), int(DOTS_FROM * em), width // 3
     for count, name in dots.items():
         pen = TTGlyphPen(None)
         for i in range(count):
             row, column = divmod(i, 3)
-            x, y = int((column + .5) * width / 3 - size / 2), int(row * width / 3)
-            cut = int(size * (1 - corner) / 2)
-            corners = [(x, y + cut), (x, y + size - cut), (x + cut, y + size), (x + size - cut, y + size),
-                       (x + size, y + size - cut), (x + size, y + cut), (x + size - cut, y), (x + cut, y)]
-            pen.moveTo(corners[0])
-            for corner_at in corners[1:]:
-                pen.lineTo(corner_at)
+            x, y = start + column * apart, start + row * apart
+            pen.moveTo((x, y))
+            for corner in [(x, y + size), (x + size, y + size), (x + size, y)]:
+                pen.lineTo(corner)
             pen.closePath()
         glyf[name] = pen.glyph()
         glyf[name].recalcBounds(glyf)

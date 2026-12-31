@@ -27,7 +27,7 @@ from glyphs import marks, nothing, ordinary, stop_sign, typed
 from tiles import add_colours, draw_dots, draw_head, draw_stop_sign, draw_tiles
 
 HERE = Path(__file__).parent
-VERSION = "1.000"
+VERSION = "1.100"
 PT_MONO = Path("~/google-fonts/ofl/ptmono/PTM55FT.ttf").expanduser()
 DIST = HERE / "dist"
 
