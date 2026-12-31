@@ -53,9 +53,10 @@ button.chosen:hover { background: var(--dark); }
 .clock button { display: flex; align-items: center; gap: 7px; }
 .clock button:disabled { opacity: .4; cursor: default; background: var(--tint); }
 .clock #copy { margin-left: auto; }
-#modes, #stepper { display: flex; align-items: center; }
-#modes :first-child { border-radius: 8px 0 0 8px; }
-#modes :last-child { border-radius: 0 8px 8px 0; }
+#stepper, .joined { display: flex; align-items: center; }
+.joined button { border-radius: 0; }
+.joined button:first-child { border-radius: 8px 0 0 8px; }
+.joined button:last-child { border-radius: 0 8px 8px 0; }
 #stepper { flex-wrap: wrap; gap: 8px; }
 #stepper[hidden] { display: none; }
 .clock svg { width: 15px; height: 15px; fill: currentColor; }
@@ -71,16 +72,19 @@ button.chosen:hover { background: var(--dark); }
 /* A line of which only the tape is seen: the rules before it, and the dots after, are there but out of sight. */
 .tape { display: inline-block; height: .8em; overflow: hidden; white-space: pre; font: 20px/.8 "Two Ring", monospace; }
 .tape span { display: inline-block; line-height: .8em; }
-#pages { display: grid; grid-template-columns: auto minmax(0, max-content); gap: 8px 10px; width: fit-content; max-width: 100%; margin-top: 14px; font-size: 25px; line-height: .8; }
-#pages button { grid-column: 2; display: flex; justify-content: center; padding: 5px; }
-#pages button:disabled { opacity: .4; cursor: default; background: var(--tint); }
+#counts { margin: 12px 0 0; color: var(--quiet); }
+#pages { width: fit-content; max-width: 100%; margin-top: 12px; }
+#pages > button { display: flex; justify-content: center; width: 100%; padding: 5px; }
+#pages > button:disabled { opacity: .4; cursor: default; background: var(--tint); }
 #pages svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; }
-#numbers div { height: .8em; display: flex; align-items: center; justify-content: flex-end; color: var(--quiet); }
-#numbers { min-width: 24px; }
-#numbers span { font-size: 14px; }
-@media (max-width: 560px) { #pages { font-size: 17.5px; } }
-#history { overflow-x: auto; }
-#history .tape { display: block; font-size: inherit; }
+#history { margin: 8px 0; font-size: 25px; line-height: .8; overflow-x: auto; column-gap: 26px; }
+#history > div { display: flex; align-items: center; gap: 10px; height: .8em; break-inside: avoid; }
+#history .step { flex: none; min-width: 24px; font-size: 14px; text-align: right; color: var(--quiet); }
+#history .tape { flex: none; font-size: inherit; }
+#pages.many { width: 100%; }
+.many #history { font-size: 17.5px; }
+.many #history .step { font-size: 13px; }
+@media (max-width: 560px) { #history { font-size: 17.5px; } }
 
 /* How to use it */
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
@@ -131,7 +135,7 @@ dd { margin: 0; }
   <p>A machine’s rules, its starting tape, and <b>!</b> to run it or a dot for each step. <a class="whole" href="#use">How to use it</a> · <a class="whole" href="#works">How it works</a></p>
   <textarea id="line" spellcheck="false" autocapitalize="characters" autocomplete="off" wrap="off" rows="1"></textarea>
   <div class="buttons clock">
-    <div id="modes">
+    <div class="joined">
       <button id="run" title="All the way to the end: a ! after the tape"><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>Run</button>
       <button id="debug" title="A step at a time: a dot after the tape for each"><svg viewBox="0 0 16 16"><path d="M5.2 4.6a2.8 2.8 0 0 1 5.6 0zM4 6h8v4.5a4 4 0 0 1-8 0z"/><path fill="none" stroke="currentColor" stroke-width="1.4" d="M4 7.5L1 5.5M4 10H.7M4.5 12.3L2 14.7M12 7.5l3-2M12 10h3.3M11.5 12.3l2.5 2.4"/></svg>Debug</button>
     </div>
@@ -146,13 +150,13 @@ dd { margin: 0; }
 </div>
 
 <div class="card history">
-  <h2>Its history</h2>
-  <p>The same line again and again, with one more dot on each row.</p>
+  <h2>Computation history</h2>
+  <p>The tape, the head and its state after each step. It’s the same line again and again, with one more dot on each row.</p>
+  <div class="buttons" id="counts">Show <div class="joined"></div> steps</div>
   <div id="pages">
-    <button id="up" title="Ten steps back"><svg viewBox="0 0 16 16"><path d="M2.5 11L8 5.5l5.5 5.5"/></svg></button>
-    <div id="numbers"></div>
+    <button id="up" title="The steps before"><svg viewBox="0 0 16 16"><path d="M2.5 11L8 5.5l5.5 5.5"/></svg></button>
     <div id="history"></div>
-    <button id="down" title="Ten steps on"><svg viewBox="0 0 16 16"><path d="M2.5 5L8 10.5 13.5 5"/></svg></button>
+    <button id="down" title="The steps after"><svg viewBox="0 0 16 16"><path d="M2.5 5L8 10.5 13.5 5"/></svg></button>
   </div>
 </div>
 
@@ -335,12 +339,12 @@ const MACHINES = [
   ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100"],
 ];
 const FIRST = 1;                                    // the one to start with; #3 in the address is another
-const ROWS = 10;                                    // of history, at a time
+const COUNTS = [10, 50, 200];                       // of steps, for the history to show at a time
 const LETTER_WIDTH = .6, TILE_WIDTH = .8;           // in the font, in ems
 
 const $ = id => document.getElementById(id);
 const line = $("line");
-let past = { machine: "", first: 0 };               // the history that's shown, and the step it's from
+let past = { machine: "", first: 0, count: COUNTS[0] };         // the history that's shown, and the step it's from
 
 function element(tag, ...children) {
   const it = document.createElement(tag);
@@ -383,12 +387,20 @@ function show() {
 }
 
 // It goes on for as long as it's asked to: whether the machine has stopped is for the font to know.
-function showHistory(machine, first) {
-  past = { machine, first };
-  const steps = machine.includes(":") ? Array.from({ length: ROWS }, (_, row) => first + row) : [];
-  $("numbers").replaceChildren(...steps.map(step => element("div", element("span", String(step)))));
-  $("history").replaceChildren(...steps.map(step => tapeOf(machine + ".".repeat(step))));
+function showHistory(machine, first, count = past.count) {
+  past = { machine, first, count };
+  const last = String(first + count - 1), rows = [];
+  for (let step = first; machine.includes(":") && step < first + count; step++) {
+    const number = element("span", String(step));
+    number.className = "step";
+    number.style.width = last.length + "ch";
+    rows.push(element("div", number, tapeOf(machine + ".".repeat(step))));
+  }
+  $("history").replaceChildren(...rows);
+  $("history").style.columnWidth = count > COUNTS[0] ? `calc(${cellsIn(machine) * TILE_WIDTH}em + 10px + max(24px, ${last.length * 8}px))` : "";
+  $("pages").classList.toggle("many", count > COUNTS[0]);
   $("up").disabled = first === 0;
+  for (const button of $("counts").querySelectorAll("button")) button.classList.toggle("chosen", button.textContent === String(count));
 }
 
 function setLine(text) {
@@ -421,8 +433,13 @@ $("copy").onclick = async () => {
 // The photo, and what's under it.
 document.querySelector(".photo").onclick = event => { event.preventDefault(); $("rings").showModal(); };
 $("rings").onclick = event => { if (!event.target.closest("a")) $("rings").close(); };
-$("up").onclick = () => showHistory(past.machine, past.first - ROWS);
-$("down").onclick = () => showHistory(past.machine, past.first + ROWS);
+$("up").onclick = () => showHistory(past.machine, Math.max(0, past.first - past.count));
+$("down").onclick = () => showHistory(past.machine, past.first + past.count);
+for (const count of COUNTS) {
+  const button = element("button", String(count));
+  button.onclick = () => showHistory(past.machine, past.first - past.first % count, count);
+  $("counts").querySelector(".joined").append(button);
+}
 line.oninput = show;
 line.onkeydown = event => { if (event.key === "Enter") event.preventDefault(); };
 

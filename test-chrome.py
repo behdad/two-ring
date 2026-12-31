@@ -38,8 +38,8 @@ ROWS = 220
 JUST_THE_HISTORY = f"""<style>
     main > * {{ display: none; }}
     main > .history {{ display: block; }}
-    .history > :not(#pages), #pages > :not(#history) {{ display: none; }}
-    #history {{ position: absolute; left: 0; top: 0; margin: 0; background: #fff; font-size: {FONT_SIZE}px; }}
+    .history > :not(#pages), #pages > :not(#history), #history .step {{ display: none !important; }}
+    #history {{ position: absolute; left: 0; top: 0; margin: 0; background: #fff; columns: auto !important; font-size: {FONT_SIZE}px !important; }}
 </style>"""
 
 
@@ -102,7 +102,7 @@ class Server(http.server.SimpleHTTPRequestHandler):
             page = lines_page(SMALL_MACHINES[int(lines[1])])
         elif self.path == "/history.html":
             page = PAGE.replace("<main>", JUST_THE_HISTORY + "<main>", 1)
-            page, found = re.subn(r"const ROWS = \d+;", f"const ROWS = {ROWS};", page)
+            page, found = re.subn(r"const COUNTS = \[.*?\];", f"const COUNTS = [{ROWS}];", page)
             assert found == 1
         else:
             return super().do_GET()
