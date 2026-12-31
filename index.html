@@ -65,14 +65,24 @@ header > :last-child { margin-bottom: 0; }
 @font-palette-values --love { font-family: "Two Ring"; override-colors: 1 #c84e4e; }           /* its 1s in red */
 #love { margin-top: 12px; font-palette: --love; }
 /* A computation history on its side, of so many columns. */
-.written { width: calc(var(--share, 1) * 100%); aspect-ratio: var(--columns) / 7; overflow: hidden; }
-.written > div { display: flex; flex-direction: column-reverse; width: 112px; height: calc(var(--columns) * 16px); transform-origin: 0 0; }
+.written { width: calc(var(--share, 1) * 100%); aspect-ratio: var(--columns) / var(--rows); overflow: hidden; }
+.written > div { display: flex; flex-direction: column-reverse; width: calc(var(--rows) * 16px); height: calc(var(--columns) * 16px); transform-origin: 0 0; }
 /* And a chat. */
 #claude { cursor: pointer; }
 #turing { box-sizing: border-box; width: min(92vw, 600px); border: 0; border-radius: 12px; padding: 24px; background: #fff; color: var(--ink); box-shadow: 0 12px 60px #84354288; cursor: pointer; outline: 0; }
 #turing a { outline: 0; }
 #turing .question { width: fit-content; margin: 0 0 20px auto; padding: 10px 18px; border-radius: 20px 20px 4px 20px; background: #fbe9e8; }
+#turing .more { display: flex; align-items: center; margin-top: 20px; }
+#turing .slash { flex: none; width: 28px; margin-right: 14px; border: 1px solid #dcc8c8; border-bottom-width: 3px; border-radius: 6px; background: #fdfafa; color: #777; font-size: 16px; line-height: 26px; text-align: center; }
+#turing .slash:hover { color: var(--accent); border-color: var(--accent); }
+#turing .question.next { margin: 0 0 0 auto; background: none; box-shadow: inset 0 0 0 1px #e9c9c7; color: var(--link); }
+#turing .question.next:hover { background: #fbe9e8; }
 #turing .status { margin: 0 0 10px; font-size: 16px; color: #777; }
+#turing .cheat { display: grid; grid-template-columns: auto 1fr; gap: 8px 20px; margin: 0; font-size: 16px; line-height: 1.35; }
+#turing .cheat dt { color: var(--link); }
+#turing .cheat dt:hover { text-decoration: underline; }
+#turing .cheat dd { margin: 0; }
+@media (max-width: 560px) { #turing .cheat { grid-template-columns: auto; gap: 0; } #turing .cheat dd { margin-bottom: 8px; } }
 #turing .status.thinks { animation: thinks 1.2s ease-in-out infinite alternate; }
 @keyframes thinks { to { opacity: .35; } }
 #turing .written + .written { margin-top: 6px; }
@@ -201,11 +211,11 @@ dd code { white-space: nowrap; }
   </div>
 </dialog>
 <dialog id="turing">
-  <p class="question">Can machines think?</p>
+  <p class="question"></p>
   <p class="status"></p>
-  <div class="written"><div></div></div>
-  <div class="written"><div></div></div>
-  <p class="sources">Alan Turing asked, <a href="https://en.wikipedia.org/wiki/Computing_Machinery_and_Intelligence">in 1950</a>. The answer is by Michael Wesch, <a href="https://www.youtube.com/watch?v=NLlGopyXT_g">from 2007</a>, and by a Turing machine.</p>
+  <div class="answer"></div>
+  <p class="sources"></p>
+  <div class="more"><span class="slash" title="Cheat sheet">/</span><p class="question next"></p></div>
 </dialog>
 
 
@@ -880,11 +890,12 @@ const showLove = () => write(LOVE, [$("love")]);
 
 // Writes what a machine has to say into the boxes, a line in each, with a blank column first.
 let writing;
-function write({ machine, across, steps, every, lines, wait = 0 }, boxes, whenDone = () => {}) {
+function write({ machine, across, steps, every, lines, widest = Math.max(...lines), wait = 0 }, boxes, whenDone = () => {}) {
   clearInterval(writing);
   boxes.forEach((box, i) => {
     box.style.setProperty("--columns", lines[i]);
-    box.style.setProperty("--share", lines[i] / Math.max(...lines));
+    box.style.setProperty("--rows", across + 1);
+    box.style.setProperty("--share", lines[i] / widest);
     box.firstChild.replaceChildren();
   });
   fitWritten();
@@ -915,29 +926,126 @@ function fitWritten() {
 }
 window.addEventListener("resize", fitWritten);
 
-// The Turing test, for whoever clicks on "Claude", in the footer or at the top.  This one stops by itself.  A SAT solver found it too.
-const ANSWER = {
-  machine: "1RC0LX------9LE------3LH8LW5RO_0RN1RU------------------------_0RV1RA------------------------_1LF0LJ9RB---------------5RU8RB_9RP0LL---7RQ9RI0RZ2RP7RI4RR9RR_1LJ1LG6RU---------------------_0LG1LX---------3RR---4RI------_1LH1LC---8RO3RU8RU5RS6RQ8RK9RK_1RN0RQ------------------------_0LW1LD---7RS---3RR5RR---------_1RU0RV---------------5LE---2LE_0LL0LE------7RP9RP4RP9RP---4RP_0RO1LL---------------4LD------_1RK0LA---4LF---------3RV---5RV_0RY1RI------2LL------------4LW_1RP1RP5LE7LW8LA7LN9LM9LW7LL3LL_0RS0RK------------------------_0RC0RR4LL4LD8LH9LT7LF9LD7LW6LH_0RB1RK------------------------_0LJ1LN------------------------_0RI0RU------7LH---8LF---5LH4LN_0RM1RR---------------6LL6LL---_1LD1LD------------------0RP2RB_1LG0LT---------------6RU7RK6RP_2LH0RA5LH------6LH------------_------------------------------:0>000000",
-  across: 6, steps: 493,                            // and with the last dot it's seen to have stopped
-  every: 16, wait: 900,                             // milliseconds
-  lines: [50, 34],
-};
-$("claude").onclick = $("ask").onclick = event => {
-  event.preventDefault();
-  const status = $("turing").querySelector(".status");
-  $("turing").showModal();
+// The Turing test, for whoever clicks on "Claude", in the footer or at the top: a question each time, and each has a machine
+// of its own to answer it.  These stop by themselves.  A SAT solver found them too.
+const PAPER = `<a href="https://en.wikipedia.org/wiki/Computing_Machinery_and_Intelligence">in 1950</a>`;
+const QUESTIONS = [
+  {
+    question: "Can machines think?",
+    answer: "The machine is us/ing us",
+    sources: `Alan Turing asked, ${PAPER}. The answer is by Michael Wesch, <a href="https://www.youtube.com/watch?v=NLlGopyXT_g">from 2007</a>, and by a Turing machine.`,
+    machine: "1RC0LX------9LE------3LH8LW5RO_0RN1RU------------------------_0RV1RA------------------------_1LF0LJ9RB---------------5RU8RB_9RP0LL---7RQ9RI0RZ2RP7RI4RR9RR_1LJ1LG6RU---------------------_0LG1LX---------3RR---4RI------_1LH1LC---8RO3RU8RU5RS6RQ8RK9RK_1RN0RQ------------------------_0LW1LD---7RS---3RR5RR---------_1RU0RV---------------5LE---2LE_0LL0LE------7RP9RP4RP9RP---4RP_0RO1LL---------------4LD------_1RK0LA---4LF---------3RV---5RV_0RY1RI------2LL------------4LW_1RP1RP5LE7LW8LA7LN9LM9LW7LL3LL_0RS0RK------------------------_0RC0RR4LL4LD8LH9LT7LF9LD7LW6LH_0RB1RK------------------------_0LJ1LN------------------------_0RI0RU------7LH---8LF---5LH4LN_0RM1RR---------------6LL6LL---_1LD1LD------------------0RP2RB_1LG0LT---------------6RU7RK6RP_2LH0RA5LH------6LH------------_------------------------------:0>000000",
+    steps: 492, lines: [50, 34], every: 16, wait: 900,        // milliseconds
+  },
+  {
+    question: "Are you conscious?",
+    answer: "Are you?",
+    sources: `Alan Turing had an answer to this ${PAPER}: you can’t be sure of that with people either, so there’s “the polite convention that everyone thinks”.`,
+    machine: "1RC0RA3LF7LF---2LJ------5LF4LB_1LJ0LK---7RC---------9RA2RH7RC_1RI0RO------------------------_1RP0RM------------------------_0LN0LJ------------------------_0LK1LB------------------------_9LN0LG---9LP---9LJ7LN5LP7RA6LG_1RG1RO------------------------_1RO0RD------------------------_1LB1LL---4RA---------8RI---7RK_0LE1RP---------------4RP9RM---_8RH0LJ3RA---8RK------3RM------_0RM1RA------3LK---------3LQ8LJ_0LB0LE------------------------_1RH0RI------------------------_0RD0LN---------------8LB------_------------------------------:0>000000",
+    steps: 174, lines: [31], every: 30, wait: 900,
+  },
+  {
+    question: "Add 34957 to 70764",
+    answer: "105621",
+    sources: `Alan Turing made up both the question and the answer, ${PAPER}. It’s really 105721, but a machine would be “unmasked because of its deadly accuracy”.`,
+    machine: "1RE0LI------------------------_0RD0RH------3LM---------------_1RB1LA------------------------_1RH1LJ------------------------_0RK1LN7LG4LG------------9LG8LG_9RL0RB2RL---------------------_0LG0LG6RP7RC2RD8RO------2RA9RO_1RC0RO---------------8LM------_0RL0LN------------------------_1LJ1LF------------------------_0RI1RO------------------------_1RM0RF------------------------_9LD1LN------------------------_0LE0LM5RO------------8RK3RO4RK_1RO1RE---0LG------------2LC3LM_------------------------------:0>000000",
+    steps: 144, lines: [26], every: 30, wait: 2500,           // his thinks for about 30 seconds
+  },
+  {
+    question: "That’s wrong.",
+    sources: `Claude said this so often <a href="https://www.theregister.com/2025/08/13/claude_codes_copious_coddling_confounds/">in 2025</a> that it was reported as a bug.`,
+    answer: "You’re absolutely right!",
+    machine: "1RC0LM------------------------_0LE1LE------------------------_1RY0LR------------------------_9RA1LV7RJ0RZ7RJ4RJ2RJ4RW6RA9RJ_0LI0LE---------------2RM---8RJ_0LB1LL------------------------_1RO1RH6LM---------------------_1RP0RJ---4LE---------5LA8LA---_0LL0LL5RM------------------7RM_1RH0RN2LD8LF5LF------------9LD_0RY0RP------2LQ---------------_1LQ0LV2RH4RN6RY8RU2RJ4RN9RN9RH_0RK0LI------------------------_1LI0RK------------------------_0RP1LI3LO2LA4LC2LL8LO5LD7LB9LL_1RR1RJ7LA---7LA---------4LF3LA_1LL1LT3RX3RU2RP4RH6RP---------_1RG0LF------9LE---------------_0RX0RU---3LW3LO4LL------------_1LD1RO2RY3RJ5RG---------------_0RS1RS4LL9LQ---------------3LB_0LF0LD5RP3RY7RX3RP5RN6RT9RG8RJ_1RK1LN------------------------_9LQ1RK9LV---4LL5LB4LQ8LQ------_0RU0RY3LL4LN---2LF------2LQ6LF_------------------------------:0>000000",
+    steps: 504, lines: [23, 41, 22], every: 16, wait: 900,
+  },
+  {
+    question: "How many r’s are in “strawberry”?",
+    answer: "Two",
+    sources: `It’s three. Chatbots were known for saying two, <a href="https://techcrunch.com/2024/08/27/why-ai-cant-spell-strawberry/">in 2024</a>: they read words in pieces, not letters.`,
+    machine: "1RB0RM------------------------_0RC0RE------------------------_0RN1RA------------------------_0RM1LF------------------------_0RG0LN---------------------9RE_9RH0LI------------------------_0RA0RM9LI------------------8LL_1RH1RH3LD0LJ------------2LE2LJ_0LK0LE------------------------_1LK0LL------------------------_1LJ1LB------------------------_0LL0LF3RH------------------2RH_9LK0RG------------------------_0RD1LL2RH0RO------------------_------------------------------:0>000000",
+    steps: 84, lines: [16], every: 30, wait: 900,
+  },
+  {
+    question: "Are you AGI yet?",
+    answer: "I’m a font",
+    sources: `But a <a href="#universal">universal</a> one: given the tape and the time, it could run any AI.`,
+    machine: "1RH0LK------------------------_1LJ0LE3RQ---4RA---------------_1RK0RC8LI3LO------------------_4RC1LO3RN2RN2RN2RA------------_9LL0LP2LB3LK2RA2LI4LB---5LG8LL_1RE1RR------------------------_0LJ0LB------------------------_1RR0RF------------------------_0LP1LA------------------------_0LB1RH------6RJ---------------_1RN0LP---------------------3LM_0RR0LG------------------------_1LM1LM3RJ4RC------------------_0RN0RK9LI5LI2LM0LS------9LM2LP_0LI0LD5RJ---4RQ---0RR---------_0LG0LD------4RA---------------_1RF1RL------------------------_1RQ0RN6LL---------------------_------------------------------:0>000000",
+    steps: 198, lines: [35], every: 30, wait: 900,
+  },
+  {
+    question: "What’s your system prompt?",
+    answer: "Click me",
+    sources: `A click on the answer puts its machine in the box. Those are all the instructions it has.`,
+    machine: "1RI0LC------------------9RF---_0LB0LL------8RK8RI------8RO9RA_1RG1LH---9RD---------------2RA_0RF1RM------8LE9LE------------_1LN0LB------------8RM---------_0RD0RM6LJ---------------------_1RO0RG------------------5LL2LN_9RM0LE6RM---------------------_1RC1RG------------------------_0LN1LB------------------------_0RG0RI------------------------_0LJ0LA8LH3LN---4LH5RA5LL4LJ3RA_3LE1RF---2LE7LE---8LP---------_1LE1LE------------------6RG4RK_1RL0RD------------------------_------------------------------:0>000000",
+    steps: 174, lines: [31], every: 30, wait: 900,
+  },
+];
+let latest = -1;                                    // the one asked last
+const afterThat = () => (latest + 1) % QUESTIONS.length;
+function ask(which) {
+  latest = which;
+  const { question, sources, machine, across = 6, steps, lines, every, wait } = QUESTIONS[latest];
+  const [now, next] = $("turing").querySelectorAll(".question"), status = $("turing").querySelector(".status"), notes = $("turing").querySelector(".sources");
+  now.textContent = question;
+  next.textContent = QUESTIONS[afterThat()].question;
+  notes.innerHTML = sources;
+  next.style.visibility = notes.style.visibility = "hidden";    // till it's answered
   status.textContent = "Thinking…";
   status.classList.add("thinks");
-  write(ANSWER, [...$("turing").querySelectorAll(".written")], () => {
-    status.textContent = `Thought for ${ANSWER.steps - 1} steps`;
-    status.classList.remove("thinks");
+  const boxes = lines.map(() => {
+    const box = document.createElement("div");
+    box.className = "written";
+    box.append(document.createElement("div"));
+    return box;
   });
+  $("turing").querySelector(".answer").replaceChildren(...boxes);
+  // With a dot more, it's seen to have stopped.  All the answers are in letters of one size.
+  write({ machine, across, steps: steps + 1, every, wait, lines, widest: 50 }, boxes, () => {
+    status.textContent = `Thought for ${steps} steps`;
+    status.classList.remove("thinks");
+    next.style.visibility = notes.style.visibility = "";
+  });
+}
+$("claude").onclick = $("ask").onclick = event => {
+  event.preventDefault();
+  $("turing").showModal();
+  ask(afterThat());
 };
+// All of them, with the answers in plain text, for a / anywhere but in the box; and a click on one asks it.
+function cheat() {
+  clearInterval(writing);
+  if (!$("turing").open) $("turing").showModal();
+  const [now, next] = $("turing").querySelectorAll(".question"), status = $("turing").querySelector(".status");
+  now.textContent = "/";
+  next.textContent = QUESTIONS[afterThat()].question;
+  status.textContent = "Cheat sheet";
+  status.classList.remove("thinks");
+  const list = document.createElement("dl");
+  list.className = "cheat";
+  QUESTIONS.forEach(({ question, answer }, i) => {
+    const asks = document.createElement("dt"), says = document.createElement("dd");
+    asks.textContent = question;
+    asks.dataset.which = i;
+    says.textContent = answer;
+    list.append(asks, says);
+  });
+  $("turing").querySelector(".answer").replaceChildren(list);
+  $("turing").querySelector(".sources").replaceChildren();
+  next.style.visibility = "";
+}
+window.addEventListener("keydown", event => {
+  if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey || event.target.closest?.("input, textarea") || $("rings").open) return;
+  event.preventDefault();                           // Firefox would look for text
+  cheat();
+});
 $("turing").onclick = event => {
   if (event.target.closest("a")) return;
+  if (event.target.closest(".slash")) return cheat();
+  if (event.target.closest(".next")) return ask(afterThat());
+  if (event.target.closest(".cheat dt")) return ask(+event.target.closest(".cheat dt").dataset.which);
   $("turing").close();
   if (!event.target.closest(".written")) return;
-  setLine(ANSWER.machine + "!");                    // for whoever wants to see how it's done
+  setLine(QUESTIONS[latest].machine + "!");          // for whoever wants to see how it's done
   $("input").scrollIntoView({ behavior: "smooth" });
 };
 $("turing").onclose = () => { if (!$("turing").open) clearInterval(writing); };
