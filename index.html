@@ -30,8 +30,6 @@ li { margin-bottom: 8px; }
 header { display: flow-root; }
 header p { text-wrap: pretty; }
 header > :last-child { margin-bottom: 0; }
-.by { font-size: 17px; line-height: 1.3; color: var(--quiet); margin: 3px 0 12px; }
-.by a { text-decoration-thickness: 1px; text-underline-offset: 3px; }
 .photo { float: right; width: clamp(6.5rem, 14vw, 8.5rem); margin: .35rem 0 0 1rem; }
 .photo img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 5px 16px #00000026; transition: transform .2s, box-shadow .2s; }
 .photo img:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #0000002e; }
@@ -123,8 +121,7 @@ dd { margin: 0; }
 <header>
   <a class="photo" href="rings-large.webp?v=921c6e5610"><img src="rings.webp?v=e901185102" width="480" height="480" alt="Two rings, linked"></a>
   <h1>TWO RING</h1>
-  <p class="by">by <a href="/">Behdad Esfahbod</a></p>
-  <p>A universal Turing machine that is a font. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
+  <p>A universal Turing machine that is a font, by <a class="whole" href="/">Behdad Esfahbod</a>. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
   <p>In 2015 I showed that fonts can do this, in my talk <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a>. That was a proof on slides. This is the font.</p>
 </header>
 <dialog id="rings">
