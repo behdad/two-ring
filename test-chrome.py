@@ -21,6 +21,7 @@ from pathlib import Path
 from PIL import Image
 
 import life
+import snake
 import universal
 from glyphs import MOVES
 from sim import counter, parse, run
@@ -35,6 +36,9 @@ MACHINES = [
 ]
 UNIVERSAL = universal.add_one_to("01")              # that's one of them, and is run to its end
 LIFE = [f"{life.machine()}:{life.with_glider()}" + "." * steps for steps in range(0, 8 * 272 + 1, 68)]
+ORANGES = [13, 24, 40, 47, 59]
+LONG_GAME = snake.long_game()
+SNAKE = [snake.game(ORANGES, moves) for moves in ("ll" + "d" * 9, "rruldlu", "uuuul", "rrrrr", *(LONG_GAME[:count] for count in range(len(LONG_GAME) + 1)))]
 RGB = [tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) for colour in PALETTE]
 
 FONT_SIZE, TILE = 40, 32                # in pixels: a tile is .8 em
@@ -136,6 +140,8 @@ class Server(http.server.SimpleHTTPRequestHandler):
             page = lines_page([UNIVERSAL + "!!"])
         elif self.path == "/life.html":
             page = lines_page(LIFE)
+        elif self.path == "/snake.html":
+            page = lines_page(SNAKE)
         elif self.path == "/buttons.html":
             page = PAGE.replace("</body>", PRESS_BUTTONS + "</body>") if "</body>" in PAGE else PAGE + PRESS_BUTTONS
         elif self.path == "/history.html":
@@ -215,6 +221,13 @@ def check_life(server):
     return wrong_rows(screenshot(f"{server}/life.html", cells * TILE + 20, len(LIFE) * TILE + 20), LIFE, cells)
 
 
+def check_snake(server):
+    """Four lost games, and one that fills the board, after each move."""
+    assert f'"{snake.machine()}"' in PAGE, "index.html doesn't have what snake.py writes"
+    cells = snake.WIDTH * (snake.ROWS + 2)
+    return wrong_rows(screenshot(f"{server}/snake.html", cells * TILE + 20, len(SNAKE) * TILE + 20), SNAKE, cells)
+
+
 def check_buttons(server):
     with tempfile.TemporaryDirectory() as folder:
         page = chrome(folder, "--dump-dom", f"{server}/buttons.html")
@@ -232,6 +245,7 @@ def main():
         groups = pool.map(functools.partial(check_lines, address), range(len(SMALL_MACHINES)))
         universal_wrong = pool.submit(check_universal, address)
         life_wrong = pool.submit(check_life, address)
+        snake_wrong = pool.submit(check_snake, address)
         buttons_wrong = pool.submit(check_buttons, address)
         failed = not MACHINES
         for (name, _), wrong in zip(MACHINES, histories):
@@ -241,6 +255,8 @@ def main():
         failed |= bool(universal_wrong.result())
         print(f"The Game of Life: {len(LIFE)} rows, {len(life_wrong.result())} wrong")
         failed |= bool(life_wrong.result())
+        print(f"Snake: {len(SNAKE)} rows, {len(snake_wrong.result())} wrong")
+        failed |= bool(snake_wrong.result())
         print(f"The page's buttons: {len(buttons_wrong.result())} wrong", *buttons_wrong.result(), sep="\n    ")
         failed |= bool(buttons_wrong.result())
         wrong = sum(groups, [])

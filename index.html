@@ -58,12 +58,15 @@ header > :last-child { margin-bottom: 0; }
 #rings[open] { display: flex; }
 #rings::backdrop, #turing::backdrop { background: radial-gradient(circle, #fbe9e8, #f3d3d2); opacity: .985; }
 #board { display: block; width: 100%; aspect-ratio: 25 / 7; margin: 16px 0 0; border-radius: 6px; cursor: pointer; }
-#life button svg { width: 13px; height: 13px; vertical-align: -1px; fill: currentColor; }
+#life button svg, #snake button svg { width: 13px; height: 13px; vertical-align: -1px; fill: currentColor; }
 #live svg { margin-right: 7px; }
 #generation { margin-left: 4px; min-width: 13em; color: #777; }                    /* the same line for it, however many steps */
 #roll { min-width: 78px; }
 #glider svg, #blinker svg { width: 14px; height: 14px; margin-right: 7px; }
-#life .buttons { margin-bottom: 16px; }
+#life .buttons, #snake .buttons { margin-bottom: 16px; }
+#field { display: block; width: min(100%, 396px); aspect-ratio: 9 / 8; margin: 16px 0 0; border-radius: 6px; cursor: pointer; touch-action: none; }
+#field.playing { box-shadow: 0 0 0 3px #c84e4e66; }
+#moves { margin-left: 4px; min-width: 5em; color: #777; }
 #keepsake { box-sizing: border-box; flex: none; margin: auto; width: min(92vw, 66vh, 640px); border-radius: 12px; padding: 12px; background: #fff; box-shadow: 0 12px 60px #84354288; }
 #rings img { display: block; width: 100%; height: auto; border-radius: 8px; background: url(rings.webp?v=e901185102) center/cover; transform-origin: 0 0; }
 #rings a { outline: 0; }
@@ -222,7 +225,7 @@ dd code { white-space: nowrap; }
   <h1>TWO RING</h1>
   <p class="date">December 31, 2026</p>
   <p>A universal Turing machine in a font, by <a class="whole" href="https://behdad.org/">Behdad Esfahbod</a>. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text. Questions? See the <a href="#faq">FAQ</a>.</p>
-  <p class="contents"><a href="#use">How to use it</a> <a href="#life">Game of Life</a> <a href="#inside">A machine in the machine</a> <a href="#works">How it works</a></p>
+  <p class="contents"><a href="#use">How to use it</a> <a href="#life">Game of Life</a> <a href="#snake">Snake</a> <a href="#inside">A machine in the machine</a> <a href="#works">How it works</a></p>
 </header>
 <dialog id="rings">
   <div id="keepsake">
@@ -344,6 +347,15 @@ dd code { white-space: nowrap; }
   <canvas id="board"></canvas>
   <div class="buttons"><button id="live"><svg viewBox="0 0 16 16"><path/></svg><span></span></button><button id="restart" title="Back to the start"><svg viewBox="0 0 16 16"><path d="M2 2h2.4v12H2zM14 1.5v13L5.4 8z"/></svg></button><button id="glider"><svg viewBox="0 0 14 14"><path opacity=".25" d="M0 0h4v4h-4zM10 0h4v4h-4zM0 5h4v4h-4zM5 5h4v4h-4z"/><path d="M0 10h4v4h-4zM5 0h4v4h-4zM5 10h4v4h-4zM10 5h4v4h-4zM10 10h4v4h-4z"/></svg>Glider</button><button id="blinker"><svg viewBox="0 0 14 14"><path opacity=".25" d="M0 0h4v4h-4zM5 0h4v4h-4zM10 0h4v4h-4zM0 10h4v4h-4zM5 10h4v4h-4zM10 10h4v4h-4z"/><path d="M0 5h4v4h-4zM5 5h4v4h-4zM10 5h4v4h-4z"/></svg>Blinker</button><button id="clear">Clear</button><button id="roll">Roll up</button><span id="generation"></span></div>
   <p>Each picture is the same line, with more dots than the last. The machine goes over the tape and back, and that’s a generation: 272 steps with a glider, 230 with a blinker, and more with more cells alive. On the way right, each living cell adds one to its neighbours after it, and on the way back to the ones before it. That’s what the colours are: a symbol says how many living neighbours have been counted, from 0 to 4, and whether the cell itself is alive. So it takes all 10 symbols. It takes all 26 states too, most of them to find the way to the neighbours: <a href="https://github.com/behdad/two-ring/blob/main/life.py">life.py</a> writes them. To go through it a step at a time, <a href="#input" id="to-input">put it in the box</a>.</p>
+</details>
+
+<details class="card" id="snake" open>
+  <summary><h2><a href="#snake" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Snake</h2></summary>
+  <p>The font can play a game with you too. The snake is the dark cell, and its body stays where it is, so it gets longer with each move, as in <a href="https://en.wikipedia.org/wiki/Blockade_(video_game)">Blockade</a>, of 1976. Eat the five oranges, and don’t hit a wall, or yourself.</p>
+  <p><b>To play:</b> press the arrows, or swipe over the board. After a click on it, the arrow keys work too.</p>
+  <canvas id="field"></canvas>
+  <div class="buttons"><button data-move="4" title="Left"><svg viewBox="0 0 16 16"><path transform="rotate(-90 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="8" title="Up"><svg viewBox="0 0 16 16"><path transform="rotate(0 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="9" title="Down"><svg viewBox="0 0 16 16"><path transform="rotate(180 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="5" title="Right"><svg viewBox="0 0 16 16"><path transform="rotate(90 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button id="take-back" title="Delete the last move">Take back</button><button id="new-game">New game</button><span id="moves"></span></div>
+  <p>A move is one more character on the line, and typing it is all that the page does. The font then plays the whole game again, from the first move. The machine reads a move, takes it back to the snake’s head, and goes on from there: left and right are the next cell on the tape, and up and down are 9 cells away, as the board is the tape, cut into rows. If there’s a wall there, or the snake, the machine halts there, with a green disc. Moves after that are never read, and the page can’t tell that you’ve lost. To take a move back is to delete a character. It takes 23 states: <a href="https://github.com/behdad/two-ring/blob/main/snake.py">snake.py</a> writes them. To see your game as text, <a href="#input" id="game-to-input">put it in the box</a>.</p>
 </details>
 
 <details class="card" id="inside" open>
@@ -1128,6 +1140,18 @@ $("turing").onclick = event => {
 };
 $("turing").onclose = () => { if (!$("turing").open) clearInterval(writing); };
 
+// The font draws a line, and here's its tape: so many cells, from that one on, of that size.
+function drawTape(line, first, cells, size) {
+  const tape = element("canvas"), pen = tape.getContext("2d"), scale = size / TILE_WIDTH / 100;
+  tape.width = cells * size;
+  tape.height = size;
+  pen.translate(-first * size, 0);
+  pen.scale(scale, scale);
+  pen.font = '100px "Two Ring"';
+  pen.fillText(line, -(line.indexOf(":") + 1) * LETTER_WIDTH * 100, .9 * TILE_WIDTH * 100);
+  return tape;
+}
+
 // The Life machine's tape, unrolled.  The font draws the line, once for each picture, and it's cut into rows here.
 const LIFE = {
   // From life.py, with a glider.
@@ -1163,14 +1187,7 @@ function showLife() {
     boards.clear();
   }
   if (!boards.has(life)) {
-    const tape = element("canvas"), pen = tape.getContext("2d"), scale = size / TILE_WIDTH / 100;
-    tape.width = ((rows - 1) * LIFE.turn + LIFE.columns) * size;
-    tape.height = size;
-    pen.translate(-(LIFE.first - LIFE.more * LIFE.turn) * size, 0);
-    pen.scale(scale, scale);
-    pen.font = '100px "Two Ring"';
-    pen.fillText(lifeLine + ".".repeat(life), -(lifeLine.indexOf(":") + 1) * LETTER_WIDTH * 100, .9 * TILE_WIDTH * 100);
-    boards.set(life, tape);
+    boards.set(life, drawTape(lifeLine + ".".repeat(life), LIFE.first - LIFE.more * LIFE.turn, (rows - 1) * LIFE.turn + LIFE.columns, size));
   }
   const pen = sheet.getContext("2d"), side = (LIFE.columns - LIFE.turn) / 2 * size;
   pen.fillStyle = "#fff";
@@ -1308,6 +1325,82 @@ $("to-input").onclick = event => {
 document.fonts.load('100px "Two Ring"').then(showLife);
 window.addEventListener("resize", showLife);
 $("life").ontoggle = () => { if ($("life").open) showLife(); };           // it had no size
+
+// Snake.  The moves are typed after the board, and the font plays them.  Nothing here knows how the game stands.
+const SNAKE = {
+  machine: "0RA1RA2RA3RA7LB7LC6RZ7RA7LD7LE_0LB2LV2LB3LB4LB5LB6LB7LB8LB9LB_0LC2RV2LC3LC4LC5LC6LC7LC8LC9LC_0LD2LF2LD3LD4LD5LD6LD7LD8LD9LD_0LE2RN2LE3LE4LE5LE6LE7LE8LE9LE_0LG1LG2LG3LG4LG5LG6LG7LG8LG9LG_0LH1LH2LH3LH4LH5LH6LH7LH8LH9LH_0LI1LI2LI3LI4LI5LI6LI7LI8LI9LI_0LJ1LJ2LJ3LJ4LJ5LJ6LJ7LJ8LJ9LJ_0LK1LK2LK3LK4LK5LK6LK7LK8LK9LK_0LL1LL2LL3LL4LL5LL6LL7LL8LL9LL_0LM1LM2LM3LM4LM5LM6LM7LM8LM9LM_0LV1LV2LV3LV4LV5LV6LV7LV8LV9LV_0RO1RO2RO3RO4RO5RO6RO7RO8RO9RO_0RP1RP2RP3RP4RP5RP6RP7RP8RP9RP_0RQ1RQ2RQ3RQ4RQ5RQ6RQ7RQ8RQ9RQ_0RR1RR2RR3RR4RR5RR6RR7RR8RR9RR_0RS1RS2RS3RS4RS5RS6RS7RS8RS9RS_0RT1RT2RT3RT4RT5RT6RT7RT8RT9RT_0RU1RU2RU3RU4RU5RU6RU7RU8RU9RU_0RV1RV2RV3RV4RV5RV6RV7RV8RV9RV_1RA1RW2RW1RA4RW5RW6RW7RW8RW9RW_0LZ1LZ2LZ3LZ4LZ5LZ6LZ7LZ8LZ9LZ",                         // from snake.py
+  columns: 9, rows: 8, start: 31, oranges: 5,                  // with the walls
+  free: "0", head: ">1", orange: "3", wall: "7", noMore: "6!!",
+  keys: { ArrowLeft: "4", ArrowRight: "5", ArrowUp: "8", ArrowDown: "9" },
+};
+let field, moves = "", gameIsDue = 0;
+const gameLine = () => `${SNAKE.machine}:${field}${moves}${SNAKE.noMore}`;
+function newGame() {
+  const inside = at => at % SNAKE.columns % (SNAKE.columns - 1) && at > SNAKE.columns && at < SNAKE.columns * (SNAKE.rows - 1);
+  const cells = Array.from({ length: SNAKE.columns * SNAKE.rows }, (_, at) => inside(at) ? SNAKE.free : SNAKE.wall);
+  cells[SNAKE.start] = SNAKE.head;
+  for (let left = SNAKE.oranges; left;) {
+    const at = Math.floor(Math.random() * cells.length);
+    if (cells[at] === SNAKE.free) cells[at] = SNAKE.orange, left--;
+  }
+  field = cells.join("");
+  moves = "";
+  showGame();
+}
+function showGame() {                               // once for all the keys since the last time
+  gameIsDue ||= requestAnimationFrame(() => {
+    gameIsDue = 0;
+    const board = $("field"), size = Math.round(board.clientWidth * Math.ceil(devicePixelRatio) / SNAKE.columns);
+    if (!size) return;                              // it's folded
+    const tape = drawTape(gameLine(), 0, SNAKE.columns * SNAKE.rows, size), pen = board.getContext("2d");
+    board.width = SNAKE.columns * size;
+    board.height = SNAKE.rows * size;
+    for (let row = 0; row < SNAKE.rows; row++) pen.drawImage(tape, -row * SNAKE.columns * size, row * size);
+    $("moves").textContent = moves.length === 1 ? "1 move" : `${moves.length} moves`;
+  });
+}
+function move(way) {
+  moves += way;
+  showGame();
+}
+function takeBack() {
+  moves = moves.slice(0, -1);
+  showGame();
+}
+for (const button of document.querySelectorAll("[data-move]")) button.onclick = () => move(button.dataset.move);
+$("take-back").onclick = takeBack;
+$("new-game").onclick = newGame;
+// The keys are the snake's from a click on the board, or a button of its, to one elsewhere.
+document.addEventListener("pointerdown", event => $("field").classList.toggle("playing", !!event.target.closest?.("#field, #snake .buttons")));
+document.addEventListener("keydown", event => {
+  const board = $("field"), { top, bottom } = board.getBoundingClientRect(), way = SNAKE.keys[event.key];
+  if (!board.classList.contains("playing") || bottom < 0 || top > innerHeight || document.querySelector("dialog[open]")) return;
+  if (event.ctrlKey || event.altKey || event.metaKey || !way && event.key !== "Backspace") return;
+  event.preventDefault();
+  if (way) move(way);
+  else takeBack();
+});
+let swipe;
+$("field").onpointerdown = event => {
+  swipe = { x: event.clientX, y: event.clientY };
+  $("field").setPointerCapture(event.pointerId);
+};
+$("field").onpointermove = event => {                // a long one is more than one move
+  if (!swipe) return;
+  const x = event.clientX - swipe.x, y = event.clientY - swipe.y, isAcross = Math.abs(x) > Math.abs(y);
+  if (Math.hypot(x, y) < $("field").clientWidth / SNAKE.columns) return;
+  move(SNAKE.keys[isAcross ? x < 0 ? "ArrowLeft" : "ArrowRight" : y < 0 ? "ArrowUp" : "ArrowDown"]);
+  swipe = { x: event.clientX, y: event.clientY };
+};
+$("field").onpointerup = $("field").onpointercancel = () => swipe = undefined;
+$("game-to-input").onclick = event => {
+  event.preventDefault();
+  setLine(gameLine());
+  $("input").scrollIntoView({ behavior: "smooth" });
+};
+document.fonts.load('100px "Two Ring"').then(newGame);
+window.addEventListener("resize", showGame);
+$("snake").ontoggle = showGame;                     // it had no size
 
 $("up").onclick = () => showHistory(past.machine, Math.max(0, past.first - past.count));
 $("down").onclick = () => showHistory(past.machine, past.first + past.count);
