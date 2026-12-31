@@ -145,7 +145,8 @@ them, one after another.  (It's less, as the text is on that same stack: once it
 glyph typed, all it put on top is gone, and only its state is left.)  A Turing machine needs two stacks.
 
 [In 2018][tweet] Behdad Esfahbod tweeted that he had just proved `morx` Turing complete.  That doesn't
-hold.  It would if a mark stayed with its glyph as others are put in before it: they'd go in at the far
+hold.  The idea was `DontAdvance` for the loop and insertion for the memory, and both work, but that's one
+stack.  It would hold if a mark stayed with its glyph as others are put in before it: they'd go in at the far
 end and be read at the near one, and such a queue is as good as two stacks.  But a mark is a place in the
 text: mark `c`, put `a b` in before it, and then `X` at the mark, and HarfBuzz makes it `X a b c`, not
 `a b X c`.  CoreText is assumed to do the same; it hasn't been tried.
