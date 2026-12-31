@@ -1181,7 +1181,7 @@ function showLife() {
   pen.fillRect(sheet.width - side, 0, side, sheet.height);
   drawBoard();
   const steps = `${life.toLocaleString("en")} steps`;            // how long a generation takes depends on what's there
-  $("generation").textContent = PACES.has(lifeLine) ? `Generation ${Math.floor(life / pace().generation)}, ${steps}` : steps;
+  $("generation").textContent = PACES.has(lifeLine) ? `Generation ${Math.floor(life / pace().generation)} · ${steps}` : steps;
   $("live").querySelector("path").setAttribute("d", living ? "M3 2h3.6v12H3zM9.4 2H13v12H9.4z" : "M3 1.5v13L14 8z");
   $("live").querySelector("span").textContent = living ? "Pause" : "Play";
 }
