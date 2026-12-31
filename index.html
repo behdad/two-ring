@@ -81,6 +81,7 @@ summary svg { width: 15px; height: 15px; fill: none; stroke: currentColor; strok
 #drawing .state text { fill: #fff; font: 700 18px "PT Sans", sans-serif; text-anchor: middle; }
 #drawing .rule { text-anchor: middle; fill: var(--ink); stroke: #fff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
 #machines button { padding: 9px 12px; }
+#about { margin-top: 14px; }
 @media (max-width: 560px) {
   .clock button { padding: 9px 8px; gap: 5px; }
   .clock, #stepper { gap: 8px 6px; }
@@ -149,6 +150,7 @@ dd { margin: 0; }
 <div class="card">
   <h2>Preset machines</h2>
   <div class="buttons" id="machines"></div>
+  <p id="about"></p>
 </div>
 
 <div class="card">
@@ -362,7 +364,7 @@ const MACHINES = [
     "It looks for a 2 with a 1 right after it, swaps the two, goes back to the left end, and starts again, till there are none. A goes over the 1s and B over the 2s; C does the other half of the swap, and D goes back."],
   ["Collatz", "---0LB0LA_1RZ1LC2LD_2LD1LC2LD_1RF2LC1LE_0RF1LD2LE_0LA1RF2RF:000000000011>1",
     "If the number is even, halve it; if it’s odd, triple it and add one; and so on till it’s 1. From 7 that’s 22, 11, 34, 17 and on. Does it end for every number? Nobody knows.",
-    "That’s the <a href='https://en.wikipedia.org/wiki/Collatz_conjecture'>Collatz conjecture</a>. The number is in binary, with a 2 for a digit 0, as 0 is the blank tape. A takes the 0s off its end, and each halves it. At a 1 it’s odd, and B, C, D and E triple it and add one, from right to left: C carries a 2, D a 1, and E nothing. F goes back to the right. If that 1 has nothing to its left, the number is 1, and it stops."],
+    "That’s the <a href='https://en.wikipedia.org/wiki/Collatz_conjecture'>Collatz conjecture</a>. The number is in binary, with a 2 for a digit 0, as 0 is the blank tape. A takes the 0s off its end, and each halves it. At a 1, B to E triple it and add one, going left, and F goes back. When there’s only that 1, it stops."],
   ["Count in binary", "1RB0LA_0RB1LA:000000000>01",
     "Counts 1, 10, 11, 100 and on. It would go on for ever, so Run shows how far it gets in 512 steps. (The 1 at the end isn’t a digit. It marks where the number ends.)",
     "A adds one to the last digit. If that was a 1 it becomes a 0, and the digit to its left has one added too: it carries. B goes back, over the 0s that leaves, till it sees the 1 at the end."],
@@ -427,6 +429,9 @@ function show() {
   $("less").disabled = clock === "";
   [...$("machines").children].forEach((button, i) => button.classList.toggle("chosen", MACHINES[i][1] === machine));
 
+  const [, , whatItDoes, how] = MACHINES.find(([, itsLine]) => itsLine === machine) || [];
+  $("about").hidden = !whatItDoes;
+  $("about").innerHTML = whatItDoes ? whatItDoes + " " + how : "";
   if (past.machine !== machine) {
     showHistory(machine, 0);
     if ($("explanation").open) explain();
@@ -602,12 +607,7 @@ function drawing(states) {
 
 function explain() {
   const { machine } = split(line.value), text = machine.split(":")[0], states = readRules(text);
-  const [, , whatItDoes, how] = MACHINES.find(([, itsLine]) => itsLine === machine) || [];
   const said = [];
-  if (whatItDoes) {
-    said.push(element("p"));
-    said[0].innerHTML = whatItDoes + " " + how;
-  }
   const first = states && states.A && states.A[0];
   if (!states) said.push(element("p", "There’s something in the rules that isn’t one. Each is a digit to write, L or R, and a state to go on in, as in 1RB, or it’s ---. There’s a _ between states."));
   else if (first) {
