@@ -110,7 +110,8 @@ summary h2 svg { margin-right: 8px; }
   .clock button { padding: 9px 8px; gap: 5px; }
   .clock, #stepper { gap: 8px 6px; }
   #stepper { order: 1; width: 100%; }
-  #tools { order: 2; margin-left: 0; }
+  #tools { display: contents; }
+  #copy, #link { order: 2; }
   #machines { flex-wrap: nowrap; overflow-x: auto; margin-right: -20px; padding-right: 20px; scrollbar-width: none; }
   #machines button { flex: none; }
 }
@@ -198,6 +199,7 @@ dd code { white-space: nowrap; }
     <div id="tools">
       <button id="raw" title="The very same text, with the font’s rules off: its feature ccmp"><svg viewBox="0 0 16 16"><path d="M5 3.5L1 8l4 4.5M11 3.5L15 8l-4 4.5M9.3 2L6.7 14"/></svg><span>Show raw text</span></button>
       <button id="copy" title="Copy the line as it’s typed: rules, tape and dots"><svg viewBox="0 0 16 16"><path d="M5 1h9v10h-2.5V3.5H5zM2 5h8v10H2z"/></svg><span>Copy text</span></button>
+      <button id="link" title="Copy a link to this page with this machine in the box"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M6.6 9.4a2.9 2.9 0 0 0 4.1 0l2.4-2.4A2.9 2.9 0 0 0 9 2.9L7.9 4M9.4 6.6a2.9 2.9 0 0 0-4.1 0L2.9 9A2.9 2.9 0 0 0 7 13.1L8.1 12"/></svg><span>Copy link</span></button>
     </div>
   </div>
   <details id="computation">
@@ -251,7 +253,7 @@ dd code { white-space: nowrap; }
   </table>
 
   <h3 id="your-own"><a href="#your-own" class="anchor">∞</a>One of your own</h3>
-  <p>The smallest to start from is <code>1RA:00000000....</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed.</p>
+  <p>The smallest to start from is <code>1RA:00000000....</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed. Your machine stays in the page’s address, and <b>Copy link</b> copies one to send to someone.</p>
 
   <h3 id="how-far"><a href="#how-far" class="anchor">∞</a>How far it goes</h3>
   <ul>
@@ -440,6 +442,37 @@ function split(text) {
   return { machine: text.slice(0, text.length - clock.length), clock };
 }
 
+// A machine in the page's address, as #run=1RB1LB_1LA1RZ:0000.  How it's to run comes first, as where links are written
+// a ! or a dot at the end is often taken for the sentence's.
+function linkTo(text) {
+  const { machine, clock } = split(text), how = clock === "!" ? "run" : clock === "!!" ? "run-on" : clock.includes("!") ? "" : "steps-" + clock.length;
+  return how && isWhole(machine) ? `#${how}=${encodeURIComponent(machine).replaceAll("%3A", ":")}` : "";
+}
+
+function lineFrom(link) {
+  const [, how, steps, coded] = link.match(/^#(run|run-on|steps-(\d+))=(.{1,5000})$/) || [];
+  if (!how) return "";
+  try {
+    const machine = decodeURIComponent(coded);
+    return isWhole(machine) ? machine + (how === "run" ? "!" : how === "run-on" ? "!!" : ".".repeat(Math.min(steps, 20000))) : "";
+  } catch { return ""; }
+}
+
+function isWhole(machine) {
+  const [, rules] = machine.match(/^([^:]+):\d*>?\d*$/) || [];
+  return Boolean(rules && readRules(rules));
+}
+
+// One of your own stays in the address.  A preset doesn't, as it's only a click away.
+let toRemember;
+function remember(text, isPreset) {
+  clearTimeout(toRemember);
+  toRemember = setTimeout(() => {
+    const link = isPreset ? "" : linkTo(text);
+    if (link || lineFrom(location.hash)) window.history.replaceState(null, "", link || location.pathname + location.search);
+  }, 400);
+}
+
 function cellsIn(machine) {
   return Math.max(1, machine.slice(machine.indexOf(":") + 1).replace(">", "").length);
 }
@@ -467,6 +500,8 @@ function show() {
 
   const [, , whatItDoes, how] = MACHINES.find(([, itsLine]) => itsLine === machine) || [];
   $("about").hidden = !whatItDoes;
+  $("link").disabled = !linkTo(line.value);
+  remember(line.value, Boolean(whatItDoes));
   $("about").innerHTML = whatItDoes ? whatItDoes + " " + how : "";
   if (past.machine !== machine) {
     showHistory(machine, 0);
@@ -516,15 +551,16 @@ $("start").onclick = () => setClock(() => "");
 $("raw").onclick = () => {
   const isRaw = line.classList.toggle("raw");
   $("raw").classList.toggle("chosen", isRaw);
-  $("raw").querySelector("span").textContent = isRaw ? "Show it computed" : "Show raw text";
+  $("raw").querySelector("span").textContent = isRaw ? "Show computed" : "Show raw text";
   scrollToTape();
 };
-$("copy").onclick = async () => {
-  await navigator.clipboard.writeText(line.value);
-  const label = $("copy").querySelector("span");
-  label.textContent = "Copied";
-  setTimeout(() => label.textContent = "Copy text", 1500);
-};
+async function copy(button, text) {
+  const words = button.querySelector("span"), were = button.dataset.words ||= words.textContent;
+  try { await navigator.clipboard.writeText(text); words.textContent = "Copied"; } catch { words.textContent = "Couldn’t copy"; }
+  setTimeout(() => words.textContent = were, 1500);
+}
+$("copy").onclick = () => copy($("copy"), line.value);
+$("link").onclick = () => copy($("link"), new URL(linkTo(line.value), location.href).href);
 // ---- To explain a machine.  This only reads the rules, and runs nothing.
 
 // {A: {0: {write: "1", move: "R", next: "B"}, 1: null for ---}}, or nothing if they're not whole rules.
@@ -728,7 +764,9 @@ for (const link of document.querySelectorAll(".anchor")) {
 
 line.value = "!";
 const [, asked] = location.hash.match(/^#(\d)/) || [];
-($("machines").children[asked] || $("machines").children[FIRST]).click();
+const openLinked = () => { const linked = lineFrom(location.hash); if (linked) setLine(linked); return linked; };
+if (!openLinked()) ($("machines").children[asked] || $("machines").children[FIRST]).click();
+window.addEventListener("hashchange", openLinked);
 document.fonts.ready.then(() => {
   scrollToTape();
   if ($("explanation").open) explain();
