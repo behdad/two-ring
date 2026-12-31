@@ -209,6 +209,7 @@ It's Python, and writes the tables with [fontTools](https://github.com/fonttools
 | `build.py`   | puts it all in PT Mono, and saves the fonts in `dist/` |
 | `sim.py`     | the same machine in plain Python, for the tests |
 | `universal.py` | a small universal machine to type, and programs for its tape |
+| `life.py`    | Conway's Game of Life as a machine to type, with a glider |
 
     python build.py [PTM55FT.ttf]            # needs fontTools, woff2_compress
     python test.py -n 600 hb-shape           # random machines, against sim.py
