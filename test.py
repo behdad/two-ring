@@ -2,6 +2,9 @@
 """Random machines, and a few chosen ones, shaped by hb-shape: every glyph has to be as sim.py says.
 
     python test.py [-n 400] [--seed 2015] [hb-shape ...]
+
+Both fonts are tested.  With a ! the AAT one can be too much work for HarfBuzz before 15.1, which then gives up halfway.
+That's allowed, if the line shows it: such lines are counted apart.
 """
 import argparse
 import random
@@ -11,10 +14,14 @@ import tempfile
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
+import aat_glyphs
 from glyphs import MOVES, STATES, nothing
-from sim import expected_glyphs, run
+from sim import AAT, GSUB, expected_glyphs, run
 
-FONT = Path(__file__).parent / "dist/TwoRing.ttf"
+DIST = Path(__file__).parent / "dist"
+FONTS = {DIST / "TwoRing.ttf": GSUB, DIST / "TwoRingAAT.ttf": AAT}
+SHOW_NOTHING = {nothing, *aat_glyphs.empty}
+UNFINISHED = {*aat_glyphs.look_typed, *aat_glyphs.look_head, *aat_glyphs.look_halted}
 
 CHOSEN = [
     "1RB1LB_1LA1RZ:>!",
@@ -29,6 +36,7 @@ CHOSEN = [
     "1RA:>",
     "1RA---:001!",
     "1RA:1!",                                       # no rule for what it reads
+    "1RA:0" + "." * 500,
 ]
 
 
@@ -55,16 +63,16 @@ def random_line(rng):
     return f"{rules}:{tape}{clock}"
 
 
-def shape(hb_shape, lines):
+def shape(hb_shape, font, lines):
     """The glyphs of each line, but for those that show nothing."""
     with tempfile.NamedTemporaryFile("w", suffix=".txt") as file:
         file.write("\n".join(lines) + "\n")
         file.flush()
         output = subprocess.run(
-            [hb_shape, "--no-clusters", "--no-positions", f"--text-file={file.name}", FONT],
+            [hb_shape, "--no-clusters", "--no-positions", f"--text-file={file.name}", font],
             capture_output=True, text=True, check=True,
         ).stdout
-    return [[glyph for glyph in line.strip("[]").split("|") if glyph != nothing] for line in output.splitlines()]
+    return [[glyph for glyph in line.strip("[]").split("|") if glyph not in SHOW_NOTHING] for line in output.splitlines()]
 
 
 def main():
@@ -76,16 +84,20 @@ def main():
 
     rng = random.Random(options.seed)
     lines = CHOSEN + [random_line(rng) for _ in range(options.n)]
-    expected = [expected_glyphs(line) for line in lines]
-    results = [run(line) for line in lines]
-    print(f"{len(lines)} machines, {sum(r.steps for r in results)} steps, {sum(r.halted for r in results)} halt")
+    print(f"{len(lines)} machines")
 
     failed = False
     with ThreadPoolExecutor() as pool:
-        shaped_by_each = pool.map(lambda hb_shape: shape(hb_shape, lines), options.hb_shape)
-        for hb_shape, shaped in zip(options.hb_shape, shaped_by_each):
+        tests = [(hb_shape, font) for hb_shape in options.hb_shape for font in FONTS]
+        for (hb_shape, font), shaped in zip(tests, pool.map(lambda test: shape(*test, lines), tests)):
+            limits = FONTS[font]
+            expected = [expected_glyphs(line, limits) for line in lines]
             wrong = [each for each in zip(lines, shaped, expected) if each[1] != each[2]]
-            print(f"{hb_shape}: {len(shaped)} lines, {len(wrong)} wrong")
+            given_up = [each for each in wrong if "!" in each[0] and UNFINISHED.intersection(each[1])]
+            wrong = [each for each in wrong if each not in given_up]
+            steps = sum(run(line, limits).steps for line in lines)
+            print(f"{font.name}, {hb_shape}: {len(shaped)} lines, {steps} steps, {len(wrong)} wrong,",
+                  f"{len(given_up)} given up on")
             failed |= bool(wrong) or len(shaped) != len(lines)
             for line, got, want in sorted(wrong, key=lambda each: len(each[0]))[:2]:
                 print(f"    {line}\n        got  {'|'.join(got)[:120]}\n        want {'|'.join(want)[:120]}")

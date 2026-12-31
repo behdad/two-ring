@@ -1,4 +1,5 @@
 """The tape's tiles: a square for each symbol, in its colour; the head is a disc on one, with its state's letter."""
+from copy import deepcopy
 from math import cos, pi, sin
 
 from fontTools.colorLib.builder import buildCOLR, buildCPAL
@@ -90,6 +91,13 @@ def draw_tiles(font):
                 add(name, pen)
                 layers[name] = [("square", int(symbol)), ("disc", colour), (letter, LETTER_COLOUR)]
     return layers
+
+
+def draw_head(font, name, state, is_halted):
+    """The head by itself, next to its tile and not on it.  Its layers, again."""
+    glyf, hmtx, letter = font["glyf"], font["hmtx"], "letter." + state
+    glyf[name], hmtx[name] = deepcopy(glyf[letter]), hmtx[letter]
+    return [("disc", HALTED_COLOUR if is_halted else HEAD_COLOUR), (letter, LETTER_COLOUR)]
 
 
 def add_colours(font, layers):
