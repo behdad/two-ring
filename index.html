@@ -346,10 +346,10 @@ const MACHINES = [
     "Counts 1, 10, 11, 100 and on. 0 is the blank tape, so the digits 0 and 1 are written 1 and 2. It never stops."],
   ["Busy Beaver, 2 states", "1RB1LB_1LA1RZ:0000>0000",
     "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 2 states nothing beats this one: four 1s, in 6 steps."],
+  ["Busy Beaver, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000",
+    "The Busy Beaver game with 2s as well as 1s: fill as many cells as you can of a blank tape, and stop. With 2 states and 3 symbols nothing beats this one: nine cells, in 38 steps."],
   ["Busy Beaver, 4 states", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000",
     "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 4 states nothing beats this one: thirteen 1s, in 107 steps."],
-  ["2 states, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000",
-    "A Busy Beaver too, but with 2s as well as 1s. With 2 states and 3 symbols nothing beats this one: nine cells filled, in 38 steps."],
 ];
 const FIRST = 0;                                    // the one to start with; #3 in the address is another
 const COUNTS = [10, 50, 200];                       // of steps, for the history to show at a time
