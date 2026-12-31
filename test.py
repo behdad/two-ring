@@ -38,6 +38,8 @@ CHOSEN = [
     "1RA---:001!",
     "1RA:1!",                                       # no rule for what it reads
     "1RA:0" + "." * 500,
+    *("1RB1LB_1LA1RZ:00>00" + "." * dots for dots in range(4, 40, 5)),              # halts after 6
+    "1RA---:0001!", "1RA---:0001" + "." * 20, "1RZ:....", "---1RA:......", "1RB1LB_1LA1RZ:00>00" + "." * 20 + "!",
     "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:!!",
     "1RB1LB_1LA1RZ:..!!",
     *(counter(bits) for bits in range(2, 10)),       # the last takes 2,035 steps

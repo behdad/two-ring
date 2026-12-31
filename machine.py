@@ -11,6 +11,7 @@ goes through these, each a pass over the line or a few:
     seek             the head goes right, to the >
     run_machine      a step for each tick
     rewind           the left stack, nearest cell first, goes back in the order of the tape
+    pack_dots        the dots go eight to a glyph
     show             all of it turns into glyphs to look at
 
 How the line looks meanwhile: glyphs.py.
@@ -52,6 +53,7 @@ def turing_machine(glyph_order):
     seek(layout, tape)
     run_machine(layout, tape)
     rewind(layout)
+    pack_dots(layout)
     show(layout)
     return layout
 
@@ -237,6 +239,19 @@ def run_machine(layout, tape):
     change_right, change_left = carry_out_rule(layout, tape, use_up)
     step = layout.rules(Rule([HEADS], do=[(0, fetch), (0, change_right), (0, change_left)]))
 
+    # Of the dots, those that the machine has no use for as it has halted are not to be seen.  Their ticks may be used up
+    # already, with the others of the 16.  So where a step or more of those is left out, as many dots are taken back.
+    leave_over = layout.replace({dot: dot_over})
+
+    def take_back(dots):
+        return layout.rules(
+            Rule([HALTED, RIGHT_TOPS, *[{dot}] * dots], do=[(place, leave_over) for place in range(2, 2 + dots)]),
+            see_only={dot},
+        )
+
+    # (Halted right after the fetch, it had no rule, so this wasn't a step.)
+    step_by_dot = layout.rules(Rule([HEADS], do=[(0, fetch), (0, take_back(1)), (0, change_right), (0, change_left)]))
+
     # Without enough ticks left the head pauses: it turns into another glyph, so that the loop is over.
     pause = layout.replace({head[on]: paused[on] for on in head})
     resume = layout.replace({paused[on]: head[on] for on in head})
@@ -252,10 +267,11 @@ def run_machine(layout, tape):
             Rule([HEADS], do=[(0, pause)]),
             skip_marks=True,
         )
-        steps = layout.loop(step, ticks_log2, at=HEADS)
+        steps = layout.loop(step_by_dot, ticks_log2, at=HEADS, after_half=take_back)
         steps_by_ticks = layout.rules(Rule([HEADS], do=[(0, take_ticks), (0, steps)]))
         layout.run(loop(steps_by_ticks, times_log2, at=HEADS))
         layout.run(resume)
+    layout.run(layout.rules(Rule([{dot}], do=[(0, leave_over)], after=[{tick}])))       # and those with their ticks
 
     half = layout.loop(step, FREE_STEPS_LOG2 - 1, at=HEADS)
     # The last doubling takes in the right top too.  After a rule HarfBuzz goes on from the end of what it matched,
@@ -389,6 +405,11 @@ def rewind(layout):
     layout.run(layout.forever(move, TAPE_LOG2, at={colon_base}))
 
 
+def pack_dots(layout):
+    """Eight dots to a glyph, and one for those that are left."""
+    layout.run(layout.join({(dot,) * count: dots[count] for count in dots}))
+
+
 def show(layout):
     """Everything as it was typed, but the tape, in tiles."""
     layout.run(layout.replace({
@@ -398,7 +419,7 @@ def show(layout):
         **{glyph: typed["-"] for glyph in rule_none.values()},
         rule_underscore: typed["_"],
         colon_read: typed[":"], colon: typed[":"], colon_base: typed[":"],
-        dot: typed["."], bang: typed["!"], two_bangs: typed["!"], tick: nothing, room: nothing,
+        dot_over: nothing, bang: typed["!"], two_bangs: typed["!"], tick: nothing, room: nothing,
         **{cell[symbol]: tile[symbol] for symbol in SYMBOLS}, cell[START]: nothing,
         **{right_top[symbol]: tile[symbol] for symbol in SYMBOLS}, right_top[START]: nothing, right_top[EMPTY]: nothing,
         **{head[on]: head_tile[on] for on in head},

@@ -24,7 +24,7 @@ import aat_glyphs
 import aat_machine
 import machine
 from glyphs import marks, nothing, ordinary, typed
-from tiles import add_colours, draw_head, draw_tiles
+from tiles import add_colours, draw_dots, draw_head, draw_tiles
 
 HERE = Path(__file__).parent
 PT_MONO = Path("~/google-fonts/ofl/ptmono/PTM55FT.ttf").expanduser()
@@ -38,6 +38,7 @@ NOT_KEPT = ["GSUB", "GPOS", "GDEF", "kern", "DSIG", "hdmx", "VDMX", "LTSH", "fpg
 
 def build(source):
     font, layers = letters_and_tiles(source)
+    draw_dots(font)
     for glyph in [*marks, *ordinary, nothing]:
         add_empty(font, glyph)
     layout = machine.turing_machine(font.getGlyphOrder())

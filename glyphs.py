@@ -57,10 +57,11 @@ cell = {symbol: f"cell.{symbol}" for symbol in TAPE_SYMBOLS}             # a cel
 colon_read = "colon.read"                                                # the colon, once there are rules before it
 colon = "colon.set"                                                      # and once the head is set up after it
 dot = "dot"                                                              # a dot of the clock, to show; its tick is what counts
+dot_over = "dot.over"                                                    # one that the machine had no use for, as it had halted
 
 marks = [
     *rule_write.values(), *rule_move.values(), *rule_next.values(), *rule_next_halts.values(), *rule_none.values(),
-    *cell.values(), colon_read, colon, dot, rule_underscore,
+    *cell.values(), colon_read, colon, dot, dot_over, rule_underscore,
 ]
 
 
@@ -101,4 +102,6 @@ ordinary = [
 tile = {symbol: f"tile.{symbol}" for symbol in SYMBOLS}
 head_tile = {(state, symbol): f"head-tile.{state}{symbol}" for state in STATES for symbol in SYMBOLS}
 halted_tile = {(state, symbol): f"halted-tile.{state}{symbol}" for state in STATES for symbol in SYMBOLS}
+DOTS = 8                                                                 # to a glyph, as in Braille
+dots = {count: f"dots.{count}" for count in range(1, DOTS + 1)}
 nothing = "nothing"

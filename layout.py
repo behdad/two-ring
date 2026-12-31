@@ -75,15 +75,19 @@ class Layout:
             subtables.append(self._rule(otherwise))
         return self._add(CHAINING_CONTEXT, *subtables, skip_marks=skip_marks)
 
-    def loop(self, body, times_log2, at):
+    def loop(self, body, times_log2, at, after_half=None):
         """Run body up to 2 ** times_log2 times, at one of these glyphs, while it is one of them.
 
         Each lookup runs the one before it twice.  One that runs itself would be simpler, but HarfBuzz nests lookups
         64 deep at most; this way 16 deep is 65,536 times.  Once body has made the glyph another, none of them match,
         and it's over at once.
+
+        after_half(times) is a lookup for between the two halves, when so many times are still to come.  So if body has
+        ended it by then, those are the times that it won't be run.
         """
-        for _ in range(times_log2):
-            body = self.rules(Rule([at], do=[(0, body), (0, body)]))
+        for so_far in range(times_log2):
+            between = [(0, after_half(2 ** so_far))] if after_half else []
+            body = self.rules(Rule([at], do=[(0, body), *between, (0, body)]))
         return body
 
     def forever(self, body, times_log2, at):

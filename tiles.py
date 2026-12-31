@@ -7,7 +7,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-from glyphs import STATES, SYMBOLS, halted_tile, head_tile, tile, typed
+from glyphs import STATES, SYMBOLS, dots, halted_tile, head_tile, tile, typed
 
 PALETTE = [
     "#ecdcdc", "#333333", "#3aa6a0", "#e0a030", "#4a78c8", "#8a5cb8", "#e58fb8", "#8a6242", "#8fc6ea", "#c3c04a",  # 0 to 9
@@ -19,6 +19,7 @@ HEAD_COLOUR, HALTED_COLOUR, LETTER_COLOUR = 10, 11, 12
 TILE = .8                       # a tile's width and height, with the gap around it
 GAP = .03
 BOTTOM = -.08                   # below the baseline
+DOT = .12                       # one of eight in a glyph
 FRAME = .05                     # its line, where there are no colours
 DISC_RADIUS = .33
 LETTER_SCALE = .72
@@ -98,6 +99,29 @@ def draw_head(font, name, state, is_halted):
     glyf, hmtx, letter = font["glyf"], font["hmtx"], "letter." + state
     glyf[name], hmtx[name] = deepcopy(glyf[letter]), hmtx[letter]
     return [("disc", HALTED_COLOUR if is_halted else HEAD_COLOUR), (letter, LETTER_COLOUR)]
+
+
+def draw_dots(font):
+    """One to eight dots in the width of a letter, in two columns, from the bottom up: one looks like the dot that's typed."""
+    glyf, hmtx = font["glyf"], font["hmtx"]
+    width = hmtx[typed["."]][0]
+    top = font["OS/2"].sCapHeight or int(.7 * font["head"].unitsPerEm)
+    size, corner = int(DOT * font["head"].unitsPerEm), .45          # nearly round
+    for count, name in dots.items():
+        pen = TTGlyphPen(None)
+        for i in range(count):
+            row, column = divmod(i, 2)
+            x, y = int(width * (.3 + .4 * column) - size / 2), int(row * (top - size) / 3)
+            cut = int(size * (1 - corner) / 2)
+            corners = [(x, y + cut), (x, y + size - cut), (x + cut, y + size), (x + size - cut, y + size),
+                       (x + size, y + size - cut), (x + size, y + cut), (x + size - cut, y), (x + cut, y)]
+            pen.moveTo(corners[0])
+            for corner_at in corners[1:]:
+                pen.lineTo(corner_at)
+            pen.closePath()
+        glyf[name] = pen.glyph()
+        glyf[name].recalcBounds(glyf)
+        hmtx[name] = (width, glyf[name].xMin)
 
 
 def add_colours(font, layers):

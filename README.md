@@ -36,7 +36,8 @@ where `GSUB` was shown to be Turing complete.)
   stops the machine, as does a rule `---`.
 - **`:`**, then the tape, 0 to 9, blank (0) as far as it has to go; a `>`
   goes before the cell to start on.
-- **The clock:** each `.` at the end is one step.  `!` runs till the machine
+- **The clock:** each `.` at the end is one step.  They're shown eight to a glyph, as in
+  Braille, and those that are left when the machine has stopped aren't.  `!` runs till the machine
   stops, or for 512 steps, or till it has used 48 cells past the tape typed.
   `!!` runs till the machine stops, and that's all.  If it never does, or not
   before HarfBuzz has had enough, what's drawn is nonsense.
@@ -59,7 +60,10 @@ This is the `GSUB` font, so OpenType Layout.
    itself for each step would do, but HarfBuzz nests 64 deep at most.)
    The dots are used up on the way, 16 at a time.  A single `!` has a loop of
    its own, of 512 steps.  The loops that go along the tape are made the same way.
-5. The left stack is put back in order, and all of it turned into tiles.
+5. The left stack is put back in order, and all of it turned into tiles.  The dots are put
+   together by eight, which is one pass over the line, however many there are.  Those that the
+   machine had no use for are hidden: as they're taken 16 at a time, each doubling of those 16
+   takes back as many as its second half would have been, if the machine stopped in the first.
 
 ## What limits it
 

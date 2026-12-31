@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=block">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=024bcf85f1) format("woff2"); font-display: block; }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=16b7a48a09) format("woff2"); font-display: block; }
 
 :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
@@ -38,6 +38,9 @@ button { font: 700 16px "PT Sans", sans-serif; color: var(--dark); background: v
 button:hover { background: #f6dada; }
 button.chosen, .clock button { background: var(--accent); color: #fff; }
 button.chosen:hover, .clock button:hover { background: var(--dark); }
+.clock button { display: flex; align-items: center; gap: 7px; }
+.clock button:disabled { opacity: .4; cursor: default; background: var(--accent); }
+.clock svg { width: 15px; height: 15px; fill: currentColor; }
 #steps { color: var(--quiet); }
 
 /* A line of which only the tape is seen: the rules before it, and the dots after, are there but out of sight. */
@@ -80,7 +83,13 @@ dd { margin: 0; }
 
 <div class="card">
   <textarea id="line" spellcheck="false" autocapitalize="characters" autocomplete="off" wrap="off" rows="1"></textarea>
-  <div class="buttons clock"><button id="less">– a dot</button><button id="more">+ a dot</button><button id="run">! run</button><span id="steps"></span></div>
+  <div class="buttons clock">
+    <button id="start" title="Back to the start: no dots"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM14 2.5v11L6 8z"/></svg>Start</button>
+    <button id="less" title="One step back: a dot less"><svg viewBox="0 0 16 16"><path d="M9.5 2.5v11L1.5 8zM11 2.5h2.5v11H11z"/></svg>Back</button>
+    <button id="more" title="One step: a dot more"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM6.5 2.5v11l8-5.5z"/></svg>Step</button>
+    <button id="run" title="All the way: a !"><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>Run</button>
+    <span id="steps"></span>
+  </div>
   <div class="buttons" id="machines"></div>
 </div>
 
@@ -92,7 +101,7 @@ dd { margin: 0; }
 
 <div class="card">
   <h2>How to use it</h2>
-  <p>Choose a machine above, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and a dot for each step to take. Add a dot, and it takes one more; take one off, and it’s a step back.</p>
+  <p>Choose a machine above, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and a dot for each step to take. Add a dot, and it takes one more; take one off, and it’s a step back. The buttons do just that: Step adds a dot, Back takes one off, Start takes them all off, and Run puts a <b>!</b> there.</p>
 
   <h3>What to type</h3>
   <dl>
@@ -100,7 +109,7 @@ dd { margin: 0; }
     <dt><code>1RB1LB</code></dt><dd>A state: its rule for reading 0, then for 1 (then for 2, and on to 9).</dd>
     <dt><code>_</code></dt><dd>Between states: A, B, C, up to Z. The machine starts in A. A state with no rules, or a rule of <code>---</code>, stops it.</dd>
     <dt>: then 0 to 9</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.</dd>
-    <dt>. or !</dt><dd>Each dot at the end is one step. <b>!!</b> runs till the machine stops, and a single <b>!</b> does too, but for 512 steps at most.</dd>
+    <dt>. or !</dt><dd>Each dot at the end is one step. They’re shown eight to a letter, as in Braille, and those left once the machine has stopped aren’t. <b>!!</b> runs till the machine stops, and a single <b>!</b> does too, but for 512 steps at most.</dd>
   </dl>
 
   <h3>What you see</h3>
@@ -158,9 +167,9 @@ dd { margin: 0; }
   <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, for 65,536 steps. The last one runs all of those, and then itself. So the loop has no end in the font, only in the machine: once that has stopped, no rule matches and it’s over. Dots are used up on the way, 16 at a time, and it’s over too when there are none left. For a single <b>!</b> there’s a shorter loop, of 512 steps.</p>
 
   <h3>5. It shows the tape</h3>
-  <p>The left stack goes back in order, a cell at a time, and all of it turns into the tiles you see.</p>
+  <p>The left stack goes back in order, a cell at a time, and all of it turns into the tiles you see. The dots go eight to a glyph, and those that the machine had no use for, as it had stopped, are hidden.</p>
 
-  <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 400 lines of Python that write the font’s rules.</p>
+  <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 430 lines of Python that write the font’s rules.</p>
 </div>
 
 <div class="card" id="morx">
@@ -199,7 +208,7 @@ dd { margin: 0; }
     <tr><td>Steps with dots</td><td>3,000 to 12,000 and more, in Chrome</td><td>480</td></tr>
     <tr><td>New cells with !</td><td>48</td><td>no limit but the steps</td></tr>
     <tr><td>What ends it</td><td>the machine, or HarfBuzz’s budget for work</td><td>the font: it has no more steps in it</td></tr>
-    <tr><td>In the font</td><td>19,739 glyphs, 1,183 lookups</td><td>1,271 glyphs, 9 state machines</td></tr>
+    <tr><td>In the font</td><td>19,748 glyphs, 1,194 lookups</td><td>1,271 glyphs, 9 state machines</td></tr>
     <tr><td>As a web font</td><td>in Chrome and Firefox</td><td>not there, as they take <code>morx</code> out; it has to be installed</td></tr>
   </table></div>
 
@@ -305,6 +314,9 @@ function tapeOf(text, skip = 0) {
 function show() {
   const { machine, clock } = split(line.value);
   $("steps").textContent = clock.includes("!") ? "" : clock.length + (clock.length === 1 ? " step" : " steps");
+  $("start").disabled = clock === "";
+  $("less").disabled = !clock.endsWith(".");
+  $("more").disabled = !clock.includes("!") && machine.includes(":") && hasStopped(line.value);
   [...$("machines").children].forEach((button, i) => button.classList.toggle("chosen", MACHINES[i][1] === machine));
 
   $("history").style.columnWidth = rows > 24 ? cellsIn(machine) * TILE_WIDTH + "em" : "";
@@ -312,6 +324,22 @@ function show() {
   if (machine.includes(":"))
     for (let steps = 0; steps < rows; steps++) history.push(tapeOf(machine + ".".repeat(steps)));
   $("history").replaceChildren(...history);
+}
+
+// Whether the machine has.  Only the font knows: then it draws the line no different with one more dot.
+function hasStopped(text) {
+  const canvas = element("canvas"), size = 12;
+  canvas.width = Math.min(16000, text.length * size); canvas.height = 2 * size;
+  const context = canvas.getContext("2d", { willReadFrequently: true });
+  const picture = text => {
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.font = `${size}px "Two Ring"`;
+    context.fillText(text, 0, 1.5 * size);
+    return new Uint32Array(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
+  };
+  const now = picture(text), next = picture(text + ".");
+  const canTell = now.some(pixel => pixel !== now[0]);              // some browsers don't let a page see
+  return canTell && now.every((pixel, i) => pixel === next[i]);
 }
 
 function setLine(text) {
@@ -333,6 +361,7 @@ function scrollToTape() {
 $("more").onclick = () => setClock(clock => clock.replace(/!/g, "") + ".");
 $("less").onclick = () => setClock(clock => clock.slice(0, -1));
 $("run").onclick = () => setClock(() => "!");
+$("start").onclick = () => setClock(() => "");
 line.oninput = () => { rows = ROWS; show(); };
 line.onkeydown = event => { if (event.key === "Enter") event.preventDefault(); };
 
@@ -349,5 +378,5 @@ for (let symbol = 0; symbol < 10; symbol++) $("key").append(element("div", tapeO
 
 const [, asked] = location.hash.match(/^#(\d)/) || [];
 ($("machines").children[asked] || $("machines").children[FIRST]).click();
-document.fonts.ready.then(scrollToTape);
+document.fonts.ready.then(() => { show(); scrollToTape(); });
 </script>
