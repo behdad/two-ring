@@ -1,28 +1,67 @@
-"""The same machine in plain Python, to check the font against, and what a line should look like when shaped."""
+"""The same machine in plain Python, to check the font against."""
 import re
-Q = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; RAW = {"0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","-":"hyphen","_":"underscore",":":"colon",">":"greater",".":"period","!":"exclam"}
-FREE, ROOM = 512, 64                           # what ! is good for: steps, and new cells
+from collections import namedtuple
+
+from glyphs import BLANK, RIGHT, STATES, SYMBOLS, halted_tile, head_tile, tile, typed
+
+FREE_STEPS, FREE_ROOM = 512, 64          # what a ! is good for: so many steps, and so many new cells
+
+Result = namedtuple("Result", "tape position state halted steps")       # tape: {position: symbol}
+
+
+def parse(line):
+    """The rules, the tape and the clock of a line."""
+    rules, rest = line.split(":")
+    clock = re.search(r"[.!]*$", rest).group()
+    return rules, rest[:len(rest) - len(clock)], clock
+
+
+def rule_table(rules):
+    """{(state, symbol read): "1RB", or None for ---}"""
+    return {
+        (state, symbol): None if rule == "---" else rule
+        for state, row in zip(STATES, rules.split("_"))
+        for symbol, rule in zip(SYMBOLS, re.findall("...", row))
+    }
+
 
 def run(line):
-    rules, tape = line.split(":"); clock = re.search(r"[.!]*$", tape).group(); tape = tape[:len(tape) - len(clock)]
-    table = {}
-    for i, row in enumerate(rules.split("_")):
-        for s in range(len(row) // 3):
-            t = row[s*3:s*3+3]; table[Q[i], s] = None if t == "---" else (int(t[0]), t[1], t[2])
-    pos = tape.index(">") if ">" in tape else 0
-    cells = dict(enumerate(int(x) for x in tape.replace(">", ""))); cells.setdefault(pos, 0)
-    q, halted, left = "A", False, clock.count(".") + (FREE if "!" in clock else 0); steps = 0; room = ROOM if "!" in clock else 1e9
-    while left and not halted:
-        left -= 1; r = table.get((q, cells[pos]))
-        if r is None: halted = True; break
-        steps += 1; cells[pos] = r[0]; pos += 1 if r[1] == "R" else -1; q = r[2]
-        halted = (q, 0) not in table
-        if pos not in cells:
-            cells[pos] = 0
-            if not room: break
-            room -= 1
-    return cells, pos, q, halted, steps, rules, clock
+    rules, tape, clock = parse(line)
+    table = rule_table(rules)
+    position = tape.index(">") if ">" in tape else 0
+    tape = dict(enumerate(tape.replace(">", "")))
+    tape.setdefault(position, BLANK)
+    steps_left = clock.count(".") + (FREE_STEPS if "!" in clock else 0)
+    room = FREE_ROOM if "!" in clock else float("inf")
 
-def expect(line):
-    cells, pos, q, halted, _, rules, clock = run(line)
-    return [RAW.get(x, x) for x in rules + ":"] + [(("done." if halted else "head.") + q if i == pos else "tile.") + str(v) for i, v in sorted(cells.items())] + [RAW[x] for x in clock]
+    state, halted, steps = STATES[0], False, 0
+    while steps < steps_left and not halted:
+        rule = table.get((state, tape[position]))
+        if rule is None:
+            halted = True
+            break
+        tape[position], move, state = rule
+        position += 1 if move == RIGHT else -1
+        steps += 1
+        halted = (state, BLANK) not in table             # a state without rules
+        if position not in tape:
+            tape[position] = BLANK
+            if room == 0:
+                break
+            room -= 1
+    return Result(tape, position, state, halted, steps)
+
+
+def expected_glyphs(line):
+    """What the font should make of the line."""
+    rules, _, clock = parse(line)
+    result = run(line)
+    head = (halted_tile if result.halted else head_tile)
+    return [
+        *(typed[character] for character in rules + ":"),
+        *(
+            head[result.state, symbol] if position == result.position else tile[symbol]
+            for position, symbol in sorted(result.tape.items())
+        ),
+        *(typed[character] for character in clock),
+    ]

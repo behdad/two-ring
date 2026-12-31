@@ -1,33 +1,96 @@
-"""Random machines, and known ones, through hb-shape and through sim.py: every glyph the same.   test.py [n] [hb-shape ...]"""
-import random, subprocess, sys, tempfile, time
+#!/usr/bin/env python3
+"""Random machines, and a few chosen ones, shaped by hb-shape: every glyph has to be as sim.py says.
+
+    python test.py [-n 400] [--seed 2015] [hb-shape ...]
+"""
+import argparse
+import random
+import subprocess
+import sys
+import tempfile
 from concurrent.futures import ThreadPoolExecutor
-from sim import *
-n = int(sys.argv[1]) if len(sys.argv) > 1 else 400
-shapers = [a for a in sys.argv[2:] if not a.isdigit()] or ["hb-shape"]
-KNOWN = ["1RB1LB_1LA1RZ:>!", "1RB1LB_1LA1RZ:0000>0000......", "1RB1RZ_1LB0RC_1LC1LA:!", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:00000000000>0000!",
-         "1RB2LB1RZ_2LA2RB1LB:0000>0000!", "1RA1RA:!", "1LA1LA:!", "1LA1LA:0000>0000" + "." * 90, "1RA:" , "1RA:>", "1RA---:001!", "1RA:1!"]
-def one(r):
-    st, sy = r.randint(1, 6), r.choice((2, 2, 3, 3, 4, 5, 6, 8, 10, 10))
-    if r.random() < .05: st = r.randint(7, 26)
-    def triple():
-        if r.random() < .04: return "---"
-        return f"{r.randrange(sy)}{r.choice('LR')}{Q[r.randrange(st)] if r.random() < .93 else 'Z'}"
-    rows = ["".join(triple() for _ in range(sy if r.random() < .95 else r.randint(1, sy))) for _ in range(st)]
-    tape = "".join(str(r.randrange(sy)) if r.random() < .5 else "0" for _ in range(r.randint(0, 24)))
-    if r.random() < .8: i = r.randint(0, len(tape)); tape = tape[:i] + ">" + tape[i:]
-    clock = r.choice(["", "!", "." * r.randint(1, 12), "." * r.randint(1, 200), "!"])
-    return "_".join(rows) + ":" + tape + clock
-r = random.Random(int(sys.argv.pop()) if sys.argv[-1].isdigit() and len(sys.argv) > 2 else 2015); lines = KNOWN + [one(r) for _ in range(n)]
-def check(sh):
-    with tempfile.NamedTemporaryFile("w", suffix=".txt") as f:
-        f.write("\n".join(lines) + "\n"); f.flush(); t = time.time()
-        out = subprocess.run([sh, "--no-clusters", "--no-positions", "--text-file=" + f.name, "dist/TwoRing.ttf"], capture_output=True, text=True).stdout.splitlines()
-    bad = [(l, o) for l, o in zip(lines, out) if [g for g in o.strip("[]").split("|") if g != "nil"] != expect(l)]   # nil: nothing to see
-    return sh, len(out), bad, time.time() - t
-steps = [run(l) for l in lines]; print(f"{len(lines)} machines, {sum(x[4] for x in steps)} steps, {sum(x[3] for x in steps)} halt")
-fail = False
-with ThreadPoolExecutor() as ex:
-    for sh, got, bad, t in ex.map(check, shapers):
-        print(f"{sh}: {got} lines, {len(bad)} wrong, {t:.1f} s"); fail |= bool(bad) or got != len(lines)
-        for l, o in sorted(bad, key=lambda x: len(x[0]))[:2]: print("   ", l, "\n      steps", run(l)[4], "cells", len(run(l)[0]), "\n      got ", o[:120], "\n      want", "|".join(expect(l))[:120])
-sys.exit(fail)
+from pathlib import Path
+
+from glyphs import MOVES, STATES, nothing
+from sim import expected_glyphs, run
+
+FONT = Path(__file__).parent / "dist/TwoRing.ttf"
+
+CHOSEN = [
+    "1RB1LB_1LA1RZ:>!",
+    "1RB1LB_1LA1RZ:0000>0000......",
+    "1RB1RZ_1LB0RC_1LC1LA:!",
+    "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:00000000000>0000!",
+    "1RB2LB1RZ_2LA2RB1LB:0000>0000!",
+    "1RA1RA:!",                                     # runs away to the right,
+    "1LA1LA:!",                                     # and to the left
+    "1LA1LA:0000>0000" + "." * 90,
+    "1RA:",
+    "1RA:>",
+    "1RA---:001!",
+    "1RA:1!",                                       # no rule for what it reads
+]
+
+
+def random_line(rng):
+    states = rng.randint(1, 6) if rng.random() < .95 else rng.randint(7, 26)
+    symbols = rng.choice((2, 2, 3, 3, 4, 5, 6, 8, 10, 10))
+
+    def rule():
+        if rng.random() < .04:
+            return "---"
+        next_state = STATES[rng.randrange(states)] if rng.random() < .93 else "Z"
+        return f"{rng.randrange(symbols)}{rng.choice(MOVES)}{next_state}"
+
+    def row():
+        length = symbols if rng.random() < .95 else rng.randint(1, symbols)
+        return "".join(rule() for _ in range(length))
+
+    rules = "_".join(row() for _ in range(states))
+    tape = "".join(str(rng.randrange(symbols)) if rng.random() < .5 else "0" for _ in range(rng.randint(0, 24)))
+    if rng.random() < .8:
+        start = rng.randint(0, len(tape))
+        tape = tape[:start] + ">" + tape[start:]
+    clock = rng.choice(["", "!", "!", "." * rng.randint(1, 12), "." * rng.randint(1, 200)])
+    return f"{rules}:{tape}{clock}"
+
+
+def shape(hb_shape, lines):
+    """The glyphs of each line, but for those that show nothing."""
+    with tempfile.NamedTemporaryFile("w", suffix=".txt") as file:
+        file.write("\n".join(lines) + "\n")
+        file.flush()
+        output = subprocess.run(
+            [hb_shape, "--no-clusters", "--no-positions", f"--text-file={file.name}", FONT],
+            capture_output=True, text=True, check=True,
+        ).stdout
+    return [[glyph for glyph in line.strip("[]").split("|") if glyph != nothing] for line in output.splitlines()]
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("-n", type=int, default=400, help="how many random machines")
+    parser.add_argument("--seed", type=int, default=2015)
+    parser.add_argument("hb_shape", nargs="*", default=["hb-shape"], help="one or more builds of hb-shape")
+    options = parser.parse_args()
+
+    rng = random.Random(options.seed)
+    lines = CHOSEN + [random_line(rng) for _ in range(options.n)]
+    expected = [expected_glyphs(line) for line in lines]
+    results = [run(line) for line in lines]
+    print(f"{len(lines)} machines, {sum(r.steps for r in results)} steps, {sum(r.halted for r in results)} halt")
+
+    failed = False
+    with ThreadPoolExecutor() as pool:
+        shaped_by_each = pool.map(lambda hb_shape: shape(hb_shape, lines), options.hb_shape)
+        for hb_shape, shaped in zip(options.hb_shape, shaped_by_each):
+            wrong = [each for each in zip(lines, shaped, expected) if each[1] != each[2]]
+            print(f"{hb_shape}: {len(shaped)} lines, {len(wrong)} wrong")
+            failed |= bool(wrong) or len(shaped) != len(lines)
+            for line, got, want in sorted(wrong, key=lambda each: len(each[0]))[:2]:
+                print(f"    {line}\n        got  {'|'.join(got)[:120]}\n        want {'|'.join(want)[:120]}")
+    return failed
+
+
+if __name__ == "__main__":
+    sys.exit(main())

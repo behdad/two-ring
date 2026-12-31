@@ -3,66 +3,168 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two Ring: a font that runs Turing machines</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=swap">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=ed8171f65c) format("woff2"); }
-:root { --accent: #c84e4e; --dark: #843542; --ink: #333; --page: #fef7f7; }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=8a965cc0ad) format("woff2"); }
+
+:root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 18px/1.5 "PT Sans", sans-serif; }
 main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 60px; }
 h1 { font: 400 52px/1.1 Anton, sans-serif; color: var(--accent); margin: 0; letter-spacing: .5px; }
 h2 { font: 600 24px/1.3 Aleo, serif; margin: 0 0 4px; }
+h3 { font: 600 19px/1.3 Aleo, serif; margin: 26px 0 6px; }
 p { margin: 0 0 12px; max-width: 46em; }
+a { color: var(--link); }
+code { font: 17px "Two Ring", monospace; background: var(--tint); border-radius: 4px; padding: 1px 5px; }
+ol, ul { margin: 0 0 12px; padding-left: 1.4em; max-width: 46em; }
+li { margin-bottom: 8px; }
+footer { margin-top: 24px; font-size: 16px; color: var(--quiet); }
 .card { background: #fff; border-radius: 8px; box-shadow: 0 2px 14px #84354222; padding: 20px; margin-top: 20px; }
-#line { width: 100%; border: 1px solid #ecdcdc; border-radius: 8px; padding: 12px 14px; font: 26px/1.5 "Two Ring", monospace; color: var(--ink); background: #fff; resize: none; overflow-x: auto; overflow-y: hidden; white-space: pre; height: 78px; display: block; }
+.card > :last-child { margin-bottom: 0; }
+
+/* The machine, and its buttons */
+#line {
+  display: block; width: 100%; height: 78px; padding: 12px 14px; resize: none; overflow: auto hidden; white-space: pre;
+  font: 26px/1.5 "Two Ring", monospace; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px;
+}
 #line:focus { outline: 2px solid #c84e4e66; }
-.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; align-items: center; }
-button { font: 700 16px "PT Sans", sans-serif; color: var(--dark); background: #fbeaea; border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; align-items: center; }
+button { font: 700 16px "PT Sans", sans-serif; color: var(--dark); background: var(--tint); border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
 button:hover { background: #f6dada; }
-button.on, .clock button { background: var(--accent); color: #fff; }
-button.on:hover, .clock button:hover { background: var(--dark); }
-#n { color: #888; }
-#key { font: 20px/1.2 "Two Ring", monospace; } #key span { display: inline-block; text-align: center; margin: 4px 10px 0 0; }
-#key i { font-style: normal; display: block; width: .8em; height: 1em; overflow: hidden; white-space: pre; text-align: left; } #key b { font: 15px "PT Sans", sans-serif; color: #777; }
-#history { font: 20px/.8 "Two Ring", monospace; overflow-x: auto; margin-top: 14px; column-gap: 1.6em; }
-#history div { height: .8em; overflow: hidden; white-space: pre; break-inside: avoid; }
-#history span { display: inline-block; line-height: .8em; }
-code { font: 17px "Two Ring", monospace; background: #fbeaea; border-radius: 4px; padding: 1px 5px; font-feature-settings: "ccmp"; }
-a { color: #ad4141; } footer { margin-top: 24px; font-size: 16px; color: #777; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; } dd { margin: 0; }
+button.chosen, .clock button { background: var(--accent); color: #fff; }
+button.chosen:hover, .clock button:hover { background: var(--dark); }
+#steps { color: var(--quiet); }
+
+/* A line of which only the tape is seen: the rules before it, and the dots after, are there but out of sight. */
+.tape { display: inline-block; height: .8em; overflow: hidden; white-space: pre; font: 20px/.8 "Two Ring", monospace; }
+.tape span { display: inline-block; line-height: .8em; }
+#history { font-size: 20px; line-height: .8; overflow-x: auto; margin-top: 14px; column-gap: 1.6em; }
+#history .tape { display: block; font-size: inherit; break-inside: avoid; }
+
+/* How to use it */
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
+dd { margin: 0; }
+#key { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; font-size: 15px; line-height: 1.2; color: var(--quiet); text-align: center; }
+#key .tape { display: block; }
+.walk { border-collapse: collapse; }
+.walk td { padding: 7px 18px 7px 0; vertical-align: top; }
+.walk td:first-child { white-space: nowrap; padding-top: 11px; }
+.walk .tape { font-size: 25px; }
+
+/* The figure of the two stacks */
+.stacks { display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 10px 0 14px; font-size: 15px; line-height: 1.3; color: var(--quiet); }
+.stacks .cells { display: flex; gap: 2px; margin-bottom: 4px; }
+.stacks b { width: 30px; height: 30px; font: 700 16px/30px "PT Sans", sans-serif; text-align: center; background: var(--line); color: var(--ink); }
+.stacks b.one { background: #333; color: #fff; }
+.stacks b.two { background: #3aa6a0; color: #fff; }
+.stacks b.three { background: #e0a030; color: #fff; }
+.stacks b.head { background: var(--accent); color: #fff; border-radius: 50%; }
 </style>
+
 <main>
 <h1>TWO RING</h1>
-<p>A font that runs the Turing machine you type. There’s no program on this page that does it: only the font, and the text.</p>
+<p>A universal Turing machine that is a font. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
 
 <div class="card">
   <textarea id="line" spellcheck="false" autocapitalize="characters" autocomplete="off" wrap="off" rows="1"></textarea>
-  <div class="row clock"><button id="less">– a dot</button><button id="more">+ a dot</button><button id="free">! run</button><span id="n"></span></div>
-  <div class="row" id="presets"></div>
+  <div class="buttons clock"><button id="less">– a dot</button><button id="more">+ a dot</button><button id="run">! run</button><span id="steps"></span></div>
+  <div class="buttons" id="machines"></div>
 </div>
 
-<div class="card">
+<div class="card history">
   <h2>Its history</h2>
   <p>The same line again and again, with one more dot on each row.</p>
   <div id="history"></div>
 </div>
 
 <div class="card">
-  <h2>What to type</h2>
+  <h2>How to use it</h2>
+  <p>Choose a machine above, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and a dot for each step to take. Add a dot, and it takes one more; take one off, and it’s a step back.</p>
+
+  <h3>What to type</h3>
   <dl>
     <dt><code>1RB</code></dt><dd>A rule: write 1, move right (or L, left), go on in state B.</dd>
     <dt><code>1RB1LB</code></dt><dd>A state: its rule for reading 0, then for 1 (then for 2, and on to 9).</dd>
-    <dt><code>_</code></dt><dd>Between states: A, B, C, up to Z. A state with no rules, or a rule of <code>---</code>, stops the machine.</dd>
-    <dt>: then 0 to 9</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.<div id="key"></div></dd>
-    <dt>. or !</dt><dd>Each dot at the end is one step. ! runs till the machine stops (or for 512 steps, or 64 new cells).</dd>
+    <dt><code>_</code></dt><dd>Between states: A, B, C, up to Z. The machine starts in A. A state with no rules, or a rule of <code>---</code>, stops it.</dd>
+    <dt>: then 0 to 9</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.</dd>
+    <dt>. or !</dt><dd>Each dot at the end is one step. ! runs till the machine stops.</dd>
   </dl>
+
+  <h3>What you see</h3>
+  <p>A tile for each cell of the tape, in the colour of its symbol. The disc is the machine’s head, with the state it’s in: red as it runs, green once it has stopped.</p>
+  <div id="key"></div>
+
+  <h3>A machine, step by step</h3>
+  <p><code>1RB1LB_1LA1RZ</code> has two states. A has the rules <code>1RB</code> for 0 and <code>1LB</code> for 1; B has <code>1LA</code> and <code>1RZ</code>.</p>
+  <table class="walk">
+    <tr><td data-tape="1RB1LB_1LA1RZ:00>00"></td><td>It starts in A, and reads 0. The rule is 1RB: write 1, go right, on to B.</td></tr>
+    <tr><td data-tape="1RB1LB_1LA1RZ:00>00."></td><td>B reads 0, and its rule is 1LA: write 1, go left, on to A.</td></tr>
+    <tr><td data-tape="1RB1LB_1LA1RZ:00>00.."></td><td>A reads 1 this time, so it’s 1LB. The 1 stays, and it goes left.</td></tr>
+    <tr><td data-tape="1RB1LB_1LA1RZ:00>00..."></td><td>B reads 0: 1LA again.</td></tr>
+    <tr><td data-tape="1RB1LB_1LA1RZ:00>00...."></td><td>A reads 0: 1RB again.</td></tr>
+    <tr><td data-tape="1RB1LB_1LA1RZ:00>00....."></td><td>B reads 1, and goes on to Z: 1RZ.</td></tr>
+    <tr><td data-tape="1RB1LB_1LA1RZ:00>00......"></td><td>Z has no rules, so that’s the end. Of all the machines with two states and two symbols that stop, none leaves more 1s on a blank tape: it’s the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beaver</a> of its size.</td></tr>
+  </table>
+
+  <h3>One of your own</h3>
+  <p>The smallest to start from is <code>1RA</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed.</p>
+
+  <h3>How far it goes</h3>
+  <ul>
+    <li>26 states, A to Z, and 10 symbols, 0 to 9.</li>
+    <li>With <b>!</b>, up to 512 steps, and 64 cells more than are typed.</li>
+    <li>With dots, in Chrome, some 500 steps when the tape keeps growing or the head goes from end to end, and 2,000 or more on a short tape.</li>
+  </ul>
+
+  <h3>In a page of yours</h3>
+  <p>It’s an ordinary font: <a href="dist/TwoRing.ttf?v=8a965cc0ad">TwoRing.ttf</a>, or <a href="dist/TwoRing.woff2?v=8a965cc0ad">TwoRing.woff2</a> for the web. Set a line in it with <code>font-family</code>, and that’s all.</p>
 </div>
+
+<div class="card">
+  <h2>How it works</h2>
+  <p>A font can have rules that replace glyphs by other glyphs, in a table called GSUB. They’re there for ligatures, and for Arabic letters, whose shape changes as they join. Chrome and Firefox leave them to a library, <a href="https://harfbuzz.github.io/">HarfBuzz</a>, each time they draw text. A rule can depend on the glyphs around it, and can set off other rules where it matches, and that’s enough to compute with.</p>
+  <p>This font’s rules don’t have a machine in them: they read it from the text. That’s what makes it a universal Turing machine. The 26 states and 10 symbols don’t change that, as there are <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">universal machines</a> of 15 states and 2 symbols, or of 6 and 4. One too big to type here can be written on the tape of one of those. The limit is time and tape, as on any real computer.</p>
+
+  <h3>1. It reads the rules</h3>
+  <p>Each character of a rule is replaced by a glyph that knows what it’s for. In <code>1RB1LB_1LA1RZ</code>, the second 1 becomes “what A writes when it reads 1”. They still look as typed.</p>
+
+  <h3>2. It folds the tape at the head</h3>
+  <p>The head goes right after the colon. After it comes the tape to its left, nearest cell first, and then the tape to its right:</p>
+  <div class="stacks">
+    <div><div class="cells"><b class="one">1</b><b class="two">2</b><b class="three">3</b><b class="head">A</b><b class="two">2</b><b>0</b></div>the tape</div>
+    <div><div class="cells"><b class="head">A</b></div>head</div>
+    <div><div class="cells"><b class="three">3</b><b class="two">2</b><b class="one">1</b></div>to its left</div>
+    <div><div class="cells"><b class="two">2</b><b>0</b></div>to its right</div>
+  </div>
+  <p>These are two stacks. To move right, the head puts the symbol it writes on the first, and takes the next one off the second; to move left, the other way round. So a step never has to go looking along the tape.</p>
+
+  <h3>3. It takes a step</h3>
+  <p>The head is a glyph for a state and the symbol read, such as A on 0. It needs its rule, which is somewhere before it among all the others. For each state and symbol there’s a lookup that ignores every glyph but those of that one rule (a <i>mark filtering set</i>), so to it the rule is right next to the head. The head turns into a glyph that has all of it, “write 1, go right, on to B”, and that one sets off the changes to the stacks.</p>
+
+  <h3>4. And again</h3>
+  <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, 16 deep, for up to 65,536 steps. Each step uses up a dot, and when there are none left, or the machine has stopped, no rule matches and it’s over.</p>
+
+  <h3>5. It shows the tape</h3>
+  <p>The left stack goes back in order, a cell at a time, and all of it turns into the tiles you see.</p>
+
+  <h3>What stops it</h3>
+  <p>HarfBuzz has to guard against fonts that would keep it busy for ever. It lets rules set off rules 64 deep at most, which is why step 4 doubles, where one that runs itself would do. It gives up on a rule that has made the text much longer, so a step uses up its dot, to make room. And it counts all it does, against a budget that goes by the length of the text. That is the limit you meet with very many steps: past it, what’s drawn is nonsense.</p>
+
+  <h3>Where it comes from</h3>
+  <p>That GSUB can be a Turing machine was shown in 2015, in the talk <a href="/doc/#universal-shaping">Universal Shaping</a>. The name is from there too: 2️⃣💍. A step was done much like here, but with one machine written into the rules, and it never stopped. Two Ring reads the machine from the text, stops when it does, and stays within what HarfBuzz allows.</p>
+  <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 350 lines of Python that write the font’s rules.</p>
+</div>
+
 <footer>For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari has a shaper of its own, and hasn’t been tried.<br>
-<a href="dist/TwoRing.ttf?v=ed8171f65c">The font</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
+<a href="dist/TwoRing.ttf?v=8a965cc0ad">The font</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
 </main>
+
 <script>
-const PRESETS = [
+// Each with its name, its line, and how many rows of history it's good for.
+const MACHINES = [
   ["Busy Beaver, 2 states", "1RB1LB_1LA1RZ:0000>0000", 7],
   ["Busy Beaver, 4 states", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000", 108],
   ["2 states, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000", 39],
@@ -71,27 +173,86 @@ const PRESETS = [
   ["Count in tens", "1RC2RC3RC4RC5RC6RC7RC8RC9RC0LB_1RA2RA3RA4RA5RA6RA7RA8RA9RA0LD_0LA_1RE2RE3RE4RE5RE6RE7RE8RE9RE---_0RA:00>00", 220],
   ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100", 81],
 ];
-const $ = id => document.getElementById(id), line = $("line"), CLOCK = /[.!]*$/;
-let rows = 108;
-function show() {
-  const text = line.value, base = text.replace(CLOCK, ""), dots = text.slice(base.length), colon = base.indexOf(":");
-  $("n").textContent = dots.includes("!") ? "" : dots.length + (dots.length === 1 ? " step" : " steps");
-  document.querySelectorAll("#presets button").forEach((b, i) => b.classList.toggle("on", PRESETS[i][1] === base));
-  const h = $("history"); h.replaceChildren(); if (colon < 0) return;
-  // Only the tape is shown: the rules before it, and the dots after, are there but out of sight.
-  const cells = Math.max(1, base.slice(colon + 1).replace(">", "").length);
-  h.style.columnWidth = rows > 24 ? cells * .8 + "em" : "";
-  for (let i = 0; i < rows; i++) {
-    const d = document.createElement("div"), s = document.createElement("span");
-    d.style.width = cells * .8 + "em"; s.style.marginLeft = -(colon + 1) * .6 + "em"; s.textContent = base + ".".repeat(i); d.append(s); h.append(d);
-  }
+const FIRST = 1;                                    // the one to start with; #3 in the address is another
+const ROWS = 108;                                   // of history, for a machine that's typed
+const LETTER_WIDTH = .6, TILE_WIDTH = .8;           // in the font, in ems
+
+const $ = id => document.getElementById(id);
+const line = $("line");
+let rows = ROWS;
+
+function element(tag, ...children) {
+  const it = document.createElement(tag);
+  it.append(...children);
+  return it;
 }
-function toTape() { line.scrollLeft = line.scrollWidth; }   // the end of a long line is the part to see
-function clock(f) { const base = line.value.replace(CLOCK, ""), c = line.value.slice(base.length); line.value = base + f(c); show(); toTape(); }
-$("more").onclick = () => clock(c => c.replace(/!/g, "") + "."); $("less").onclick = () => clock(c => c.slice(0, -1)); $("free").onclick = () => clock(() => "!");
-line.oninput = () => { rows = 108; show(); }; line.onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
-PRESETS.forEach(([name, text, n]) => { const b = document.createElement("button"); b.textContent = name; b.onclick = () => { rows = n; line.value = text + "!"; show(); toTape(); }; $("presets").append(b); });
-// The symbols' colours, drawn by the font: a tape of two cells, of which the second shows.
-for (let i = 0; i < 10; i++) { const s = document.createElement("span"), t = document.createElement("i"), u = document.createElement("u"), b = document.createElement("b"); u.style.cssText = "margin-left:-3.2em;text-decoration:none"; u.textContent = "1RA:0" + i; b.textContent = i; t.append(u); s.append(t, b); $("key").append(s); }
-const [, p] = location.hash.match(/^#(\d)$/) || []; $("presets").children[p || 1].click(); document.fonts.ready.then(toTape);
+
+// A line is a machine, its rules and tape, and a clock, its dots or !.
+function split(text) {
+  const clock = text.match(/[.!]*$/)[0];
+  return { machine: text.slice(0, text.length - clock.length), clock };
+}
+
+function cellsIn(machine) {
+  return Math.max(1, machine.slice(machine.indexOf(":") + 1).replace(">", "").length);
+}
+
+// The line with only its tape to see, from the cell after those to skip.
+function tapeOf(text, skip = 0) {
+  const { machine } = split(text);
+  const all = element("span", text), tape = element("div", all);
+  tape.className = "tape";
+  tape.style.width = (cellsIn(machine) - skip) * TILE_WIDTH + "em";
+  all.style.marginLeft = -(machine.indexOf(":") + 1) * LETTER_WIDTH - skip * TILE_WIDTH + "em";
+  return tape;
+}
+
+function show() {
+  const { machine, clock } = split(line.value);
+  $("steps").textContent = clock.includes("!") ? "" : clock.length + (clock.length === 1 ? " step" : " steps");
+  [...$("machines").children].forEach((button, i) => button.classList.toggle("chosen", MACHINES[i][1] === machine));
+
+  const history = [];
+  if (machine.includes(":"))
+    for (let steps = 0; steps < rows; steps++) history.push(tapeOf(machine + ".".repeat(steps)));
+  $("history").replaceChildren(...history);
+  $("history").style.columnWidth = rows > 24 ? cellsIn(machine) * TILE_WIDTH + "em" : "";
+}
+
+function setLine(text) {
+  line.value = text;
+  show();
+  scrollToTape();
+}
+
+function setClock(change) {
+  const { machine, clock } = split(line.value);
+  setLine(machine + change(clock));
+}
+
+// Of a long line, the end is the part to see.
+function scrollToTape() {
+  line.scrollLeft = line.scrollWidth;
+}
+
+$("more").onclick = () => setClock(clock => clock.replace(/!/g, "") + ".");
+$("less").onclick = () => setClock(clock => clock.slice(0, -1));
+$("run").onclick = () => setClock(() => "!");
+line.oninput = () => { rows = ROWS; show(); };
+line.onkeydown = event => { if (event.key === "Enter") event.preventDefault(); };
+
+for (const [name, machine, itsRows] of MACHINES) {
+  const button = element("button", name);
+  button.onclick = () => { rows = itsRows; setLine(machine + "!"); };
+  $("machines").append(button);
+}
+
+for (const place of document.querySelectorAll("[data-tape]")) place.append(tapeOf(place.dataset.tape));
+
+// The symbols' colours: each on a tape of two cells, with the head on the first, out of sight.
+for (let symbol = 0; symbol < 10; symbol++) $("key").append(element("div", tapeOf("1RA:0" + symbol, 1), String(symbol)));
+
+const [, asked] = location.hash.match(/^#(\d)$/) || [];
+($("machines").children[asked] || $("machines").children[FIRST]).click();
+document.fonts.ready.then(scrollToTape);
 </script>

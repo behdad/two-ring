@@ -1,27 +1,33 @@
 # Two Ring
 
-A font that runs the Turing machine you type: <https://behdad.org/two-ring/>
+A universal Turing machine that is a font: type a Turing machine, and the
+font runs it.  Try it: <https://behdad.org/two-ring/>
 
     1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000!
 
-Set in Two Ring, that line is a four-state Busy Beaver, its tape, and the
-tape as the machine leaves it, 107 steps later.  Change the rules and it's
-another machine.  It's all in the font's `GSUB` table, which HarfBuzz runs
-as it shapes the text.
+Set in Two Ring, that line is a four-state Busy Beaver, and its tape as the
+machine leaves it, 107 steps later.  Change the rules and it's another
+machine.  It's all in the font's `GSUB` table, which HarfBuzz runs as it
+shapes the text.
 
-(The name: 2️⃣💍, from the talk [Universal Slides][talk], IUC 39, 2015,
+It's universal as the machine isn't in the font, but in the text.  It has
+room for 26 states and 10 symbols, and there are [universal machines][small]
+of 15 states and 2 symbols, or of 6 and 4, so a machine that's too big to type
+can still be run, on the tape of one of those.  As on any real computer, time
+and tape are finite: see [How far it goes](#how-far-it-goes).
+
+(The name: 2️⃣💍, from the talk [Universal Shaping][talk], IUC 39, 2015,
 where `GSUB` was shown to be Turing complete.)
 
+[small]: https://mural.maynoothuniversity.ie/id/eprint/12416/
 [talk]: https://behdad.org/doc/universal-shaping-slides.pdf
 
 ## What to type
 
 - **Rules**, as the Busy Beaver people write them: `1RB` is write 1, move
   right, go on in state B.  A state is its rule for each symbol, 0 first;
-  `_` goes between states.  Up to 26 states and 10 symbols.  A state with no
-  rules of its own stops the machine, as does a rule `---`.
-  (There are universal machines smaller than that, of [15 states and 2
-  symbols, or 6 and 4](https://mural.maynoothuniversity.ie/id/eprint/12416/).)
+  `_` goes between states.  It starts in A.  A state with no rules of its own
+  stops the machine, as does a rule `---`.
 - **`:`**, then the tape, 0 to 9, blank (0) as far as it has to go; a `>`
   goes before the cell to start on.
 - **The clock:** each `.` at the end is one step.  `!` runs till the machine
@@ -46,15 +52,34 @@ the lookups nested in it have added some 64 glyphs, and the outermost adds up
 every step.  So a step deletes its dot's tick, and with `!` a new cell uses
 up one of 64 put there for it.
 
-HarfBuzz allows so many operations for each character of the text, so a
-machine that needs very many steps over a long tape runs out, and draws
-nonsense.  Dots bring their own allowance: type those rather than `!`.
+## How far it goes
 
-## Build and test
+HarfBuzz allows so many operations for each character of the text.  A machine
+that takes too many steps runs out, and draws nonsense.  Steps by dots that
+still come out right:
 
-    python build.py [PTM55FT.ttf]            # needs fontTools; dist/
-    python test.py 600 hb-shape              # random machines, against sim.py
-    python test-chrome.py                    # Chrome's pixels, against sim.py
+|                                   | Chrome 158 | HarfBuzz 15.2 |
+|-----------------------------------|-----------:|--------------:|
+| on a short tape (counting)        |      2,000 |        16,000 |
+| running left, on new tape         |      1,000 |         8,000 |
+| running right, or from end to end |        500 |         6,000 |
+
+## The code
+
+It's Python, and writes the tables with [fontTools](https://github.com/fonttools/fonttools).
+
+| | |
+|---|---|
+| `machine.py` | the Turing machine, as GSUB rules: the one to read |
+| `glyphs.py`  | the glyphs it works with, and how the line looks as it runs |
+| `layout.py`  | a small vocabulary to write GSUB rules in |
+| `tiles.py`   | the drawings and colours of the tape |
+| `build.py`   | puts it all in PT Mono, and saves the font in `dist/` |
+| `sim.py`     | the same machine in plain Python, for the tests |
+
+    python build.py [PTM55FT.ttf]            # needs fontTools, woff2_compress
+    python test.py -n 600 hb-shape           # random machines, against sim.py
+    python test-chrome.py                    # Chrome's pixels, against sim.py; needs Pillow
 
 Tried in HarfBuzz 11.5 and 15.2, Chrome and Firefox.  Not in Safari, whose shaper
 (CoreText) is another.
