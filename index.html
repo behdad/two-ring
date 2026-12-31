@@ -20,7 +20,8 @@ h2 { font: 600 24px/1.3 Aleo, serif; margin: 0 0 4px; }
 h3 { font: 600 19px/1.3 Aleo, serif; margin: 26px 0 6px; }
 p { margin: 0 0 12px; max-width: 46em; }
 a { color: var(--link); }
-code { font: 17px "Two Ring", monospace; background: var(--tint); border-radius: 4px; padding: 1px 5px; }
+/* In the text, a machine is to be read and not run: ccmp is the feature that the font's rules are in. */
+code { font: 17px "Two Ring", monospace; font-feature-settings: "ccmp" 0; background: var(--tint); border-radius: 4px; padding: 1px 5px; }
 ol, ul { margin: 0 0 12px; padding-left: 1.4em; max-width: 46em; }
 li { margin-bottom: 8px; }
 footer { margin-top: 24px; font-size: 16px; color: var(--quiet); }
