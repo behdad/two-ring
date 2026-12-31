@@ -1,0 +1,27 @@
+<!DOCTYPE html><meta charset="utf-8">
+<!-- The picture shown with a link to the page, og-card.png, is this page, 1200 by 630.  To make it again, from this folder:
+
+  python3 -m http.server 8000 --bind 127.0.0.1 &
+  google-chrome --headless --mute-audio --hide-scrollbars --virtual-time-budget=6000 \
+    --window-size=1200,630 --screenshot=og-card.png http://localhost:8000/og-card.html
+
+  Then change the ?v= after og-card.png in index.html, or sites go on showing the old one. -->
+<title>Two Ring: the card</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=PT+Sans:wght@400;700&display=block">
+<style>
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2) format("woff2"); font-display: block; }
+* { box-sizing: border-box; margin: 0; }
+body { width: 1200px; height: 630px; background: #fef7f7; color: #333; font: 38px/1.35 "PT Sans"; padding: 56px; position: relative; overflow: hidden; }
+h1 { font: 400 128px/1.1 Anton; color: #c84e4e; }
+p { margin-top: 16px; }
+.photo { position: absolute; right: 56px; top: 56px; width: 440px; height: 275px; border-radius: 14px; box-shadow: 0 4px 18px #84354244; overflow: hidden; }
+img { display: block; width: 100%; height: 100%; filter: url(#pink); }
+.card { position: absolute; left: 56px; right: 56px; bottom: 50px; background: #fff; border-radius: 14px; box-shadow: 0 2px 18px #84354222; padding: 26px 32px 22px; }
+.label { font-size: 25px; color: #777; line-height: 1.2; }
+.line { font: 32px/1.55 "Two Ring"; white-space: pre; }
+.raw { font-feature-settings: "ccmp" 0; margin-bottom: 14px; }
+</style>
+<!-- a bit of pink on the photo: how much red, green and blue it keeps -->
+<svg width="0" height="0" style="position: absolute"><filter id="pink" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feColorMatrix values="1.06 0 0 0 0  0 1 0 0 0  0 0 1.07 0 0  0 0 0 1 0"/></filter></svg>
+<h1>TWO RING</h1><p>A universal Turing machine in a font</p><div class="photo"><img src="rings-wide.webp"></div>
+<div class="card"><div class="label">The text</div><div class="line raw">1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000&gt;00000!</div><div class="label">The same text, as the font draws it</div><div class="line">1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000&gt;00000!</div></div>
