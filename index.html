@@ -224,7 +224,7 @@ dd code { white-space: nowrap; }
     <dt>: then 0 to 9</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.</dd>
     <dt>. (dots)</dt><dd>One step for each. They’re shown eight to a letter, as in Braille, and those left once the machine has stopped aren’t.</dd>
     <dt>!</dt><dd>Run it, but for 512 steps at most. If it stops by then there’s a green square, and if not, you see how far it got. This is the one to use for most machines.</dd>
-    <dt>!!</dt><dd>Run it with no limit, for a machine that takes more than 512 steps and does stop. If it never stops, nor does the font: HarfBuzz cuts it off in the middle of its work, and what you see is <a href="#nonsense">nonsense</a>.</dd>
+    <dt>!!</dt><dd>Run it with no limit, for a machine that takes more than 512 steps and does stop. If it never stops, nor does the font: the browser cuts it off in the middle of its work, and what you see is <a href="#nonsense">nonsense</a>.</dd>
   </dl>
 
   <h3>What you see</h3>
@@ -251,6 +251,7 @@ dd code { white-space: nowrap; }
     <li>26 states, A to Z, and 10 symbols, 0 to 9.</li>
     <li>With <b>!!</b> the font has no limit, but HarfBuzz does, by the length of the line. In Chrome <code>1RB0LA---_0RB1RB2LA:20000000&gt;02!!</code>, which counts to 255 in binary, gets to its end, after 1,012 steps; with a single <b>!</b> it’s cut short at 512. With 400 more 0s at the end of the tape, one like it can take 16,000. A machine that never stops makes <a href="#nonsense">nonsense</a> of it.</li>
     <li>A single <b>!</b> is careful. It ends after 512 steps, or with 48 cells more than are typed, so there’s always something to see. With dots, in Chrome, some 3,000 steps when the tape keeps growing to the right or the head goes from end to end, and 12,000 or more on a short tape.</li>
+    <li>Those numbers are for Chrome, which has HarfBuzz. Safari has another shaper, with <a href="#limits">limits of its own</a>, so there it may be fewer steps, or more.</li>
   </ul>
 
   <h3>In a page of yours</h3>
@@ -259,7 +260,7 @@ dd code { white-space: nowrap; }
 
 <div class="card" id="works">
   <h2>How it works</h2>
-  <p>A font can have rules that replace glyphs by other glyphs, in a table called <code>GSUB</code>. That’s part of OpenType Layout, the usual way for a font to say what’s to be done with its text. They’re there for ligatures, and for Arabic letters, whose shape changes as they join. Chrome and Firefox leave them to a library, <a href="https://harfbuzz.github.io/">HarfBuzz</a>, each time they draw text. A rule can depend on the glyphs around it, and can set off other rules where it matches, and that’s enough to compute with.</p>
+  <p>A font can have rules that replace glyphs by other glyphs, in a table called <code>GSUB</code>. That’s part of OpenType Layout, the usual way for a font to say what’s to be done with its text. They’re there for ligatures, and for Arabic letters, whose shape changes as they join. Chrome and Firefox leave them to a library, <a href="https://harfbuzz.github.io/">HarfBuzz</a>, each time they draw text, and Safari to Apple’s own, Core Text. That’s a <i>shaper</i>. A rule can depend on the glyphs around it, and can set off other rules where it matches, and that’s enough to compute with.</p>
   <p>This font’s rules don’t have a machine in them: they read it from the text. That’s what makes it a universal Turing machine. The 26 states and 10 symbols don’t change that, as there are <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">universal machines</a> of 15 states and 2 symbols, or of 6 and 4. One too big to type here can be written on the tape of one of those. What <a href="#limits">limits it</a> is not the font but HarfBuzz, on purpose.</p>
 
   <h3>1. It reads the rules</h3>
@@ -311,16 +312,17 @@ dd code { white-space: nowrap; }
     <li>A rule that has made the text some 64 glyphs longer is given up on. That’s why the dots are used up: they make room for the cells that a machine adds. With <b>!!</b> nothing is, so when the loop is given up on it’s set off again, up to 64 times.</li>
     <li>All the work is counted, against a budget that goes by the length of the text. This is the one you’ll meet, with very many steps.</li>
   </ul>
+  <p>Those are HarfBuzz’s, in Chrome and Firefox. In Safari it’s Core Text that runs the font, with limits of its own. Apple doesn’t say what they are, and we haven’t measured them. So the same line can get to its end in one browser, and be cut off in another.</p>
 
   <h3 id="nonsense">Why do I see nonsense, or nothing?</h3>
-  <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
+  <p>The browser’s shaper has had enough, and has stopped halfway. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
 
   <h3 id="halting">Do all machines stop?</h3>
   <p>No. A machine stops, or <i>halts</i>, when it has no rule for what to do next: it’s in a state such as Z, that has none, or at a rule of <code>---</code>. Then its disc turns green, and there’s a green square at the end of the line. Sort, Collatz and the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beavers</a> all do. The two that count never do, as there’s always a next number, and Wolfram’s has no rule to stop.</p>
-  <p>So a <b>!</b> gives up after 512 steps, or sooner if the machine needs a lot more tape, and dots run out. Then the disc is still red, with no green square. That can mean that the machine never stops, or only that it needs more steps, and there’s no way to tell which for every machine there is. That’s the <a href="https://en.wikipedia.org/wiki/Halting_problem">halting problem</a>, which Turing showed in 1936 can’t be solved. Even for one machine it can be hard: nobody knows if the Collatz one stops for every number. With <b>!!</b> it goes on till HarfBuzz has had enough, and then what’s drawn is nonsense.</p>
+  <p>So a <b>!</b> gives up after 512 steps, or sooner if the machine needs a lot more tape, and dots run out. Then the disc is still red, with no green square. That can mean that the machine never stops, or only that it needs more steps, and there’s no way to tell which for every machine there is. That’s the <a href="https://en.wikipedia.org/wiki/Halting_problem">halting problem</a>, which Turing showed in 1936 can’t be solved. Even for one machine it can be hard: nobody knows if the Collatz one stops for every number. With <b>!!</b> it goes on till the browser has had enough, and then what’s drawn is nonsense.</p>
 
   <h3>Where does it work?</h3>
-  <p>It’s been tried in Chrome and Firefox. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
+  <p>In Chrome and Firefox, which shape text with HarfBuzz, and in Safari, which does it with Apple’s Core Text. Those are two separate programs, and both run it, as all it needs is what the OpenType standard says. Only <a href="#limits">how far they go</a> isn’t the same. Programs that shape text with DirectWrite, on Windows, haven’t been tried.</p>
 
   <h3>Is AAT’s <code>morx</code> Turing complete too?</h3>
   <p>No, and that’s by its design, not for any shaper’s limits. It goes a bit further than a plain finite state machine, a DFA: it can stay at a glyph and go on in another state (a null transition), it can change the text, and it has the use of a stack. But that’s not enough. It’s a fixed list of such machines, with at most <a href="#one-stack">one stack</a> each, and it would take two. What it can do is simulate a machine for so many steps, and there’s a font for that too: <a href="#morx">see below</a>.</p>
@@ -371,7 +373,7 @@ dd code { white-space: nowrap; }
     <tr><td>New cells with !</td><td>48</td><td>no limit but the steps</td></tr>
     <tr><td>What ends it</td><td>the machine, or HarfBuzz’s budget for work</td><td>the font: it has no more steps in it</td></tr>
     <tr><td>In the font</td><td>19,750 glyphs, 1,200 lookups</td><td>1,271 glyphs, 9 state machines</td></tr>
-    <tr><td>As a web font</td><td>in Chrome and Firefox</td><td>not there, as they take <code>morx</code> out; it has to be installed</td></tr>
+    <tr><td>As a web font</td><td>in Chrome, Firefox and Safari</td><td>not there, as they take <code>morx</code> out; it has to be installed</td></tr>
   </table></div>
 
   <h3>To try it</h3>
@@ -379,7 +381,7 @@ dd code { white-space: nowrap; }
 </details>
 
 <footer>Made by <a href="https://behdad.org/">Behdad Esfahbod</a> with Claude.<br>
-For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari has a shaper of its own, and hasn’t been tried.<br>
+Works in Chrome, Firefox and Safari. Safari has a shaper of its own, with <a href="#limits">other limits</a>.<br>
 <a href="https://github.com/behdad/two-ring/tree/main/dist">The fonts</a> · <a class="whole" href="https://github.com/behdad/two-ring"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Source code</a> · <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>, my 2015 talk that it comes from</footer>
 </main>
 

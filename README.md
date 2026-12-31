@@ -102,6 +102,9 @@ is allowed more work, so 0s at the end of the tape help:
 | as it is                                            |      1,012 |        16,368 |
 | with 400 more 0s                                    |     16,368 |       131,053 |
 
+**In Safari** it's CoreText that runs the font, with limits of its own.  They haven't been measured,
+so the numbers here aren't for it: it may get less far, or further.
+
 **Without those limits** the font has none of its own.  To see that, HarfBuzz 15.2 was built
 with them out of the way: `HB_MAX_NESTING_LEVEL`, `HB_MAX_CONTEXT_LENGTH`, `HB_BUFFER_MAX_OPS_*`
 and `HB_BUFFER_MAX_LEN_MIN` raised, and `max_ops`, an `int`, made a `long long`.  There the same
@@ -206,8 +209,8 @@ It's Python, and writes the tables with [fontTools](https://github.com/fonttools
     python test.py -n 600 hb-shape           # random machines, against sim.py
     python test-chrome.py                    # Chrome's pixels, against sim.py; needs Pillow
 
-Tried in HarfBuzz 11.5 and 15.2, Chrome and Firefox.  Not in Safari, whose shaper
-(CoreText) is another.
+Tried in HarfBuzz 11.5 and 15.2, Chrome and Firefox, and in Safari, whose shaper
+(CoreText) is another.  The tests are for HarfBuzz and Chrome only.
 
 ## License
 
