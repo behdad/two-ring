@@ -50,10 +50,16 @@ header > :last-child { margin-bottom: 0; }
 .photo { float: right; width: clamp(6.5rem, 14vw, 8.5rem); margin: .35rem 0 0 1rem; }
 .photo img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 5px 16px #00000026; transition: transform .2s, box-shadow .2s; }
 .photo img:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #0000002e; }
-#rings { width: min(92vw, 78vh, 640px); border: 0; border-radius: 12px; padding: 12px; background: #fff; color: var(--ink); box-shadow: 0 12px 50px #0005; cursor: pointer; outline: 0; }
-#rings::backdrop { background: #843542aa; }
-#rings img { display: block; width: 100%; height: auto; border-radius: 8px; }
+/* The photo, large, with something under it. */
+#rings { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: none; color: var(--ink); cursor: pointer; outline: 0; overflow: auto; }
+#rings[open] { display: flex; }
+#rings::backdrop { background: radial-gradient(circle, #fbe9e8, #f3d3d2); opacity: .985; }
+#keepsake { box-sizing: border-box; flex: none; margin: auto; width: min(92vw, 66vh, 640px); border-radius: 12px; padding: 12px; background: #fff; box-shadow: 0 12px 60px #84354288; }
+#rings img { display: block; width: 100%; height: auto; border-radius: 8px; background: url(rings.webp?v=e901185102) center/cover; transform-origin: 0 0; }
 #rings a { outline: 0; }
+@font-palette-values --love { font-family: "Two Ring"; override-colors: 1 #c84e4e; }           /* its 1s in red */
+#love { aspect-ratio: 40 / 7; margin-top: 12px; overflow: hidden; }
+#love > div { display: flex; flex-direction: column-reverse; width: 112px; height: 640px; transform-origin: 0 0; font-palette: --love; }
 #rings p { font-style: italic; text-align: center; text-wrap: balance; margin: 14px 10px 6px; }
 footer { margin-top: 24px; font-size: 16px; color: var(--quiet); }
 footer svg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -2px; fill: var(--ink); }
@@ -171,8 +177,11 @@ dd code { white-space: nowrap; }
   <p>In 2015 I showed that fonts can do this, in my talk <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>. That was a proof on slides. This is the font, made with Claude. Questions? See the <a href="#faq">FAQ</a>.</p>
 </header>
 <dialog id="rings">
+  <div id="keepsake">
   <img src="rings-large.webp?v=921c6e5610" width="1600" height="1600" alt="Two rings, linked" loading="lazy">
+  <div id="love"><div></div></div>
   <p>For <a href="https://marketajakesova.ca/">Markéta Jakešová</a>, who has to sit through demos of my latest vibecoded projects all the time. Whether they ever stop is undecidable.</p>
+  </div>
 </dialog>
 
 
@@ -786,16 +795,77 @@ function explain() {
 $("explanation").ontoggle = () => { if ($("explanation").open) explain(); };
 
 
-// The photo, and what's under it.
-document.querySelector(".photo").onclick = event => { event.preventDefault(); $("rings").showModal(); };
-$("rings").onclick = event => { if (!event.target.closest("a")) $("rings").close(); };
-$("up").onclick = () => showHistory(past.machine, Math.max(0, past.first - past.count));
-$("down").onclick = () => showHistory(past.machine, past.first + past.count);
-for (const count of COUNTS) {
-  const button = element("button", String(count));
-  button.onclick = () => showHistory(past.machine, past.first - past.first % count, count);
-  $("counts").querySelector(".joined").append(button);
+// The photo, and what's under it.  It flies out of its corner, and back there.
+const photo = document.querySelector(".photo");
+function fly(back) {
+  const large = $("rings").querySelector("img"), from = photo.getBoundingClientRect(), to = large.getBoundingClientRect();
+  const corner = { transform: `translate(${from.left - to.left}px, ${from.top - to.top}px) scale(${from.width / to.width})` };
+  const how = { duration: back ? 300 : 500, easing: "cubic-bezier(.3, .9, .3, 1)", direction: back ? "reverse" : "normal", fill: "both" };
+  $("keepsake").animate([{ background: "#fff0", boxShadow: "0 0 0 #0000" }, { background: "#fff0", boxShadow: "0 0 0 #0000", offset: .7 }, {}], how);
+  $("rings").querySelector("p").animate([{ opacity: 0 }, { opacity: 0, offset: .8 }, { opacity: 1 }], how);
+  $("rings").animate([{ opacity: 0 }, { opacity: 1 }], { ...how, pseudoElement: "::backdrop" });
+  return large.animate([corner, { transform: "none" }], how).finished;
 }
+photo.onclick = event => {
+  event.preventDefault();
+  $("rings").showModal();
+  photo.style.visibility = "hidden";
+  fly().then(() => { if ($("rings").open) showLove(); });
+};
+let isClosing = false;
+async function closeRings() {
+  if (isClosing) return;
+  isClosing = true;
+  await fly(true);
+  isClosing = false;
+  photo.style.visibility = "";
+  $("rings").close();
+  clearInterval(loving);
+  $("love").firstChild.replaceChildren();           // for the next time
+}
+$("rings").onclick = async event => {
+  if (event.target.closest("a")) return;
+  const isLove = event.target.closest("#love");      // before it's taken away
+  await closeRings();
+  if (!isLove) return;
+  setLine(LOVE.machine + ".".repeat(LOVE.steps));   // for whoever wants to see how it's done
+  $("input").scrollIntoView({ behavior: "smooth" });
+};
+$("rings").oncancel = event => { event.preventDefault(); closeRings(); };
+
+// Under it is a machine with something to say.  It's a computation history, on its side: the tape stands upright, five cells
+// and one more at each end, and time goes to the right.  Each time across, six steps, the head has written the next column.
+// It starts on a blank tape and uses all 26 states.  A SAT solver found it.  After 252 steps it's back where it began, and
+// would say it again; but once is shown.
+const LOVE = {
+  machine: "1RX0LV---6RT------6RI_6LE1RW---3LD------3LY_0LN0RM---3LY------3LL_1LO1LA---3RH------3RU_6RU0LE---6RA------0LA_0RP0RI---0LM------6LY_1RL0RK---6LZ------6LJ_0LO1RG---3LO------6LG_6RV0RW---6LZ------6RK_1RB0RG------------0LL_1RS0RS---6LH------0RK_1RJ1LC------------3RV_0LM1RC---0RA------6RI_6LT0LQ---3LQ------3RA_1LY0LN---6RM------0LH_0RF0RH---3LR------3LO_0LD1LD---6RA------0RX_0LC0RF------------0RV_1RF0RX------------6LX_6LM0RT---3LH------6LS_0RW0RR---3LN------0RR_0RU0LO------------6RA_0RF1RC---3LE------3LZ_1RG1RN---6LZ------6LE_1LD1LZ---3RU------3RJ_0LZ0LO---3RP------3RK:0>000000",
+  across: 6, steps: 233,                            // to the end of the heart
+  every: 30,                                        // milliseconds to a step
+};
+let loving;
+function showLove() {
+  clearInterval(loving);
+  fitLove();
+  const rows = $("love").firstChild, start = performance.now();
+  const columnAt = dots => Math.ceil((dots + 1) / LOVE.across), lineAt = dots => tapeOf(LOVE.machine + ".".repeat(dots));
+  rows.replaceChildren(lineAt(0));                  // a blank one first
+  let dots = 0;
+  loving = setInterval(() => {
+    const now = Math.floor((performance.now() - start) / LOVE.every);
+    if (now <= dots) return;
+    const end = LOVE.across * columnAt(dots + 1) - 1;                // where the slow are late, they skip to the end of a column
+    dots = Math.min(now, end);
+    if (columnAt(dots) < rows.childElementCount) rows.lastChild.replaceWith(lineAt(dots));
+    else rows.append(lineAt(dots));
+    if (dots >= LOVE.steps) clearInterval(loving);
+  }, LOVE.every);
+}
+function fitLove() {
+  const rows = $("love").firstChild, long = rows.offsetHeight;       // turned to go to the right, from the first
+  rows.style.transform = `scale(${$("love").clientWidth / long}) translateX(${long}px) rotate(90deg)`;
+}
+window.addEventListener("resize", () => { if ($("rings").open) fitLove(); });
+
 line.oninput = () => { pause(); show(); };
 line.onkeydown = event => { if (event.key === "Enter") event.preventDefault(); };
 
