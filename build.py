@@ -3,9 +3,8 @@
 
     1RB1LB_1LA0LC_1RZ1LD_1RD0RA:0000000000>0000!
 
-PT Mono, for the letters; the tape's tiles (tiles.py); and the machine.  There are two fonts, as there are two ways
-for a font to say what's to be done with its text: Two Ring has the machine in its GSUB table (machine.py), and
-Two Ring AAT in its morx table (aat_machine.py).
+PT Mono, for the letters; the tape's tiles (tiles.py); and the machine.  Two Ring has it in its GSUB table (machine.py).
+Two Ring AAT is a simulator, for so many steps and no more, in the other table there is for that, morx (aat_machine.py).
 """
 from copy import deepcopy
 import hashlib
@@ -24,7 +23,7 @@ from fontTools.ttLib.tables.DefaultTable import DefaultTable
 import aat_glyphs
 import aat_machine
 import machine
-from glyphs import halted_tile, head_tile, marks, nothing, ordinary, tile, typed
+from glyphs import marks, nothing, ordinary, typed
 from tiles import add_colours, draw_head, draw_tiles
 
 HERE = Path(__file__).parent
@@ -35,7 +34,6 @@ LAST_CHARACTER = 0x24F                   # of PT Mono's, keep the Latin ones
 NOT_KEPT = ["GSUB", "GPOS", "GDEF", "kern", "DSIG", "hdmx", "VDMX", "LTSH", "fpgm", "prep", "cvt ", "gasp", "meta", "FFTM"]
 
 
-TILES_START = 0xE000                     # the AAT font's tiles have characters too, from here on
 
 
 def build(source):
@@ -57,10 +55,6 @@ def build_aat(source):
             layers[glyph] = draw_head(font, glyph, state, is_halted)
     for glyph in aat_glyphs.empty:
         add_empty(font, glyph)
-    for number, glyph in enumerate([*tile.values(), *head_tile.values(), *halted_tile.values()]):
-        for characters in font["cmap"].tables:
-            if characters.isUnicode():
-                characters.cmap[TILES_START + number] = glyph
     font["morx"] = DefaultTable("morx")
     font["morx"].data = aat_machine.turing_machine(font.getReverseGlyphMap(rebuild=True).__getitem__)
     finish(font, layers, "Two Ring AAT")
@@ -126,32 +120,33 @@ def set_line_height(font):
 
 
 def save(font, name):
-    """As .ttf, and as .woff2 for the web, without the glyphs' names: those are for hb-shape and people."""
-    ttf, woff2 = DIST / f"{name}.ttf", DIST / f"{name}.woff2"
-    font.save(ttf)
-    font = TTFont(ttf, recalcTimestamp=False)
+    font.save(DIST / f"{name}.ttf")
+    print(f"{name}: {len(font.getGlyphOrder())} glyphs; {(DIST / f'{name}.ttf').stat().st_size:,} bytes")
+
+
+def save_for_web(name):
+    """As .woff2 too, without the glyphs' names: those are for hb-shape and people."""
+    font, woff2 = TTFont(DIST / f"{name}.ttf", recalcTimestamp=False), DIST / f"{name}.woff2"
     font["post"].formatType = 3.0
     with tempfile.TemporaryDirectory() as folder:
-        nameless = Path(folder) / ttf.name
+        nameless = Path(folder) / f"{name}.ttf"
         font.save(nameless)
         subprocess.run(["woff2_compress", nameless], check=True, capture_output=True)
         shutil.copyfile(nameless.with_suffix(".woff2"), woff2)
-    print(f"{name}: {len(font.getGlyphOrder())} glyphs; {ttf.stat().st_size:,} bytes, {woff2.stat().st_size:,} as woff2")
+    print(f"{name}: {woff2.stat().st_size:,} bytes as woff2")
 
 
 def link_from_page():
-    """The page's links to what's in dist/ have its hash: the host has those kept for long, so a new one needs a new address."""
+    """The page's link to the font has its hash: the host has fonts kept for long, so a new one needs a new address."""
     page = HERE / "index.html"
-
-    def with_hash(link):
-        return f"{link[1]}?v={hashlib.sha256((HERE / link[1]).read_bytes()).hexdigest()[:10]}"
-
-    page.write_text(re.sub(r"(?<![\w/])(dist/[\w.]+\.(?:woff2|ttf|wasm))(\?v=\w+)?", with_hash, page.read_text()))
+    version = hashlib.sha256((DIST / "TwoRing.woff2").read_bytes()).hexdigest()[:10]
+    page.write_text(re.sub(r"(?<![\w/])(dist/TwoRing\.woff2)(\?v=\w+)?", rf"\1?v={version}", page.read_text()))
 
 
 if __name__ == "__main__":
     source = sys.argv[1] if len(sys.argv) > 1 else PT_MONO
     DIST.mkdir(exist_ok=True)
     save(build(source), "TwoRing")
-    save(build_aat(source), "TwoRingAAT")
+    save_for_web("TwoRing")
+    save(build_aat(source), "TwoRingAAT")               # browsers don't take morx from the web, so it's only to install
     link_from_page()

@@ -8,8 +8,8 @@ font runs it.  Try it: <https://behdad.org/two-ring/>
 Set in Two Ring, that line is a four-state Busy Beaver, and its tape as the
 machine leaves it, 107 steps later.  Change the rules and it's another
 machine.  It's all in the font's `GSUB` table, which HarfBuzz runs as it
-shapes the text.  There's a second font, Two Ring AAT, that has the same
-machine [in a `morx` table](#the-same-in-morx), Apple's way to do such things.
+shapes the text.  (There's a second font, Two Ring AAT, that is [a simulator in a
+`morx` table](#a-simulator-in-morx): any machine, but 480 steps and no more.)
 
 It's universal as the machine isn't in the font, but in the text, and as it runs
 for as long as that machine does: nothing in the font ends the loop.  It has
@@ -100,7 +100,10 @@ and `HB_BUFFER_MAX_LEN_MIN` raised, and `max_ops`, an `int`, made a `long long`.
 file ran `1RB2LA1RA1RA_1LB1LA3RB1RZ:!!`, the Busy Beaver of two states and four symbols, to
 its end: 3,932,964 steps, and 2,050 cells, all as they should be.
 
-## The same in morx
+## A simulator in morx
+
+Two Ring AAT takes the same lines, and any machine, but only for 480 steps.  They're in the font one
+by one, so **it isn't universal**: with all of HarfBuzz's limits lifted it would still end there.
 
 A `morx` subtable is a state machine that goes over the text once, forwards or
 backwards.  It knows its state and the glyph it's at, and can replace that glyph or
@@ -129,12 +132,22 @@ What limits it, again in HarfBuzz:
 
 **Where it runs:** in HarfBuzz.  Chrome and Firefox drop `morx` from web fonts, and have no
 setting for it, but not from installed ones: with `dist/TwoRingAAT.ttf` installed, both run it.
-On the web page HarfBuzz runs it, built as WebAssembly from its own source, unchanged.
 Whether Apple's CoreText takes it hasn't been tried; its shared tables lie outside the
 subtables, which HarfBuzz allows and others may not.
 
-**It isn't universal,** and doesn't show that `morx` is Turing complete.  It takes any machine,
-but its steps are as many as were put in the font, whatever HarfBuzz allows.  [In 2018][tweet] Behdad Esfahbod said that he had proved that, but not yet how.
+**Why it can't be made universal:** in HarfBuzz `morx` isn't Turing complete, not even without the limits.
+No subtable sets off another, so an endless loop has to be inside one.  Of the five kinds four
+never make the text longer, so they have finitely many configurations.  The fifth, insertion, can
+put glyphs in ahead of itself, and with `DontAdvance` read them next: a stack.  What it puts in at
+its mark is behind it, and never read again.  So it's no more than a finite state machine with one
+stack, a pushdown automaton, for which halting can be decided; and so it can for a fixed list of
+them, one after another.  (It's less, as the text is on that same stack: once it gets to the next
+glyph typed, all it put on top is gone, and only its state is left.)  A Turing machine needs two stacks.
+
+A queue would do too.  [In 2018][tweet] Behdad Esfahbod said that he had proved `morx` Turing complete.
+If a mark stayed with its glyph as others are put in before it, they'd go in at the far end and be
+read at the near one, and that's a queue.  HarfBuzz keeps the mark as a position: mark `c`, put `a b`
+in before it, and then `X` at the mark, and it's `X a b c`, not `a b X c`.  CoreText hasn't been tried.
 
 [tweet]: https://x.com/behdadesfahbod/status/958065026262183936
 
@@ -162,17 +175,15 @@ It's Python, and writes the tables with [fontTools](https://github.com/fonttools
 | `glyphs.py`  | the glyphs it works with, and how the line looks as it runs |
 | `layout.py`  | a small vocabulary to write GSUB rules in |
 | `tiles.py`   | the drawings and colours of the tape |
-| `aat_machine.py` | the Turing machine again, as `morx` state machines |
+| `aat_machine.py` | the simulator, as `morx` state machines |
 | `aat_glyphs.py`  | the glyphs that one works with |
 | `morx.py`    | writes a `morx` table |
 | `build.py`   | puts it all in PT Mono, and saves the fonts in `dist/` |
-| `harfbuzz/`  | builds HarfBuzz for the page, as WebAssembly |
 | `sim.py`     | the same machine in plain Python, for the tests |
 
     python build.py [PTM55FT.ttf]            # needs fontTools, woff2_compress
     python test.py -n 600 hb-shape           # random machines, against sim.py
     python test-chrome.py                    # Chrome's pixels, against sim.py; needs Pillow
-    harfbuzz/build.sh ~/harfbuzz             # needs Emscripten; then build.py, for the page's link to it
 
 Tried in HarfBuzz 11.5 and 15.2, Chrome and Firefox.  Not in Safari, whose shaper
 (CoreText) is another.
@@ -180,4 +191,4 @@ Tried in HarfBuzz 11.5 and 15.2, Chrome and Firefox.  Not in Safari, whose shape
 ## License
 
 The code is under the [MIT license](LICENSE).  The font is made from [PT Mono](https://fonts.google.com/specimen/PT+Mono)
-and under its license, the [SIL Open Font License](OFL.txt).  HarfBuzz, in `dist/harfbuzz.wasm`, is under [its own](harfbuzz/COPYING).
+and under its license, the [SIL Open Font License](OFL.txt).
