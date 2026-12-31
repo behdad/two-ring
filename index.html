@@ -457,13 +457,6 @@ dd code { white-space: nowrap; }
     </div>
   </details>
   <details>
-    <summary><h3 id="wasm"><a href="#wasm" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>How does it compare to llama.ttf, translate.ttf, etc?</h3></summary>
-    <div>
-      <p><a href="https://github.com/fuglede/llama.ttf">llama.ttf</a> has a language model in it, and <a href="https://bjia56.github.io/ai/translate-ttf-a-translation-engine-in-your-font">translate.ttf</a> a translator. They do a lot more than this font, but in another way: there’s a program in them. HarfBuzz has an experimental shaper that runs WebAssembly code from a table in the font, <code>Wasm</code>. That isn’t part of OpenType, or of any standard, and HarfBuzz doesn’t have it unless it’s built with it. With that, of course a font can compute, as any code can be put right in it.</p>
-      <p>For this exercise it would be cheating. The question here is what the rules that all fonts can have are good for by themselves. The only code in Two Ring is standard OpenType Layout substitution rules.</p>
-    </div>
-  </details>
-  <details>
     <summary><h3 id="universal"><a href="#universal" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Is it really universal?</h3></summary>
     <div>
       <p>Yes. A universal Turing machine is one that takes the description of any other, with its tape, and does what that one would. Here the description is the line you type. That it has names for only 26 states and 10 symbols takes nothing away, as a small universal machine fits in that, and can take on any bigger one. There’s <a href="#inside">one to try</a>. And it goes on for as long as that machine does: with <b>!!</b> nothing in the font ends it but the machine.</p>
@@ -549,6 +542,13 @@ dd code { white-space: nowrap; }
         <h4 id="morx-try"><a href="#morx-try" class="anchor">∞</a>To try it</h4>
         <p>It has to be installed. Chrome and Firefox check each web font before they use it, and leave out the tables that the check doesn’t know, and <code>morx</code> is one. No setting of theirs lets it through. But they don’t check the fonts that are installed, so with <a href="https://github.com/behdad/two-ring/raw/main/dist/TwoRingAAT.ttf">TwoRingAAT.ttf</a> installed they run it. (Tried on Linux.) So does HarfBuzz’s own <code>hb-shape</code>. AAT is Apple’s, but whether Apple’s own shaper takes a font like this one hasn’t been tried. Its code is <a href="https://github.com/behdad/two-ring/blob/main/aat_machine.py">aat_machine.py</a>.</p>
       </details>
+    </div>
+  </details>
+  <details>
+    <summary><h3 id="wasm"><a href="#wasm" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>How does it compare to llama.ttf, translate.ttf, etc?</h3></summary>
+    <div>
+      <p><a href="https://github.com/fuglede/llama.ttf">llama.ttf</a> has a language model in it, and <a href="https://bjia56.github.io/ai/translate-ttf-a-translation-engine-in-your-font">translate.ttf</a> a translator. They do a lot more than this font, but in another way: there’s a program in them. HarfBuzz has an experimental shaper that runs WebAssembly code from a table in the font, <code>Wasm</code>. That isn’t part of OpenType, or of any standard, and HarfBuzz doesn’t have it unless it’s built with it. With that, of course a font can compute, as any code can be put right in it.</p>
+      <p>For this exercise it would be cheating. The question here is what the rules that all fonts can have are good for by themselves. The only code in Two Ring is standard OpenType Layout substitution rules.</p>
     </div>
   </details>
   <details>
