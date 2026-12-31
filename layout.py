@@ -98,7 +98,8 @@ class Layout:
         """
         block = self.loop(body, times_log2, at)
         itself = len(self.lookups)
-        assert itself == self.rules(Rule([at], do=[(0, block), (0, itself)]))
+        added = self.rules(Rule([at], do=[(0, block), (0, itself)]))
+        assert added == itself
         return itself
 
     def run(self, lookup):
