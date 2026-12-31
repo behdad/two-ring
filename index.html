@@ -375,7 +375,7 @@ dd code { white-space: nowrap; }
 
 <details class="card" id="inside" open>
   <summary><h2><a href="#inside" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>A machine in the machine</h2></summary>
-  <p>The font runs any machine you type. One of the presets, <b>Neary and Woods’ universal machine</b>, can itself do what any other does: its rules stay the same, and what to compute is written on its tape. So the font is a universal machine, running a universal machine, running a program. <i>We need to go deeper.</i></p>
+  <p>The font runs any machine you type. One of the presets, <b><a href="#presets" class="preset">Neary and Woods’ universal machine</a></b>, can itself do what any other does: its rules stay the same, and what to compute is written on its tape. So the font is a universal machine, running a universal machine, running a program. <i>We need to go deeper.</i></p>
   <div class="deeper">
     <div><span class="edge"><b>program</b></span><h4>The shaper</h4><p>HarfBuzz, or Core Text in Safari</p>
     <div><span class="edge"><i>data</i><b>program</b></span><h4>The font</h4><p class="raw">00 01 00 00 00 0A 00 24 00 DA 00 02 44 46 4C 54 00 0E 6C 61 74 6E 00 0E 00 04 00 00 00 00 FF FF 00 01 00 00 00 01 63 63 6D 70 00 08</p>
@@ -388,7 +388,7 @@ dd code { white-space: nowrap; }
   <p>A machine written down as data, for another one to run, is from Turing’s paper of 1936. Computers work like that too: a program is in the same memory as its data. That’s known as the <a href="https://en.wikipedia.org/wiki/Von_Neumann_architecture">von Neumann architecture</a>.</p>
   <p>The program there adds one to a number in binary. If the last digit is a 1 it becomes a 0, and it’s the next one’s turn; if it’s a 0 it becomes a 1, and that’s all. The number is 01, and it gets 10: one and one is two. That takes the universal machine 23,825 steps.</p>
   <p>The number is at the left end of the tape. A 2 and three 1s are the digit 0, and a 2 and seven 1s are the digit 1. So it starts with <code>2111</code> <code>21111111</code>, which is 01 (the eight 1s next to that are for the program: they say that there’s one to add), and when it stops the first digit is <code>21111111</code>, a 1. The 0 after it can’t be seen any more: it’s the last thing the machine read, and it wipes what it reads. Next to the number is the program, and then 1,700 more 0s. The machine has no use for those. They’re there as <a href="#how-far">a longer line</a> is allowed more work, and with 1,300 Chrome gives up on it. Safari, which has limits of its own, runs it to the end too.</p>
-  <p>The machine is from <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">Four Small Universal Turing Machines</a>, by Turlough Neary and Damien Woods, 2009. It’s mirrored here, left for right, as that’s less work for the font. <b>Wolfram’s universal machine</b>, another of the presets, is smaller, but it can’t stop, and needs a tape that’s filled in without end. This one starts from 171 cells, with nothing but 0s around them, and stops with the answer.</p>
+  <p>The machine is from <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">Four Small Universal Turing Machines</a>, by Turlough Neary and Damien Woods, 2009. It’s mirrored here, left for right, as that’s less work for the font. <b><a href="#presets" class="preset">Wolfram’s universal machine</a></b>, another of the presets, is smaller, but it can’t stop, and needs a tape that’s filled in without end. This one starts from 171 cells, with nothing but 0s around them, and stops with the answer.</p>
   <p>To give it another program only the tape has to change: <a href="https://github.com/behdad/two-ring/blob/main/universal.py">universal.py</a> writes them. The one here is as short as can be, and doesn’t mark where the number starts, so its answer is in the right place only if every digit changes, as from 01 to 10. One that’s right for any number takes more tape, and more steps. And the more steps, the more 0s to add at the end: from 011 to 100 takes 45,737, and 4,000 0s are enough for that in Chrome.</p>
 </details>
 
@@ -575,8 +575,8 @@ Works in Chrome, Firefox and Safari. Safari has a shaper of its own, with <a hre
 // Each with its name, its line, what it does, and how; and its clock, if it takes more than a ! to run it.
 const MACHINES = [
   ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100",
-    "Sorts the 1s and 2s on its tape: 2121121 becomes 1111222.",
-    "It looks for a 2 with a 1 right after it, swaps the two, goes back to the left end, and starts again, till there are none. A goes over the 1s and B over the 2s; C does the other half of the swap, and D goes back."],
+    "Sorts its tape: 2121121 becomes 1111222.",
+    "It swaps a 2 and a 1 right after it, till there are none."],            // short: on a phone, the box is to be in sight
   ["Collatz", "---0LB0LA_1RZ1LC2LD_2LD1LC2LD_1RF2LC1LE_0RF1LD2LE_0LA1RF2RF:000000000011>1",
     "If the number is even, halve it; if it’s odd, triple it and add one; and so on till it’s 1. From 7 that’s 22, 11, 34, 17 and on. Does it end for every number? Nobody knows.",
     "That’s the <a href='https://en.wikipedia.org/wiki/Collatz_conjecture'>Collatz conjecture</a>. The number is in binary, with a 2 for a digit 0, as 0 is the blank tape. A takes the 0s off its end, and each halves it. At a 1, B to E triple it and add one, going left, and F goes back. When there’s only that 1, it stops."],
@@ -1233,6 +1233,7 @@ let lifeLine = LIFE.machine, life = 0, living, lifeIsSlow = false;
 const boards = new Map();                           // by how many steps
 const sheet = element("canvas");                    // the tape in rows, as it is now
 function showLife() {
+  if (!$("life").open) return;                      // it's folded
   const board = $("board"), sharp = Math.ceil(devicePixelRatio), tile = Math.max(1, Math.round(board.clientWidth * sharp / LIFE.columns));
   if (board.width !== tile * LIFE.columns) {
     board.width = tile * LIFE.columns;
@@ -1307,7 +1308,7 @@ function drawTube(pen) {
   }
   pen.globalAlpha = 1;
 }
-let lastTurn;
+let lastTurn, turning;
 function turnTube(now) {
   const passed = Math.max(0, Math.min(50, now - lastTurn));                    // it waits while the font draws
   lastTurn = now;
@@ -1316,7 +1317,12 @@ function turnTube(now) {
   else turned = (turned + passed / TUBE.round * 2 * Math.PI) % (2 * Math.PI);
   if (!rolled) return showLife();
   drawBoard();
-  requestAnimationFrame(turnTube);
+  turning = requestAnimationFrame(turnTube);
+}
+function keepTurning() {
+  cancelAnimationFrame(turning);
+  lastTurn = performance.now();
+  if (rolled && $("life").open) turning = requestAnimationFrame(turnTube);
 }
 $("tube").onclick = $("roll").onclick = event => {
   event.preventDefault();
@@ -1330,8 +1336,7 @@ $("tube").onclick = $("roll").onclick = event => {
   rolled = 1e-6;
   showLife();
   $("board").scrollIntoView({ behavior: "smooth", block: "nearest" });
-  lastTurn = performance.now();
-  requestAnimationFrame(turnTube);
+  keepTurning();
 };
 // The cell there, if any.
 function cellAt(x, y) {
@@ -1382,7 +1387,14 @@ $("to-input").onclick = event => {
 };
 document.fonts.load('100px "Two Ring"').then(showLife);
 window.addEventListener("resize", showLife);
-$("life").ontoggle = () => { if ($("life").open) showLife(); };           // it had no size
+$("life").ontoggle = () => {                        // folded, it stops: nobody sees it
+  if (!$("life").open) {
+    clearTimeout(living);
+    living = 0;
+  }
+  showLife();
+  keepTurning();
+};
 
 // Snake.  The moves are typed after the board, and the font plays them.  Nothing here knows how the game stands.
 const SNAKE = {
@@ -1480,6 +1492,11 @@ for (const [name, machine, whatItDoes] of MACHINES) {
     $("machines").scrollLeft = button.offsetLeft - $("machines").offsetLeft - 40;       // on a phone they're in a row to scroll
   };
   $("machines").append(button);
+}
+
+// A preset's name in the text goes to the presets, and then chooses it: a long run can take a moment.
+for (const link of document.querySelectorAll("a.preset")) {
+  link.onclick = () => setTimeout(() => [...$("machines").children].find(button => button.textContent === link.textContent).click(), 100);
 }
 
 for (const place of document.querySelectorAll("[data-tape]")) place.append(tapeOf(place.dataset.tape));
