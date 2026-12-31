@@ -65,6 +65,7 @@ header > :last-child { margin-bottom: 0; }
 #glider svg, #blinker svg { width: 14px; height: 14px; margin-right: 7px; }
 #life .buttons, #snake .buttons { margin-bottom: 16px; }
 #field { display: block; width: min(100%, 396px); aspect-ratio: 9 / 8; margin: 16px 0 0; border-radius: 6px; cursor: pointer; touch-action: none; }
+#snake #take-back svg { width: 17px; height: 15px; vertical-align: -2px; fill: none; stroke: currentColor; stroke-width: 1.7; }
 #field.playing { box-shadow: 0 0 0 3px #c84e4e66; }
 #moves { margin-left: 4px; min-width: 5em; color: #777; }
 #keepsake { box-sizing: border-box; flex: none; margin: auto; width: min(92vw, 66vh, 640px); border-radius: 12px; padding: 12px; background: #fff; box-shadow: 0 12px 60px #84354288; }
@@ -209,6 +210,26 @@ dd code { white-space: nowrap; }
 .compare td:first-child { color: var(--quiet); }
 .wide { overflow-x: auto; }
 
+/* What runs what: boxes in boxes, and what each is to the next, on both sides of the edge */
+.deeper { margin: 26px 0 18px; }
+.deeper div { position: relative; padding: 9px 14px 14px; border: 2px solid var(--dark); border-radius: 10px; }
+.deeper > div { background: var(--dark); color: #fff; }                          /* from all program to all data */
+.deeper div div { margin-top: 22px; background: #dfa9a8; color: var(--ink); }
+.deeper div div div { background: #f0cfcd; }
+.deeper div div div div { background: #fae9e8; }
+.deeper div div div div div { background: #fff; }
+.deeper h4 { margin: 0 80px 2px 0; }
+.deeper p { margin: 0; font-size: 16px; }
+.deeper > p { margin-top: 10px; color: var(--quiet); }
+.raw { overflow: hidden; white-space: pre; mask-image: linear-gradient(to right, #000 82%, transparent); }
+.deeper .raw { font: 16px/1.5 "Two Ring", monospace; font-feature-settings: "ccmp" 0; }
+.deeper .tiles { font-size: 20px; line-height: 1; height: .8em; margin-top: 4px; font-feature-settings: normal; }
+.edge { position: absolute; right: 14px; top: -1px; height: 0; width: 66px; font: 700 13px/19px "PT Sans", sans-serif; text-align: center; }
+.edge i, .edge b { position: absolute; left: 0; right: 0; border: 2px solid var(--dark); }
+.edge i { bottom: -1px; font-style: normal; background: #fff; color: var(--dark); border-radius: 7px 7px 0 0; }
+.edge b { top: -1px; background: var(--dark); color: #fff; border-radius: 0 0 7px 7px; }
+@media (max-width: 600px) { .deeper div { padding: 8px 8px 9px; } .edge { right: 8px; } }
+
 /* The figure of the two stacks */
 .stacks { display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 10px 0 14px; font-size: 15px; line-height: 1.3; color: var(--quiet); }
 .stacks .cells { display: flex; gap: 2px; margin-bottom: 4px; }
@@ -342,6 +363,15 @@ dd code { white-space: nowrap; }
 <details class="card" id="inside" open>
   <summary><h2><a href="#inside" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>A machine in the machine</h2></summary>
   <p>The font runs any machine you type. One of the presets, <b>Neary and Woods’ universal machine</b>, can itself do what any other does: its rules stay the same, and what to compute is written on its tape. So the font is a universal machine, running a universal machine, running a program. <i>We need to go deeper.</i></p>
+  <div class="deeper">
+    <div><span class="edge"><b>program</b></span><h4>The shaper</h4><p>HarfBuzz, or Core Text in Safari</p>
+    <div><span class="edge"><i>data</i><b>program</b></span><h4>The font</h4><p class="raw">00 01 00 00 00 0A 00 24 00 DA 00 02 44 46 4C 54 00 0E 6C 61 74 6E 00 0E 00 04 00 00 00 00 FF FF 00 01 00 00 00 01 63 63 6D 70 00 08</p>
+    <div><span class="edge"><i>data</i><b>program</b></span><h4>A universal machine</h4><p class="raw" id="its-rules"></p>
+    <div><span class="edge"><i>data</i><b>program</b></span><h4>A program</h4><p class="raw tiles" id="its-program"></p>
+    <div><span class="edge"><i>data</i></span><h4>A number</h4><p class="raw tiles" id="its-number"></p>
+    </div></div></div></div></div>
+    <p>Each is data to what’s around it, and a program for what’s in it.</p>
+  </div>
   <p>The program there adds one to a number in binary. If the last digit is a 1 it becomes a 0, and it’s the next one’s turn; if it’s a 0 it becomes a 1, and that’s all. The number is 01, and it gets 10: one and one is two. That takes the universal machine 23,825 steps.</p>
   <p>The number is at the left end of the tape. A 2 and three 1s are the digit 0, and a 2 and seven 1s are the digit 1. So it starts with <code>2111</code> <code>21111111</code>, which is 01 (the eight 1s next to that are for the program: they say that there’s one to add), and when it stops the first digit is <code>21111111</code>, a 1. The 0 after it can’t be seen any more: it’s the last thing the machine read, and it wipes what it reads. Next to the number is the program, and then 1,700 more 0s. The machine has no use for those. They’re there as <a href="#how-far">a longer line</a> is allowed more work, and with 1,300 Chrome gives up on it. Safari, which has limits of its own, runs it to the end too.</p>
   <p>The machine is from <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">Four Small Universal Turing Machines</a>, by Turlough Neary and Damien Woods, 2009. It’s mirrored here, left for right, as that’s less work for the font. Wolfram’s is smaller, but it can’t stop, and needs a tape that’s filled in without end. This one starts from 171 cells, with nothing but 0s around them, and stops with the answer.</p>
@@ -363,7 +393,7 @@ dd code { white-space: nowrap; }
   <p>The font can play a game with you too. The snake is the dark cell, and its body stays where it is, so it gets longer with each move, as in <a href="https://en.wikipedia.org/wiki/Blockade_(video_game)">Blockade</a>, of 1976. Eat the five oranges, and don’t hit a wall, or yourself.</p>
   <p><b>To play:</b> press the arrows, or swipe over the board. After a click on it, the arrow keys work too.</p>
   <canvas id="field"></canvas>
-  <div class="buttons"><button data-move="4" title="Left"><svg viewBox="0 0 16 16"><path transform="rotate(-90 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="8" title="Up"><svg viewBox="0 0 16 16"><path transform="rotate(0 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="9" title="Down"><svg viewBox="0 0 16 16"><path transform="rotate(180 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="5" title="Right"><svg viewBox="0 0 16 16"><path transform="rotate(90 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button id="take-back" title="Delete the last move">Take back</button><button id="new-game">New game</button><span id="moves"></span></div>
+  <div class="buttons"><button data-move="4" title="Left"><svg viewBox="0 0 16 16"><path transform="rotate(-90 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="8" title="Up"><svg viewBox="0 0 16 16"><path transform="rotate(0 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="9" title="Down"><svg viewBox="0 0 16 16"><path transform="rotate(180 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="5" title="Right"><svg viewBox="0 0 16 16"><path transform="rotate(90 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button id="take-back" title="Take back the last move"><svg viewBox="0 0 18 16"><path d="M6.5 2.5H16.5V13.5H6.5L1.5 8z M9 5.7L13.6 10.3 M13.6 5.7L9 10.3"/></svg></button><button id="replay" title="Back to the start"><svg viewBox="0 0 16 16"><path d="M2 2h2.4v12H2zM14 1.5v13L5.4 8z"/></svg></button><button id="new-game">New game</button><span id="moves"></span></div>
   <p>A move is one more character on the line, and typing it is all that the page does. The font then plays the whole game again, from the first move. The machine reads a move, takes it back to the snake’s head, and goes on from there: left and right are the next cell on the tape, and up and down are 9 cells away, as the board is the tape, cut into rows. If there’s a wall there, or the snake, the machine halts there, with a green disc. Moves after that are never read, and the page can’t tell that you’ve lost. To take a move back is to delete a character. It takes 23 states: <a href="https://github.com/behdad/two-ring/blob/main/snake.py">snake.py</a> writes them. To see your game as text, <a href="#input" id="game-to-input">put it in the box</a>.</p>
 </details>
 
@@ -1140,6 +1170,20 @@ $("turing").onclick = event => {
 };
 $("turing").onclose = () => { if (!$("turing").open) clearInterval(writing); };
 
+// What's in the figure of the machine in the machine is the preset's own text, and the font draws the tape.
+{
+  const line = MACHINES.find(([name]) => name.startsWith("Neary"))[1].replace(/0+$/, ""), start = line.indexOf(":") + 1, number = 12;
+  $("its-rules").textContent = line.slice(0, start - 1);
+  for (const [place, from, cells] of [["its-number", 0, number], ["its-program", number, 100]]) {
+    const tape = element("span");
+    tape.textContent = line;
+    tape.style = `display: inline-block; margin-left: ${-start * LETTER_WIDTH - from * TILE_WIDTH}em`;
+    $(place).append(tape);
+    $(place).style.maxWidth = `${cells * TILE_WIDTH - .05}em`;
+  }
+  $("its-number").style.maskImage = "none";
+}
+
 // The font draws a line, and here's its tape: so many cells, from that one on, of that size.
 function drawTape(line, first, cells, size) {
   const tape = element("canvas"), pen = tape.getContext("2d"), scale = size / TILE_WIDTH / 100;
@@ -1369,6 +1413,7 @@ function takeBack() {
 }
 for (const button of document.querySelectorAll("[data-move]")) button.onclick = () => move(button.dataset.move);
 $("take-back").onclick = takeBack;
+$("replay").onclick = () => { moves = ""; showGame(); };
 $("new-game").onclick = newGame;
 // The keys are the snake's from a click on the board, or a button of its, to one elsewhere.
 document.addEventListener("pointerdown", event => $("field").classList.toggle("playing", !!event.target.closest?.("#field, #snake .buttons")));
