@@ -938,6 +938,13 @@ $("live").onclick = $("board").onclick = () => {
 document.fonts.load('100px "Two Ring"').then(showLife);
 window.addEventListener("resize", showLife);
 
+$("up").onclick = () => showHistory(past.machine, Math.max(0, past.first - past.count));
+$("down").onclick = () => showHistory(past.machine, past.first + past.count);
+for (const count of COUNTS) {
+  const button = element("button", String(count));
+  button.onclick = () => showHistory(past.machine, past.first - past.first % count, count);
+  $("counts").querySelector(".joined").append(button);
+}
 line.oninput = () => { pause(); show(); };
 line.onkeydown = event => { if (event.key === "Enter") event.preventDefault(); };
 

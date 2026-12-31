@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Chrome's own pixels, tile by tile, have to be as sim.py says: the page's history of each of its machines,
 and small machines with ! or !!, on lines so short that HarfBuzz does the least work for them.
+And the page's buttons have to do something.
 
     python test-chrome.py            # needs fontTools and Pillow; CHROME=... for another one
 """
@@ -99,8 +100,31 @@ def lines_page(lines):
     return LINES_PAGE + "".join(map(row, lines))
 
 
+# What's wrong with the page's buttons, a line for each: one that does nothing, or a history that isn't the one asked for.
+PRESS_BUTTONS = """<pre id="found"></pre><script>
+const found = [...document.querySelectorAll("button")].filter(button => !button.onclick).map(button => `${button.id || button.textContent} does nothing`);
+const press = (button, rows, first) => {
+  if (!button) return found.push(`no button for ${rows} rows`);
+  button.click();
+  const steps = [...document.querySelectorAll("#history .step")].map(step => step.textContent);
+  if (steps.length !== rows || steps[0] !== String(first)) found.push(`${button.id || button.textContent} shows ${steps.length} rows from ${steps[0]}`);
+};
+const counts = [...document.querySelectorAll("#counts button")];
+document.getElementById("computation").open = true;
+if (counts.length !== 3) found.push(`${counts.length} buttons for the number of rows`);
+press(counts[1], 50, 0);
+press(document.getElementById("down"), 50, 50);
+press(document.getElementById("up"), 50, 0);
+press(counts[0], 10, 0);
+press(document.getElementById("down"), 10, 10);
+press(counts[2], 200, 0);
+document.getElementById("found").textContent = ["pressed", ...found].join("\\n");
+</script>"""
+
+
 class Server(http.server.SimpleHTTPRequestHandler):
-    """The folder, with /history.html, the page with just the history, and /lines-3.html, that group of SMALL_MACHINES."""
+    """The folder, with /history.html, the page with just the history, /lines-3.html, that group of SMALL_MACHINES, and
+    /buttons.html, the page with its buttons pressed."""
 
     def do_GET(self):
         lines = re.fullmatch(r"/lines-(\d+).html", self.path)
@@ -108,6 +132,8 @@ class Server(http.server.SimpleHTTPRequestHandler):
             page = lines_page(SMALL_MACHINES[int(lines[1])])
         elif self.path == "/universal.html":
             page = lines_page([UNIVERSAL + "!!"])
+        elif self.path == "/buttons.html":
+            page = PAGE.replace("</body>", PRESS_BUTTONS + "</body>") if "</body>" in PAGE else PAGE + PRESS_BUTTONS
         elif self.path == "/history.html":
             page = PAGE.replace("<main>", JUST_THE_HISTORY + "<main>", 1)
             page, found = re.subn(r"const COUNTS = \[.*?\];", f"const COUNTS = [{ROWS}];", page)
@@ -125,14 +151,17 @@ class Server(http.server.SimpleHTTPRequestHandler):
         pass
 
 
+def chrome(folder, *arguments):
+    return subprocess.run([
+        CHROME, "--headless=new", "--mute-audio", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
+        f"--user-data-dir={folder}/profile", "--virtual-time-budget=8000", *arguments,
+    ], capture_output=True, timeout=60, text=True).stdout
+
+
 def screenshot(url, width, height):
     with tempfile.TemporaryDirectory() as folder:
         picture = f"{folder}/picture.png"
-        subprocess.run([
-            CHROME, "--headless=new", "--mute-audio", "--disable-gpu", "--no-first-run", "--hide-scrollbars",
-            f"--user-data-dir={folder}/profile", f"--window-size={width},{height}",
-            "--virtual-time-budget=8000", f"--screenshot={picture}", url,
-        ], capture_output=True, timeout=60)
+        chrome(folder, f"--window-size={width},{height}", f"--screenshot={picture}", url)
         return Image.open(picture).convert("RGB")
 
 
@@ -175,6 +204,14 @@ def check_universal(server):
     return wrong_rows(screenshot(f"{server}/universal.html", cells * TILE + 20, TILE + 20), [UNIVERSAL + "!!"], cells)
 
 
+def check_buttons(server):
+    with tempfile.TemporaryDirectory() as folder:
+        page = chrome(folder, "--dump-dom", f"{server}/buttons.html")
+    found = re.search(r'<pre id="found">(.*?)</pre>', page, re.DOTALL)
+    pressed, *wrong = found[1].splitlines() if found and found[1] else ["", "they weren't pressed"]
+    return wrong
+
+
 def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Server, directory=HERE))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -183,12 +220,15 @@ def main():
         histories = pool.map(functools.partial(check_history, address), range(len(MACHINES)))
         groups = pool.map(functools.partial(check_lines, address), range(len(SMALL_MACHINES)))
         universal_wrong = pool.submit(check_universal, address)
+        buttons_wrong = pool.submit(check_buttons, address)
         failed = not MACHINES
         for (name, _), wrong in zip(MACHINES, histories):
             print(f"{name}: {ROWS} rows, {len(wrong)} wrong")
             failed |= bool(wrong)
         print(f"The universal machine, to its end: {len(universal_wrong.result())} wrong")
         failed |= bool(universal_wrong.result())
+        print(f"The page's buttons: {len(buttons_wrong.result())} wrong", *buttons_wrong.result(), sep="\n    ")
+        failed |= bool(buttons_wrong.result())
         wrong = sum(groups, [])
         print(f"Small machines with ! or !!: {sum(map(len, SMALL_MACHINES))}, {len(wrong)} wrong", *sorted(wrong, key=len)[:3])
     return failed or bool(wrong)
