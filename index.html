@@ -69,14 +69,17 @@ button.chosen:hover { background: var(--dark); }
 #stepper[hidden] { display: none; }
 .clock svg { width: 15px; height: 15px; fill: currentColor; }
 #steps { color: var(--quiet); }
-details { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+.card > details { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 summary { display: flex; align-items: center; gap: 8px; width: fit-content; list-style: none; font-weight: 700; color: var(--dark); cursor: pointer; outline: 0; }
 summary::-webkit-details-marker { display: none; }
 summary:hover { color: var(--accent); }
 summary svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; transition: transform .15s; }
 [open] > summary svg { transform: rotate(90deg); }
-details > div { padding-top: 10px; }
-details > div > :last-child { margin-bottom: 0; }
+.card > details > div { padding-top: 10px; }
+.card > details > div > :last-child { margin-bottom: 0; }
+.card > summary { width: auto; }
+details:not([open]) > summary h2 { margin-bottom: 0; }
+summary h2 svg { margin-right: 8px; }
 #drawing { display: block; max-width: 100%; height: auto; margin: 4px auto 0; font: 15px "PT Sans", sans-serif; }
 #drawing .arrow { fill: none; stroke: #b9a3a3; stroke-width: 2; }
 #drawing marker { fill: #b9a3a3; }
@@ -90,6 +93,7 @@ details > div > :last-child { margin-bottom: 0; }
   .clock button { padding: 9px 8px; gap: 5px; }
   .clock, #stepper { gap: 8px 6px; }
   #stepper { order: 1; width: 100%; }
+  #tools { order: 2; margin-left: 0; }
   #machines { flex-wrap: nowrap; overflow-x: auto; margin-right: -20px; padding-right: 20px; scrollbar-width: none; }
   #machines button { flex: none; }
 }
@@ -268,8 +272,55 @@ dd { margin: 0; }
   <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 450 lines of Python that write the font’s rules.</p>
 </div>
 
-<div class="card" id="morx">
-  <h2>In AAT’s <code>morx</code>: a simulator</h2>
+<div class="card">
+  <h2>FAQ</h2>
+
+  <h3>Is it the font that computes, and not the page?</h3>
+  <p>Yes. The script on this page puts text in the box and in the history, and that’s all it does. It runs no machine. To see for yourself, press <b>Show raw text</b> under the box: that turns off the feature that the font’s rules are in, <code>ccmp</code>, and there’s your text again, which hasn’t changed at all. (To explain a machine, it only reads its rules, and draws them.) The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
+
+  <h3>Is it an ordinary font?</h3>
+  <p>Yes, a standard OpenType font. The machine is in <code>GSUB</code>, the same table that ligatures are in, and the colours of the tiles are in <code>COLR</code> and <code>CPAL</code>. It passes the <a href="https://github.com/khaledhosny/ots">OpenType Sanitizer</a>, the check that’s made for web fonts, with <code>GSUB</code> and all. (Chrome leaves that one out, so that it works there wouldn’t tell.) It needs no extension, no script and no setting.</p>
+
+  <h3 id="wasm">How does it compare to llama.ttf and translate.ttf?</h3>
+  <p><a href="https://github.com/fuglede/llama.ttf">llama.ttf</a> has a language model in it, and <a href="https://bjia56.github.io/ai/translate-ttf-a-translation-engine-in-your-font">translate.ttf</a> a translator. They do a lot more than this font, but in another way: there’s a program in them. HarfBuzz has an experimental shaper that runs WebAssembly code from a table in the font, <code>Wasm</code>. That isn’t part of OpenType, or of any standard, and HarfBuzz doesn’t have it unless it’s built with it. With that, of course a font can compute, as any code can be put right in it.</p>
+  <p>For this exercise it would be cheating. The question here is what the rules that all fonts can have are good for by themselves. The only code in Two Ring is standard OpenType Layout substitution rules.</p>
+
+  <h3 id="universal">Is it really universal?</h3>
+  <p>Yes. A universal Turing machine is one that takes the description of any other, with its tape, and does what that one would. Here the description is the line you type. That it has names for only 26 states and 10 symbols takes nothing away, as a small universal machine fits in that, and can take on any bigger one. And it goes on for as long as that machine does: with <b>!!</b> nothing in the font ends it but the machine.</p>
+  <p>HarfBuzz does, after a while. So we tried the same font in a HarfBuzz with its limits lifted. There it ran the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beaver</a> of two states and four symbols to its end, 3,932,964 steps, and left the right tape.</p>
+
+  <h3 id="limits">So what limits it?</h3>
+  <p>The shaper does, on purpose. A Turing machine has all the time and tape it wants, but a font can come from anywhere, and a web page brings its own. So HarfBuzz, like other shapers, limits the work it does for one: or else a font could hang the browser (a <i>denial of service</i>), or use up its memory. The limits here all come from that:</p>
+  <ul>
+    <li>Rules can set off rules 64 deep at most. A lookup that runs itself for each step would be simpler, but gets no further than that. That’s why it takes 65,536 at a time, by doubling.</li>
+    <li>A rule that has made the text some 64 glyphs longer is given up on. That’s why the dots are used up: they make room for the cells that a machine adds. With <b>!!</b> nothing is, so when the loop is given up on it’s set off again, up to 64 times.</li>
+    <li>All the work is counted, against a budget that goes by the length of the text. This is the one you’ll meet, with very many steps.</li>
+  </ul>
+
+  <h3 id="nonsense">Why do I see nonsense, or nothing?</h3>
+  <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
+
+  <h3 id="halting">Do all machines stop?</h3>
+  <p>No. A machine stops, or <i>halts</i>, when it has no rule for what to do next: it’s in a state such as Z, that has none, or at a rule of <code>---</code>. Then its disc turns green, and there’s a green square at the end of the line. Sort, Collatz and the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beavers</a> all do. The two that count never do, as there’s always a next number, and Wolfram’s has no rule to stop.</p>
+  <p>So a <b>!</b> gives up after 512 steps, or sooner if the machine needs a lot more tape, and dots run out. Then the disc is still red, with no green square. That can mean that the machine never stops, or only that it needs more steps, and there’s no way to tell which for every machine there is. That’s the <a href="https://en.wikipedia.org/wiki/Halting_problem">halting problem</a>, which Turing showed in 1936 can’t be solved. Even for one machine it can be hard: nobody knows if the Collatz one stops for every number. With <b>!!</b> it goes on till HarfBuzz has had enough, and then what’s drawn is nonsense.</p>
+
+  <h3>Where does it work?</h3>
+  <p>It’s been tried in Chrome and Firefox. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
+
+  <h3>Is AAT’s <code>morx</code> Turing complete too?</h3>
+  <p>No, and that’s by its design, not for any shaper’s limits. It goes a bit further than a plain finite state machine, a DFA: it can stay at a glyph and go on in another state (a null transition), it can change the text, and it has the use of a stack. But that’s not enough. It’s a fixed list of such machines, with at most <a href="#one-stack">one stack</a> each, and it would take two. What it can do is simulate a machine for so many steps, and there’s a font for that too: <a href="#morx">see below</a>.</p>
+  <p>In 2018 <a href="https://x.com/behdadesfahbod/status/958065026262183936">I tweeted</a> that I had just proved it is. The idea was to loop with null transitions, and to remember things by inserting glyphs. I never wrote it down, and I was wrong: it’s one stack short.</p>
+
+  <h3>Is this new?</h3>
+  <p>The idea is from 2015. In my talk <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a> I showed that OpenType Layout’s <code>GSUB</code> is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
+  <p>In 2019 there was the <a href="https://litherum.blogspot.com/2019/03/addition-font.html">Addition Font</a>, which made the rounds as <a href="https://news.ycombinator.com/item?id=19358255">“Proving the Turing Completeness of Fonts”</a>. It makes the case that <code>GSUB</code> has what it takes, but what it shows is a font that adds two numbers, in a HarfBuzz with its limit on depth taken out. Adding takes much less than a Turing machine, so that alone shows neither Turing completeness nor universality.</p>
+
+  <h3>What is it good for?</h3>
+  <p>To see how far a font can go, and why shapers have to be careful with them.</p>
+</div>
+
+<details class="card" id="morx">
+  <summary><h2><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>In AAT’s <code>morx</code>: a simulator</h2></summary>
   <p>There’s a second font, <a href="https://github.com/behdad/two-ring/raw/main/dist/TwoRingAAT.ttf">Two Ring AAT</a>, that does this in another way. It takes any machine too, but only for 480 steps, so it’s a simulator, and not a universal machine.</p>
   <p><code>GSUB</code> is a table of OpenType Layout. Apple’s fonts have another way to say what’s to be done with their text, Apple Advanced Typography, or AAT, and its table for this is <code>morx</code>. HarfBuzz runs those too. In it no rule sets off another. It has state machines, that go over the text from one end to the other, a glyph at a time. One knows the state it’s in and the glyph it’s at, and no more. It can replace that glyph, or one that it has marked on its way, and go on in another state. When it comes to the end it’s done, and the next one starts.</p>
 
@@ -310,54 +361,7 @@ dd { margin: 0; }
 
   <h3>To try it</h3>
   <p>It has to be installed. Chrome and Firefox check each web font before they use it, and leave out the tables that the check doesn’t know, and <code>morx</code> is one. No setting of theirs lets it through. But they don’t check the fonts that are installed, so with <a href="https://github.com/behdad/two-ring/raw/main/dist/TwoRingAAT.ttf">TwoRingAAT.ttf</a> installed they run it. (Tried on Linux.) So does HarfBuzz’s own <code>hb-shape</code>. AAT is Apple’s, but whether Apple’s own shaper takes a font like this one hasn’t been tried. Its code is <a href="https://github.com/behdad/two-ring/blob/main/aat_machine.py">aat_machine.py</a>.</p>
-</div>
-
-<div class="card">
-  <h2>FAQ</h2>
-
-  <h3>Is it the font that computes, and not the page?</h3>
-  <p>Yes. The script on this page puts text in the box and in the history, and that’s all it does. It runs no machine. To see for yourself, press <b>Show raw text</b> under the box: that turns off the feature that the font’s rules are in, <code>ccmp</code>, and there’s your text again, which hasn’t changed at all. (To explain a machine, it only reads its rules, and draws them.) The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
-
-  <h3>Is it an ordinary font?</h3>
-  <p>Yes, a standard OpenType font. The machine is in <code>GSUB</code>, the same table that ligatures are in, and the colours of the tiles are in <code>COLR</code> and <code>CPAL</code>. It passes the <a href="https://github.com/khaledhosny/ots">OpenType Sanitizer</a>, the check that’s made for web fonts, with <code>GSUB</code> and all. (Chrome leaves that one out, so that it works there wouldn’t tell.) It needs no extension, no script and no setting.</p>
-
-  <h3 id="wasm">How does it compare to llama.ttf and translate.ttf?</h3>
-  <p><a href="https://github.com/fuglede/llama.ttf">llama.ttf</a> has a language model in it, and <a href="https://bjia56.github.io/ai/translate-ttf-a-translation-engine-in-your-font">translate.ttf</a> a translator. They do a lot more than this font, but in another way: there’s a program in them. HarfBuzz has an experimental shaper that runs WebAssembly code from a table in the font, <code>Wasm</code>. That isn’t part of OpenType, or of any standard, and HarfBuzz doesn’t have it unless it’s built with it. With that, of course a font can compute, as any code can be put right in it.</p>
-  <p>For this exercise it would be cheating. The question here is what the rules that all fonts can have are good for by themselves. Two Ring has no code in it, only those.</p>
-
-  <h3 id="universal">Is it really universal?</h3>
-  <p>Yes. A universal Turing machine is one that takes the description of any other, with its tape, and does what that one would. Here the description is the line you type. That it has names for only 26 states and 10 symbols takes nothing away, as a small universal machine fits in that, and can take on any bigger one. And it goes on for as long as that machine does: with <b>!!</b> nothing in the font ends it but the machine.</p>
-  <p>HarfBuzz does, after a while. So we tried the same font in a HarfBuzz with its limits lifted. There it ran the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beaver</a> of two states and four symbols to its end, 3,932,964 steps, and left the right tape.</p>
-
-  <h3 id="limits">So what limits it?</h3>
-  <p>The shaper does, on purpose. A Turing machine has all the time and tape it wants, but a font can come from anywhere, and a web page brings its own. So HarfBuzz, like other shapers, limits the work it does for one: or else a font could hang the browser (a <i>denial of service</i>), or use up its memory. The limits here all come from that:</p>
-  <ul>
-    <li>Rules can set off rules 64 deep at most. A lookup that runs itself for each step would be simpler, but gets no further than that. That’s why it takes 65,536 at a time, by doubling.</li>
-    <li>A rule that has made the text some 64 glyphs longer is given up on. That’s why the dots are used up: they make room for the cells that a machine adds. With <b>!!</b> nothing is, so when the loop is given up on it’s set off again, up to 64 times.</li>
-    <li>All the work is counted, against a budget that goes by the length of the text. This is the one you’ll meet, with very many steps.</li>
-  </ul>
-
-  <h3 id="nonsense">Why do I see nonsense, or nothing?</h3>
-  <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
-
-  <h3 id="halting">Do all machines stop?</h3>
-  <p>No. A machine stops, or <i>halts</i>, when it has no rule for what to do next: it’s in a state such as Z, that has none, or at a rule of <code>---</code>. Then its disc turns green, and there’s a green square at the end of the line. Sort, Collatz and the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beavers</a> all do. The two that count never do, as there’s always a next number, and Wolfram’s has no rule to stop.</p>
-  <p>So a <b>!</b> gives up after 512 steps, or sooner if the machine needs a lot more tape, and dots run out. Then the disc is still red, with no green square. That can mean that the machine never stops, or only that it needs more steps, and there’s no way to tell which for every machine there is. That’s the <a href="https://en.wikipedia.org/wiki/Halting_problem">halting problem</a>, which Turing showed in 1936 can’t be solved. Even for one machine it can be hard: nobody knows if the Collatz one stops for every number. With <b>!!</b> it goes on till HarfBuzz has had enough, and then what’s drawn is nonsense.</p>
-
-  <h3>Where does it work?</h3>
-  <p>It’s been tried in Chrome and Firefox. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
-
-  <h3>Is AAT’s <code>morx</code> Turing complete too?</h3>
-  <p>No, and that’s by its design, not for any shaper’s limits. It goes a bit further than a plain finite state machine, a DFA: it can stay at a glyph and go on in another state (a null transition), it can change the text, and it has the use of a stack. But that’s not enough. It’s a fixed list of such machines, with at most <a href="#one-stack">one stack</a> each, and it would take two.</p>
-  <p>In 2018 <a href="https://x.com/behdadesfahbod/status/958065026262183936">I tweeted</a> that I had just proved it is. The idea was to loop with null transitions, and to remember things by inserting glyphs. I never wrote it down, and I was wrong: it’s one stack short.</p>
-
-  <h3>Is this new?</h3>
-  <p>The idea is from 2015. In my talk <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a> I showed that OpenType Layout’s <code>GSUB</code> is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
-  <p>In 2019 there was the <a href="https://litherum.blogspot.com/2019/03/addition-font.html">Addition Font</a>, which made the rounds as <a href="https://news.ycombinator.com/item?id=19358255">“Proving the Turing Completeness of Fonts”</a>. It makes the case that <code>GSUB</code> has what it takes, but what it shows is a font that adds two numbers, in a HarfBuzz with its limit on depth taken out. Adding takes much less than a Turing machine, so that alone shows neither Turing completeness nor universality.</p>
-
-  <h3>What is it good for?</h3>
-  <p>To see how far a font can go, and why shapers have to be careful with them.</p>
-</div>
+</details>
 
 <footer>Made by <a href="https://behdad.org/">Behdad Esfahbod</a> with Claude.<br>
 For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari has a shaper of its own, and hasn’t been tried.<br>
@@ -559,12 +563,12 @@ function svg(tag, attributes, ...children) {
 // The states in a ring, clockwise from the top left, with arrows that go round it outside, and back inside; and in the
 // middle, the stop.  The words by an arrow go where there's room for them.
 function drawing(states) {
-  const DISC = 19, LINE = 18, LETTER = 7, arrows = arrowsOf(states), narrow = innerWidth < 500;
+  const DISC = 19, LINE = 18, arrows = arrowsOf(states), narrow = innerWidth < 500;
   const names = [...new Set([...Object.keys(states).filter(state => Object.keys(states[state]).length), ...arrows.map(arrow => arrow.to)])];
   const stops = new Set(arrows.filter(arrow => arrow.stops).map(arrow => arrow.to));
   const middle = stops.size === 1 && names.length > 2 ? names.splice(names.indexOf([...stops][0]), 1)[0] : "";
   const many = names.length;
-  const across = Math.max(narrow ? 110 : 155, many * (narrow ? 24 : 34)), down = many < 3 ? 0 : Math.max(narrow ? 130 : 115, many * 27);
+  const across = Math.max(narrow && many > 2 ? 110 : 155, many * (narrow ? 24 : 34)), down = many < 3 ? 0 : Math.max(narrow ? 130 : 115, many * 27);
   const place = new Map(names.map((name, i) => {
     const turn = (2 * i - 1) * Math.PI / many - Math.PI / 2;
     return [name, many > 1 ? { x: across * Math.cos(turn), y: down * Math.sin(turn) } : { x: 0, y: 0 }];
@@ -594,10 +598,12 @@ function drawing(states) {
     return { words, points, places: [.5, .4, .6, .3, .7].flatMap(t => [1, -1].map(side => ({ ...onCurve(points, t), way: { x: left.x * side, y: left.y * side } }))) };
   });
 
+  const pen = document.createElement("canvas").getContext("2d");
+  pen.font = '15px "PT Sans", sans-serif';              // as in #drawing
   const inkAt = curves.flatMap(({ points }) => Array.from({ length: 25 }, (_, i) => onCurve(points, i / 24)));
-  const box = ({ x, y, way }, words) => {
-    const wide = Math.max(...words.map(line => line.length)) * LETTER, high = words.length * LINE;
-    return { x: x + way.x * (8 + wide / 2), y: y + way.y * (6 + high / 2), wide, high };
+  const box = ({ x, y, way }, words, off = 0) => {
+    const wide = Math.max(...words.map(line => pen.measureText(line).width)), high = words.length * LINE;
+    return { x: x + way.x * (8 + off + wide / 2), y: y + way.y * (6 + off + high / 2), wide, high };
   };
   const boxes = curves.map(({ places, words }) => box(places[0], words));
   const trouble = (it, mine) =>
@@ -606,7 +612,7 @@ function drawing(states) {
     inkAt.filter(ink => Math.abs(ink.x - it.x) < it.wide / 2 && Math.abs(ink.y - it.y) < it.high / 2).length * 4;
   for (let round = 0; round < 3; round++)
     curves.forEach(({ places, words }, mine) => {
-      const tried = places.map((spot, i) => { const it = box(spot, words); return [trouble(it, mine) + i, it]; });
+      const tried = [0, 9, 18].flatMap(off => places.map((spot, i) => { const it = box(spot, words, off); return [trouble(it, mine) + i + off, it]; }));
       boxes[mine] = tried.reduce((best, one) => one[0] < best[0] ? one : best)[1];
     });
 
@@ -639,7 +645,7 @@ function explain() {
   const { x, y, width, height } = picture.lastChild.getBBox(), edge = 6;
   picture.setAttribute("viewBox", [x - edge, y - edge, width + 2 * edge, height + 2 * edge].join(" "));
   picture.setAttribute("width", width + 2 * edge);
-  picture.style.minWidth = .72 * width + "px";                  // on a phone it's smaller, but still to be read
+  picture.style.minWidth = .66 * width + "px";                  // on a phone it's smaller, but still to be read
 }
 
 $("explanation").ontoggle = () => { if ($("explanation").open) explain(); };
@@ -673,6 +679,17 @@ for (const place of document.querySelectorAll("[data-tape]")) place.append(tapeO
 
 // The symbols' colours: each on a tape of two cells, with the head on the first, out of sight.
 for (let symbol = 0; symbol < 10; symbol++) $("key").append(element("div", tapeOf("1RA:0" + symbol, 1), String(symbol)));
+
+function openMorx() {
+  const section = $("morx"), target = $(location.hash.slice(1));
+  if (!section.open && section.contains(target)) {
+    section.open = true;
+    target.scrollIntoView();
+  }
+}
+openMorx();
+window.addEventListener("hashchange", openMorx);
+document.addEventListener("click", event => { if (event.target.closest("a[href^='#']")) setTimeout(openMorx); });   // the same link again
 
 line.value = "!";
 const [, asked] = location.hash.match(/^#(\d)/) || [];
