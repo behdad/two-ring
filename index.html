@@ -118,6 +118,8 @@ dd { margin: 0; }
 </div>
 
 <div class="card">
+  <h2>Input</h2>
+  <p>A machine’s rules, its tape at the start, and what to do: <b>!</b> to run it, or a dot for each step. <a href="#use">How to use it</a> · <a href="#works">How it works</a></p>
   <textarea id="line" spellcheck="false" autocapitalize="characters" autocomplete="off" wrap="off" rows="1"></textarea>
   <div class="buttons clock">
     <div id="modes">
@@ -140,7 +142,7 @@ dd { margin: 0; }
   <div id="history"></div>
 </div>
 
-<div class="card">
+<div class="card" id="use">
   <h2>How to use it</h2>
   <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there. Debug is for the dots: Step adds one, and the machine takes one more step; Back takes one off, and Start all of them.</p>
 
@@ -183,7 +185,7 @@ dd { margin: 0; }
   <p>It’s an ordinary font: <a href="https://github.com/behdad/two-ring/tree/main/dist">download it from GitHub</a>, as <code>.ttf</code>, or <code>.woff2</code> for the web. Set a line in it with <code>font-family</code>, and that’s all.</p>
 </div>
 
-<div class="card">
+<div class="card" id="works">
   <h2>How it works</h2>
   <p>A font can have rules that replace glyphs by other glyphs, in a table called <code>GSUB</code>. That’s part of OpenType Layout, the usual way for a font to say what’s to be done with its text. They’re there for ligatures, and for Arabic letters, whose shape changes as they join. Chrome and Firefox leave them to a library, <a href="https://harfbuzz.github.io/">HarfBuzz</a>, each time they draw text. A rule can depend on the glyphs around it, and can set off other rules where it matches, and that’s enough to compute with.</p>
   <p>This font’s rules don’t have a machine in them: they read it from the text. That’s what makes it a universal Turing machine. The 26 states and 10 symbols don’t change that, as there are <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">universal machines</a> of 15 states and 2 symbols, or of 6 and 4. One too big to type here can be written on the tape of one of those. What <a href="#limits">limits it</a> is not the font but HarfBuzz, on purpose.</p>
