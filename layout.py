@@ -62,23 +62,28 @@ class Layout:
         """
         return self._add(CHAINING_CONTEXT, *map(self._rule, rules), skip_marks=skip_marks, see_only=see_only)
 
-    def class_rules(self, rules, match_classes, before_classes=()):
-        """The same as rules(), in a form that's small and fast for very many of them (ChainContextSubst format 2).
+    def class_rules(self, rules, match_classes, before_classes=(), otherwise=None, skip_marks=False):
+        """The same as rules(), in a form that's small and fast for many of them (ChainContextSubst format 2).
 
-        Every set in the rules' match and before has to be one of these classes, which don't overlap.
+        Every set in the rules' match and before has to be one of these classes, which don't overlap.  Where none of
+        them matches, there can be another rule for it, otherwise.
+
+        It's fast as it finds the glyphs to match once, for all of the rules, where rules() does for each.
         """
-        return self._add(CHAINING_CONTEXT, self.class_subtable(rules, match_classes, before_classes))
+        subtables = [self.class_subtable(rules, match_classes, before_classes)]
+        if otherwise:
+            subtables.append(self._rule(otherwise))
+        return self._add(CHAINING_CONTEXT, *subtables, skip_marks=skip_marks)
 
-    def loop(self, body, times_log2, while_match):
-        """Run body up to 2 ** times_log2 times, at the first glyph of while_match (sets of glyphs, marks skipped).
+    def loop(self, body, times_log2, at):
+        """Run body up to 2 ** times_log2 times, at one of these glyphs, while it is one of them.
 
         Each lookup runs the one before it twice.  One that runs itself would be simpler, but HarfBuzz nests lookups
-        64 deep at most; this way 16 deep is 65,536 times.  When while_match no longer matches, none of them do, and
-        it's over at once.
+        64 deep at most; this way 16 deep is 65,536 times.  Once body has made the glyph another, none of them match,
+        and it's over at once.
         """
-        first, *rest = while_match
         for _ in range(times_log2):
-            body = self.rules(Rule([first], do=[(0, body), (0, body)], after=rest), skip_marks=True)
+            body = self.rules(Rule([at], do=[(0, body), (0, body)]))
         return body
 
     def run(self, lookup):

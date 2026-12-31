@@ -4,7 +4,7 @@ from collections import namedtuple
 
 from glyphs import BLANK, RIGHT, STATES, SYMBOLS, halted_tile, head_tile, tile, typed
 
-FREE_STEPS, FREE_ROOM = 512, 64          # what a ! is good for: so many steps, and so many new cells
+FREE_STEPS, FREE_ROOM = 512, 48          # what a ! is good for: so many steps, and so many new cells
 
 Result = namedtuple("Result", "tape position state halted steps")       # tape: {position: symbol}
 

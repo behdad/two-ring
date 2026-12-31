@@ -76,6 +76,7 @@ arriving = {(state, after): f"arriving.{state}.{after}" for state, after in NEXT
 arriving[SEEKING] = "arriving.seeking"
 head = {(state, symbol): f"head.{state}.{symbol}" for state in STATES for symbol in SYMBOLS}
 halted = {(state, symbol): f"halted.{state}.{symbol}" for state in STATES for symbol in SYMBOLS}
+paused = {(state, symbol): f"paused.{state}.{symbol}" for state in STATES for symbol in SYMBOLS}     # out of dots
 seeking = {symbol: f"seeking.{symbol}" for symbol in TAPE_SYMBOLS}
 
 # The head as it fetches its rule, a part at a time, and then has all of it.
@@ -89,7 +90,7 @@ bang = "bang"                                                            # the !
 room = "room"                                                            # with a !, a new cell the tape may grow by
 
 ordinary = [
-    *lifted.values(), *right_top.values(), *arriving.values(), *head.values(), *halted.values(), *seeking.values(),
+    *lifted.values(), *right_top.values(), *arriving.values(), *head.values(), *halted.values(), *paused.values(), *seeking.values(),
     *fetched_write.values(), *fetched_move.values(), *fetched.values(), colon_base, tick, bang, room,
 ]
 

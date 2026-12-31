@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=swap">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=8a965cc0ad) format("woff2"); }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=e105e7f458) format("woff2"); }
 
 :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
@@ -110,23 +110,23 @@ dd { margin: 0; }
   </table>
 
   <h3>One of your own</h3>
-  <p>The smallest to start from is <code>1RA</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed.</p>
+  <p>The smallest to start from is <code>1RA:00000000....</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed.</p>
 
   <h3>How far it goes</h3>
   <ul>
     <li>26 states, A to Z, and 10 symbols, 0 to 9.</li>
-    <li>With <b>!</b>, up to 512 steps, and 64 cells more than are typed.</li>
-    <li>With dots, in Chrome, some 500 steps when the tape keeps growing or the head goes from end to end, and 2,000 or more on a short tape.</li>
+    <li>With <b>!</b>, up to 512 steps, and 48 cells more than are typed.</li>
+    <li>With dots, in Chrome, some 3,000 steps when the tape keeps growing to the right or the head goes from end to end, and 12,000 or more on a short tape.</li>
   </ul>
 
   <h3>In a page of yours</h3>
-  <p>It’s an ordinary font: <a href="dist/TwoRing.ttf?v=8a965cc0ad">TwoRing.ttf</a>, or <a href="dist/TwoRing.woff2?v=8a965cc0ad">TwoRing.woff2</a> for the web. Set a line in it with <code>font-family</code>, and that’s all.</p>
+  <p>It’s an ordinary font: <a href="dist/TwoRing.ttf?v=e105e7f458">TwoRing.ttf</a>, or <a href="dist/TwoRing.woff2?v=e105e7f458">TwoRing.woff2</a> for the web. Set a line in it with <code>font-family</code>, and that’s all.</p>
 </div>
 
 <div class="card">
   <h2>How it works</h2>
   <p>A font can have rules that replace glyphs by other glyphs, in a table called GSUB. They’re there for ligatures, and for Arabic letters, whose shape changes as they join. Chrome and Firefox leave them to a library, <a href="https://harfbuzz.github.io/">HarfBuzz</a>, each time they draw text. A rule can depend on the glyphs around it, and can set off other rules where it matches, and that’s enough to compute with.</p>
-  <p>This font’s rules don’t have a machine in them: they read it from the text. That’s what makes it a universal Turing machine. The 26 states and 10 symbols don’t change that, as there are <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">universal machines</a> of 15 states and 2 symbols, or of 6 and 4. One too big to type here can be written on the tape of one of those. The limit is time and tape, as on any real computer.</p>
+  <p>This font’s rules don’t have a machine in them: they read it from the text. That’s what makes it a universal Turing machine. The 26 states and 10 symbols don’t change that, as there are <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">universal machines</a> of 15 states and 2 symbols, or of 6 and 4. One too big to type here can be written on the tape of one of those. What <a href="#limits">limits it</a> is not the font but HarfBuzz, on purpose.</p>
 
   <h3>1. It reads the rules</h3>
   <p>Each character of a rule is replaced by a glyph that knows what it’s for. In <code>1RB1LB_1LA1RZ</code>, the second 1 becomes “what A writes when it reads 1”. They still look as typed.</p>
@@ -145,21 +145,50 @@ dd { margin: 0; }
   <p>The head is a glyph for a state and the symbol read, such as A on 0. It needs its rule, which is somewhere before it among all the others. For each state and symbol there’s a lookup that ignores every glyph but those of that one rule (a <i>mark filtering set</i>), so to it the rule is right next to the head. The head turns into a glyph that has all of it, “write 1, go right, on to B”, and that one sets off the changes to the stacks.</p>
 
   <h3>4. And again</h3>
-  <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, 16 deep, for up to 65,536 steps. Each step uses up a dot, and when there are none left, or the machine has stopped, no rule matches and it’s over.</p>
+  <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, for up to 65,536 steps. The dots are used up on the way, 16 at a time, and when there are none left, or the machine has stopped, no rule matches and it’s over.</p>
 
   <h3>5. It shows the tape</h3>
   <p>The left stack goes back in order, a cell at a time, and all of it turns into the tiles you see.</p>
 
-  <h3>What stops it</h3>
-  <p>HarfBuzz has to guard against fonts that would keep it busy for ever. It lets rules set off rules 64 deep at most, which is why step 4 doubles, where one that runs itself would do. It gives up on a rule that has made the text much longer, so a step uses up its dot, to make room. And it counts all it does, against a budget that goes by the length of the text. That is the limit you meet with very many steps: past it, what’s drawn is nonsense.</p>
+  <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 390 lines of Python that write the font’s rules.</p>
+</div>
 
-  <h3>Where it comes from</h3>
-  <p>That GSUB can be a Turing machine was shown in 2015, in the talk <a href="/doc/#universal-shaping">Universal Shaping</a>. The name is from there too: 2️⃣💍. A step was done much like here, but with one machine written into the rules, and it never stopped. Two Ring reads the machine from the text, stops when it does, and stays within what HarfBuzz allows.</p>
-  <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 350 lines of Python that write the font’s rules.</p>
+<div class="card">
+  <h2>Questions</h2>
+
+  <h3>Is it the font that computes, and not the page?</h3>
+  <p>Yes. The script on this page puts text in the box and in the history, and that’s all it does. The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
+
+  <h3>Is it really universal?</h3>
+  <p>Yes. A universal Turing machine is one that takes the description of any other, with its tape, and does what that one would. Here the description is the line you type. That it has names for only 26 states and 10 symbols takes nothing away, as a small universal machine fits in that, and can take on any bigger one.</p>
+
+  <h3 id="limits">So what limits it?</h3>
+  <p>The shaper does, on purpose. A Turing machine has all the time and tape it wants, but a font can come from anywhere, and a web page brings its own. So HarfBuzz, like other shapers, limits the work it does for one: or else a font could hang the browser (a <i>denial of service</i>), or use up its memory. The limits here all come from that:</p>
+  <ul>
+    <li>Rules can set off rules 64 deep at most. That’s why the loop doubles. A lookup that runs itself would be simpler, but gets no further than 64.</li>
+    <li>A rule that has made the text some 64 glyphs longer is given up on. That’s why the dots are used up: they make room for the cells that a machine adds.</li>
+    <li>All the work is counted, against a budget that goes by the length of the text. This is the one you’ll meet, with very many steps.</li>
+  </ul>
+
+  <h3>Why do I see nonsense?</h3>
+  <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots.</p>
+
+  <h3>What about a machine that never stops?</h3>
+  <p>It stops with the dots, and then its disc is still red. That can mean it never will, or that it needs more steps, and there’s no telling which in general: that’s the halting problem.</p>
+
+  <h3>Where does it work?</h3>
+  <p>In Chrome and Firefox it’s been tried. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
+
+  <h3>Is this new?</h3>
+  <p>The idea is from 2015. The talk <a href="/doc/#universal-shaping">Universal Shaping</a> showed that GSUB is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
+  <p>In 2019 there was the <a href="https://litherum.blogspot.com/2019/03/addition-font.html">Addition Font</a>, which made the rounds as <a href="https://news.ycombinator.com/item?id=19358255">“Proving the Turing Completeness of Fonts”</a>. It makes the case that GSUB has what it takes, but what it shows is a font that adds two numbers, in a HarfBuzz with its limit on depth taken out. Adding takes much less than a Turing machine, so that alone shows neither Turing completeness nor universality.</p>
+
+  <h3>What is it good for?</h3>
+  <p>To see how far a font can go, and why shapers have to be careful with them.</p>
 </div>
 
 <footer>For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari has a shaper of its own, and hasn’t been tried.<br>
-<a href="dist/TwoRing.ttf?v=8a965cc0ad">The font</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
+<a href="dist/TwoRing.ttf?v=e105e7f458">The font</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
 </main>
 
 <script>

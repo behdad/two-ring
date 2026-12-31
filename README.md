@@ -13,8 +13,11 @@ shapes the text.
 It's universal as the machine isn't in the font, but in the text.  It has
 room for 26 states and 10 symbols, and there are [universal machines][small]
 of 15 states and 2 symbols, or of 6 and 4, so a machine that's too big to type
-can still be run, on the tape of one of those.  As on any real computer, time
-and tape are finite: see [How far it goes](#how-far-it-goes).
+can still be run, on the tape of one of those.
+
+[What limits it](#what-limits-it) is not the font but the shaper: HarfBuzz, like
+others, stops a font that asks for too much work, on purpose, so that none can
+hang a program or use up its memory.
 
 (The name: 2️⃣💍, from the talk [Universal Shaping][talk], IUC 39, 2015,
 where `GSUB` was shown to be Turing complete.)
@@ -31,7 +34,7 @@ where `GSUB` was shown to be Turing complete.)
 - **`:`**, then the tape, 0 to 9, blank (0) as far as it has to go; a `>`
   goes before the cell to start on.
 - **The clock:** each `.` at the end is one step.  `!` runs till the machine
-  stops, or for 512 steps, or till it has used 64 cells past the tape typed.
+  stops, or for 512 steps, or till it has used 48 cells past the tape typed.
 
 ## How it works
 
@@ -42,27 +45,51 @@ where `GSUB` was shown to be Turing complete.)
 3. A step looks back from the head for its rule.  All that's typed is marks,
    and there's a lookup for each state and symbol whose mark filtering set
    has only that rule's glyphs, so it sees no other.  They share a subtable.
-4. The loop is a lookup that calls the one below it twice, sixteen deep: up
+4. The loop is a lookup that calls the one below it twice, and so on down: up
    to 65,536 steps, though each is only taken while the head hasn't stopped.
    (A lookup calling itself would do, but HarfBuzz nests 64 deep at most.)
+   The dots are used up on the way, 16 at a time.
 5. The left stack is put back in order, and all of it turned into tiles.
 
-The line must not grow as the loop runs: HarfBuzz gives up on a rule once
-the lookups nested in it have added some 64 glyphs, and the outermost adds up
-every step.  So a step deletes its dot's tick, and with `!` a new cell uses
-up one of 64 put there for it.
+## What limits it
 
-## How far it goes
+The shaper does, on purpose.  A font can come from anywhere, and a web page
+brings its own, so shapers guard against those that would keep them busy for
+ever (denial of service) or use up the memory.  In HarfBuzz:
 
-HarfBuzz allows so many operations for each character of the text.  A machine
-that takes too many steps runs out, and draws nonsense.  Steps by dots that
-still come out right:
+- **Lookups nest 64 deep at most.**  Hence the doubling.
+- **A rule is given up on once the lookups nested in it have added some 64
+  glyphs,** and the outermost one of a loop adds up every step.  So the line
+  must not grow as the loop runs: a dot is deleted for each step, and with `!`
+  a new cell uses up one of 48 glyphs put there for it.
+- **There's a budget of operations** for each character of the text.  A machine
+  that takes too many steps runs out of it, and nonsense is drawn.  Nearly all
+  of it goes to move along the line, from the head to where something is to be
+  changed, and back.  So a rule changes the head first and the far end last,
+  and the dots, which are past all of the tape, are taken 16 at a time.
 
-|                                   | Chrome 158 | HarfBuzz 15.2 |
-|-----------------------------------|-----------:|--------------:|
-| on a short tape (counting)        |      2,000 |        16,000 |
-| running left, on new tape         |      1,000 |         8,000 |
-| running right, or from end to end |        500 |         6,000 |
+Steps by dots that come out right:
+
+|                                                | Chrome 158 | HarfBuzz 15.2 |
+|------------------------------------------------|-----------:|--------------:|
+| on a short tape, or running left               |    12,000+ |       48,000+ |
+| running right on new tape, or from end to end  |      3,000 |        16,000 |
+
+(The font's own doublings end at 65,536 steps and 16,384 cells.)
+
+## Before this
+
+The talk of 2015 has a Turing machine written in `GSUB` rules, one machine at a
+time, that never stops.  This font reads the machine from the text, stops when it
+does, and runs in HarfBuzz as it is.
+
+The [Addition Font](https://litherum.blogspot.com/2019/03/addition-font.html) of
+2019, known as "[Proving the Turing Completeness of Fonts][hn]", makes the case
+that `GSUB` has what it takes.  What it shows is a font that adds two numbers, in
+a HarfBuzz with its limit on depth taken out, and adding takes much less than a Turing
+machine.
+
+[hn]: https://news.ycombinator.com/item?id=19358255
 
 ## The code
 

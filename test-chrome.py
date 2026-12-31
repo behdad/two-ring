@@ -1,11 +1,14 @@
 #!/usr/bin/env python3
-"""Chrome's own pixels: the page's history of each of its machines, tile by tile, has to be as sim.py says.
+"""Chrome's own pixels, tile by tile, have to be as sim.py says: the page's history of each of its machines, and small
+machines with a !, on lines so short that HarfBuzz does the least work for them.
 
     python test-chrome.py            # needs fontTools and Pillow; CHROME=... for another one
 """
 import functools
 import http.server
+import itertools
 import os
+import random
 import re
 import subprocess
 import sys
@@ -16,6 +19,7 @@ from pathlib import Path
 
 from PIL import Image
 
+from glyphs import MOVES
 from sim import parse, run
 from tiles import HALTED_COLOUR, HEAD_COLOUR, PALETTE
 
@@ -38,16 +42,57 @@ JUST_THE_HISTORY = f"""<style>
 </style>"""
 
 
+# A row for each line, with just its tape.
+LINES_PAGE = f"""<!DOCTYPE html><meta charset="utf-8"><style>
+    @font-face {{ font-family: "Two Ring"; src: url(dist/TwoRing.woff2); }}
+    body {{ margin: 0; font: {FONT_SIZE}px/.8 "Two Ring"; }}
+    div {{ height: .8em; overflow: hidden; white-space: pre; }}
+    span {{ display: inline-block; line-height: .8em; }}
+</style>"""
+LETTER = .6                             # a letter's width, in ems
+
+
+def small_machines():
+    """All with one state and two symbols, or two and two, and some a little larger; in groups for a page each."""
+    def rules(states, symbols):
+        return ["".join(rule) for rule in itertools.product("0123"[:symbols], MOVES, "ABCD"[:states])]
+
+    rng = random.Random(2015)
+    lines = ["".join(row) + ":>!" for row in itertools.product(rules(1, 2), repeat=2)]
+    lines += [f"{a}{b}_{c}{d}:>!" for a, b, c, d in itertools.product(rules(2, 2), repeat=4)]
+    for _ in range(2000):
+        states, symbols = rng.choice([(1, 3), (2, 2), (2, 3), (3, 3)])
+        machine = "_".join("".join(rng.choices(rules(states, symbols), k=symbols)) for _ in range(states))
+        tape = "".join(rng.choices("0123"[:symbols], k=rng.randint(0, 40)))
+        lines.append(f"{machine}:{tape}>!")
+    return [lines[i:i + 400] for i in range(0, len(lines), 400)]
+
+
+SMALL_MACHINES = small_machines()
+
+
+def lines_page(lines):
+    def row(line):
+        before = (line.index(":") + 1) * LETTER
+        return f'<div><span style="margin-left: -{before}em">{line.replace(">", "&gt;")}</span></div>'
+    return LINES_PAGE + "".join(map(row, lines))
+
+
 class Server(http.server.SimpleHTTPRequestHandler):
-    """The folder, with a /history.html that's the page with just the history."""
+    """The folder, with /history.html, the page with just the history, and /lines-3.html, that group of SMALL_MACHINES."""
 
     def do_GET(self):
-        if self.path != "/history.html":
+        lines = re.fullmatch(r"/lines-(\d+).html", self.path)
+        if lines:
+            page = lines_page(SMALL_MACHINES[int(lines[1])])
+        elif self.path == "/history.html":
+            page = PAGE.replace("<main>", JUST_THE_HISTORY + "<main>", 1)
+        else:
             return super().do_GET()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.end_headers()
-        self.wfile.write(PAGE.replace("<main>", JUST_THE_HISTORY + "<main>", 1).encode())
+        self.wfile.write(page.encode())
 
     def log_message(self, *args):
         pass
@@ -68,33 +113,48 @@ def near(colour, other):
     return max(abs(a - b) for a, b in zip(colour, other)) < 12
 
 
-def wrong_tiles(port, number):
-    _, line, rows = MACHINES[number]
-    cells = len(parse(line)[1].replace(">", ""))
-    picture = screenshot(f"http://127.0.0.1:{port}/history.html#{number}", max(500, cells * TILE + 20), rows * TILE + 20)
-    wrong = 0
-    for row in range(rows):
-        result = run(line + "." * row)
-        for cell in range(cells):
-            corner, disc = (picture.getpixel((cell * TILE + x, row * TILE + y)) for x, y in (CORNER, DISC))
+def wrong_rows(picture, lines, cells=None):
+    """The lines whose row in the picture is not as it should be, in so many cells, or all."""
+    wrong = []
+    for row, line in enumerate(lines):
+        result = run(line)
+        for column, cell in enumerate(sorted(result.tape)[:cells]):
+            corner, disc = (picture.getpixel((column * TILE + x, row * TILE + y)) for x, y in (CORNER, DISC))
             symbol_colour = RGB[int(result.tape[cell])]
             head_colour = RGB[HALTED_COLOUR if result.halted else HEAD_COLOUR]
-            wrong += not (
-                near(corner, symbol_colour)
-                and near(disc, head_colour if cell == result.position else symbol_colour)
-                and min(result.tape) == 0                   # it hasn't grown to the left, moving all of it over
-            )
-    return f"{rows} rows of {cells}, {wrong} tiles wrong", wrong
+            if not near(corner, symbol_colour) or not near(disc, head_colour if cell == result.position else symbol_colour):
+                wrong.append(line)
+                break
+    return wrong
+
+
+def check_history(server, number):
+    _, line, rows = MACHINES[number]
+    cells = len(parse(line)[1].replace(">", ""))
+    picture = screenshot(f"{server}/history.html#{number}", max(500, cells * TILE + 20), rows * TILE + 20)
+    return wrong_rows(picture, [line + "." * row for row in range(rows)], cells)
+
+
+def check_lines(server, number):
+    lines = SMALL_MACHINES[number]
+    cells = max(len(run(line).tape) for line in lines)
+    return wrong_rows(screenshot(f"{server}/lines-{number}.html", cells * TILE + 20, len(lines) * TILE + 20), lines)
 
 
 def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Server, directory=HERE))
     threading.Thread(target=server.serve_forever, daemon=True).start()
-    with ThreadPoolExecutor(4) as pool:
-        results = list(pool.map(functools.partial(wrong_tiles, server.server_port), range(len(MACHINES))))
-    for (name, _, _), (report, _) in zip(MACHINES, results):
-        print(f"{name}: {report}")
-    return not MACHINES or any(wrong for _, wrong in results)
+    address = f"http://127.0.0.1:{server.server_port}"
+    with ThreadPoolExecutor(6) as pool:
+        histories = pool.map(functools.partial(check_history, address), range(len(MACHINES)))
+        groups = pool.map(functools.partial(check_lines, address), range(len(SMALL_MACHINES)))
+        failed = not MACHINES
+        for (name, _, rows), wrong in zip(MACHINES, histories):
+            print(f"{name}: {rows} rows, {len(wrong)} wrong")
+            failed |= bool(wrong)
+        wrong = sum(groups, [])
+        print(f"Small machines with a !: {sum(map(len, SMALL_MACHINES))}, {len(wrong)} wrong", *sorted(wrong, key=len)[:3])
+    return failed or bool(wrong)
 
 
 if __name__ == "__main__":

@@ -19,12 +19,14 @@ from glyphs import *
 from layout import Layout, Rule
 
 STEPS_LOG2 = 16                 # by dots: at most 2 ** 16 steps
+BATCH_LOG2 = 4                  # and 2 ** 4 of them at a time
 TAPE_LOG2 = 14                  # to seek or rewind over: at most 2 ** 14 cells
 
-# A ! runs the machine for at most 2 ** 9 steps, and lets the tape grow by at most 64 cells.  HarfBuzz allows so many
-# operations for each character of the text, and a line with a ! may have few: past that it draws nonsense.
+# A ! runs the machine for at most 2 ** 9 steps, and lets the tape grow by at most 48 cells.  HarfBuzz allows so many
+# operations for each character of the text, and a line with a ! may have few: past that it draws nonsense.  This is as
+# far as the shortest lines can go in Chrome, with some to spare.
 FREE_STEPS_LOG2 = 9
-FREE_ROOM = 64
+FREE_ROOM = 48
 
 HEADS = set(head.values())
 HALTED = set(halted.values())
@@ -192,15 +194,19 @@ def seek(layout, tape):
     """Move the head right to the >, then onto the cell after it, in state A."""
     pass_over = layout.expand({seeking[symbol]: [arriving[SEEKING], cell[symbol]] for symbol in SYMBOLS})
     start = layout.replace({seeking[START]: START_STATE})
-    move = layout.rules(
-        *(
-            Rule([on, {right_top[top]}], do=[(1, tape.pop_right), (0, then), (0, tape.read[read_as(top)])])
-            for on, then in [({seeking[symbol] for symbol in SYMBOLS}, pass_over), ({seeking[START]}, start)]
-            for top in [*TAPE_SYMBOLS, EMPTY]
-        ),
+    on_a_symbol, on_the_start = {seeking[symbol] for symbol in SYMBOLS}, {seeking[START]}
+    tops = {top: {right_top[top]} for top in [*TAPE_SYMBOLS, EMPTY]}
+    move = layout.class_rules(
+        [
+            # (When it leaves a cell behind, that's in the second place, and the right top in the third.)
+            Rule([on, tops[top]], do=[(0, then), (0, tape.read[read_as(top)]), (place, tape.pop_right)])
+            for on, then, place in [(on_a_symbol, pass_over, 2), (on_the_start, start, 1)]
+            for top in tops
+        ],
+        match_classes=[on_a_symbol, on_the_start, *tops.values()],
         skip_marks=True,
     )
-    layout.run(layout.loop(move, TAPE_LOG2, while_match=[set(seeking.values())]))
+    layout.run(layout.loop(move, TAPE_LOG2, at=set(seeking.values())))
 
 
 # ---- Running
@@ -211,19 +217,36 @@ def run_machine(layout, tape):
     The line must not get longer as it runs: HarfBuzz gives up on a rule once the lookups in it have added some 64
     glyphs, and the outermost of a loop adds up all its steps.  So a step by a tick deletes the tick, and one by a !
     deletes a room if the tape has grown.
+
+    And HarfBuzz has only so much work done for a text.  Nearly all of what it counts is to move along the line: from
+    the head to where a rule has something changed, on to the end of what the rule matched, and back.  So a rule that
+    matches more than the head changes the head first and the far end last, and what else there is to do at the head is
+    for another.  And as the ticks are past all of the tape, they're taken 16 at a time, for as many steps; the last few
+    one by one.
     """
     fetch = fetch_rule(layout)
     use_up = layout.expand({tick: [], room: []})
-    carry_out = carry_out_rule(layout, tape, use_up)
+    change_right, change_left = carry_out_rule(layout, tape, use_up)
+    step = layout.rules(Rule([HEADS], do=[(0, fetch), (0, change_right), (0, change_left)]))
 
-    step = layout.rules(
-        Rule([HEADS, RIGHT_TOPS, {tick}], do=[(2, use_up), (0, fetch), (0, carry_out)]),
-        skip_marks=True,
-    )
-    layout.run(layout.loop(step, STEPS_LOG2, while_match=[HEADS, RIGHT_TOPS, {tick}]))
+    # Without enough ticks left the head pauses: it turns into another glyph, so that the loop is over.
+    pause = layout.replace({head[on]: paused[on] for on in head})
+    resume = layout.replace({paused[on]: head[on] for on in head})
+    for ticks_log2, times_log2 in [(BATCH_LOG2, STEPS_LOG2 - BATCH_LOG2), (0, BATCH_LOG2)]:
+        ticks = 2 ** ticks_log2
+        # (The last one first: once a lookup has deleted a glyph, HarfBuzz takes the place after it to be gone.)
+        use_up_all = [(place, use_up) for place in reversed(range(2, 2 + ticks))]
+        take_ticks = layout.rules(
+            Rule([HEADS, RIGHT_TOPS, *[{tick}] * ticks], do=use_up_all),
+            Rule([HEADS], do=[(0, pause)]),
+            skip_marks=True,
+        )
+        steps = layout.loop(step, ticks_log2, at=HEADS)
+        steps_by_ticks = layout.rules(Rule([HEADS], do=[(0, take_ticks), (0, steps)]))
+        layout.run(layout.loop(steps_by_ticks, times_log2, at=HEADS))
+        layout.run(resume)
 
-    free_step = layout.rules(Rule([HEADS], do=[(0, fetch), (0, carry_out)]), skip_marks=True)
-    half = layout.loop(free_step, FREE_STEPS_LOG2 - 1, while_match=[HEADS, RIGHT_TOPS, {room, bang}])
+    half = layout.loop(step, FREE_STEPS_LOG2 - 1, at=HEADS)
     # The last doubling takes in the right top too.  After a rule HarfBuzz goes on from the end of what it matched,
     # and if the line has got shorter that could be the head again, to run it all once more.
     layout.run(layout.rules(Rule([HEADS, RIGHT_TOPS], do=[(0, half), (0, half)], after=[{room, bang}]), skip_marks=True))
@@ -273,40 +296,52 @@ def fetch_rule(layout):
 
 
 def carry_out_rule(layout, tape, use_up):
-    """Write and move: a push onto the stack on one side, and a pop off the other."""
-    # Right: the symbol written goes on the left stack, right after the head.
+    """Write and move: a push onto the stack on one side, and a pop off the other.
+
+    Two lookups, to run one after the other: all of a move right, and what a move left does to the right stack; and
+    then the rest of a move left.
+    """
+    tops = {symbol: {right_top[symbol]} for symbol in SYMBOLS}
+    nothing_there = {right_top[EMPTY]}
+
+    # Past the end of the tape there's a new cell, blank.  With a ! that takes a room, and if there's none left the head
+    # stays as it is, not reading, which ends the run.
+    new_cell = layout.rules(
+        Rule([ARRIVING, RIGHT_TOPS, {room}], do=[(0, tape.read[BLANK]), (2, use_up)]),
+        Rule([ARRIVING], after=[RIGHT_TOPS, {bang}]),
+        Rule([ARRIVING], do=[(0, tape.read[BLANK])]),
+        skip_marks=True,
+    )
+
+    # Right: the symbol written goes on the left stack, right after the head, and the right stack's top is read.  (That
+    # is then in the third place.)
+    going_right = {fetched[(w, RIGHT, *to)] for w in SYMBOLS for to in NEXTS}
     write_and_leave = layout.expand({fetched[(w, RIGHT, *to)]: [arriving[to], cell[w]] for w in SYMBOLS for to in NEXTS})
-    # Left: the head takes the left stack's first cell, and reads it.
+    move_right = [
+        Rule([going_right, tops[top]], do=[(0, write_and_leave), (0, tape.read[top]), (2, tape.pop_right)]) for top in SYMBOLS
+    ]
+    move_right_past_the_end = Rule([going_right], do=[(0, write_and_leave), (0, new_cell)], after=[nothing_there])
+
+    # Left: the symbol written goes on the right stack, and the head takes the left stack's first cell, and reads it.
+    going_left = {w: {fetched[(w, LEFT, *to)] for to in NEXTS} for w in SYMBOLS}
+    write_left = [
+        Rule([going_left[w], top], do=[(1, tape.push_right[w])]) for w in SYMBOLS for top in [*tops.values(), nothing_there]
+    ]
     leave = layout.replace({fetched[(w, LEFT, *to)]: arriving[to] for w in SYMBOLS for to in NEXTS})
     pop_left = layout.join({
         (arriving[state, after], cell[symbol]): (head if after == GOES_ON else halted)[state, symbol]
         for state, after in NEXTS for symbol in SYMBOLS
     })
-    # No cell there: a new one, blank.  With a ! that takes a room, and if there's none left the head stays as it is,
-    # not reading, which ends the run.
-    new_cell = layout.rules(
-        Rule([ARRIVING, RIGHT_TOPS, {room}], do=[(2, use_up), (0, tape.read[BLANK])]),
-        Rule([ARRIVING, RIGHT_TOPS], after=[{bang}]),
-        Rule([ARRIVING], do=[(0, tape.read[BLANK])]),
+    move_left = Rule([set().union(*going_left.values())], do=[(0, leave), (0, pop_left), (0, new_cell)])
+
+    change_right = layout.class_rules(
+        [*move_right, *write_left],
+        match_classes=[going_right, *going_left.values(), *tops.values(), nothing_there],
+        otherwise=move_right_past_the_end,
         skip_marks=True,
     )
-
-    def going(move, symbols=SYMBOLS):
-        return {fetched[(w, move, *to)] for w in symbols for to in NEXTS}
-
-    # In each, what's at the right top comes first: at the head glyphs come and go, and would move it.
-    return layout.rules(
-        *(
-            Rule([going(RIGHT), {right_top[top]}],
-                 do=[(1, tape.pop_right), (0, write_and_leave), (0, new_cell if top == EMPTY else tape.read[top])])
-            for top in [*SYMBOLS, EMPTY]
-        ),
-        *(
-            Rule([going(LEFT, [w]), RIGHT_TOPS], do=[(1, tape.push_right[w]), (0, leave), (0, pop_left), (0, new_cell)])
-            for w in SYMBOLS
-        ),
-        skip_marks=True,
-    )
+    change_left = layout.rules(move_left)
+    return change_right, change_left
 
 
 # ---- Showing
@@ -325,15 +360,18 @@ def rewind(layout):
 
     layout.run(layout.replace({colon: colon_base}))
     layout.run(lift_next)
-    move = layout.rules(
-        *(
+    done = layout.replace({colon_base: colon})
+    move = layout.class_rules(
+        [
             # (Once it's put after the colon, the head is in the third place.)
-            Rule([{colon_base}, any_head, {lifted[symbol]}], do=[(1, take), (0, put[symbol]), (2, lift_next)])
+            Rule([{colon_base}, any_head, {lifted[symbol]}], do=[(0, put[symbol]), (2, take), (2, lift_next)])
             for symbol in SYMBOLS
-        ),
+        ],
+        match_classes=[{colon_base}, any_head, *({lifted[symbol]} for symbol in SYMBOLS)],
+        otherwise=Rule([{colon_base}], do=[(0, done)]),
         skip_marks=True,
     )
-    layout.run(layout.loop(move, TAPE_LOG2, while_match=[{colon_base}, any_head, set(lifted.values())]))
+    layout.run(layout.loop(move, TAPE_LOG2, at={colon_base}))
 
 
 def show(layout):
