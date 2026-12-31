@@ -86,6 +86,17 @@ class Layout:
             body = self.rules(Rule([at], do=[(0, body), (0, body)]))
         return body
 
+    def forever(self, body, times_log2, at):
+        """Run body for as long as there's one of these glyphs.  Nothing here puts an end to it but body.
+
+        This is a lookup that runs body, and then itself.  HarfBuzz as it is would allow that some 60 times, so it's not
+        body but a block of 2 ** times_log2 of it each time, by doubling.
+        """
+        block = self.loop(body, times_log2, at)
+        itself = len(self.lookups)
+        assert itself == self.rules(Rule([at], do=[(0, block), (0, itself)]))
+        return itself
+
     def run(self, lookup):
         """Run a lookup on the whole line, after those run() before."""
         self.passes.append(lookup)

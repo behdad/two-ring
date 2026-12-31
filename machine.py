@@ -18,15 +18,20 @@ How the line looks meanwhile: glyphs.py.
 from glyphs import *
 from layout import Layout, Rule
 
-STEPS_LOG2 = 16                 # by dots: at most 2 ** 16 steps
-BATCH_LOG2 = 4                  # and 2 ** 4 of them at a time
-TAPE_LOG2 = 14                  # to seek or rewind over: at most 2 ** 14 cells
+# The loops have no end but the machine's, or the tape's.  These are how much each does before it runs itself again.
+STEPS_LOG2 = 16                 # 2 ** 16 steps
+TAPE_LOG2 = 14                  # to seek or rewind over 2 ** 14 cells
+BATCH_LOG2 = 4                  # by dots, 2 ** 4 steps at a time
 
 # A ! runs the machine for at most 2 ** 9 steps, and lets the tape grow by at most 48 cells.  HarfBuzz allows so many
 # operations for each character of the text, and a line with a ! may have few: past that it draws nonsense.  This is as
 # far as the shortest lines can go in Chrome, with some to spare.
 FREE_STEPS_LOG2 = 9
 FREE_ROOM = 48
+
+# With !! there's no such limit.  But HarfBuzz gives up on a rule that has made the line some 64 glyphs longer, and so
+# on the loop.  Then it's set off again, so many times.
+RESTARTS = 64
 
 HEADS = set(head.values())
 HALTED = set(halted.values())
@@ -121,12 +126,14 @@ def mark_halts(layout):
 def read_tape(layout):
     """After rules, a colon; after that, cells; and after those, the clock."""
     read = layout.replace({typed[":"]: colon_read, typed[">"]: cell[START], **{typed[s]: cell[s] for s in SYMBOLS}})
-    # A step uses up a tick for each dot, or, with a !, room for each new cell.
+    # A step uses up a tick for each dot, or, with a !, room for each new cell.  With !! it uses up nothing.
     wind = layout.expand({typed["."]: [dot, tick], typed["!"]: [room] * FREE_ROOM + [bang]})
+    no_limits = layout.replace({typed["!"]: two_bangs})
     a_rule = {*rule_next.values(), *rule_next_halts.values(), *rule_none.values()}
     layout.run(layout.rules(
         Rule([{typed[":"]}], do=[(0, read)], before=[a_rule]),
         Rule([{typed[s] for s in SYMBOLS} | {typed[">"]}], do=[(0, read)], before=[{colon_read} | CELLS]),
+        Rule([{typed["!"]}], do=[(0, no_limits)], before=[{colon_read, tick} | CELLS], after=[{typed["!"]}]),
         Rule([{typed["."], typed["!"]}], do=[(0, wind)], before=[{colon_read, tick} | CELLS]),
     ))
     # Only the first > counts.
@@ -206,15 +213,16 @@ def seek(layout, tape):
         match_classes=[on_a_symbol, on_the_start, *tops.values()],
         skip_marks=True,
     )
-    layout.run(layout.loop(move, TAPE_LOG2, at=set(seeking.values())))
+    layout.run(layout.forever(move, TAPE_LOG2, at=set(seeking.values())))
 
 
 # ---- Running
 
 def run_machine(layout, tape):
-    """Take a step for each tick; and then, with a !, till the machine halts, or it has had its share.
+    """Take a step for each tick; and then, with a !, till the machine halts, or it has had its share; or, with !!,
+    till the machine halts.
 
-    The line must not get longer as it runs: HarfBuzz gives up on a rule once the lookups in it have added some 64
+    By a tick or a ! the line must not get longer as it runs: HarfBuzz gives up on a rule once the lookups in it have added some 64
     glyphs, and the outermost of a loop adds up all its steps.  So a step by a tick deletes the tick, and one by a !
     deletes a room if the tape has grown.
 
@@ -232,7 +240,10 @@ def run_machine(layout, tape):
     # Without enough ticks left the head pauses: it turns into another glyph, so that the loop is over.
     pause = layout.replace({head[on]: paused[on] for on in head})
     resume = layout.replace({paused[on]: head[on] for on in head})
-    for ticks_log2, times_log2 in [(BATCH_LOG2, STEPS_LOG2 - BATCH_LOG2), (0, BATCH_LOG2)]:
+    for ticks_log2, loop, times_log2 in [
+        (BATCH_LOG2, layout.forever, STEPS_LOG2 - BATCH_LOG2),
+        (0, layout.loop, BATCH_LOG2),
+    ]:
         ticks = 2 ** ticks_log2
         # (The last one first: once a lookup has deleted a glyph, HarfBuzz takes the place after it to be gone.)
         use_up_all = [(place, use_up) for place in reversed(range(2, 2 + ticks))]
@@ -243,13 +254,17 @@ def run_machine(layout, tape):
         )
         steps = layout.loop(step, ticks_log2, at=HEADS)
         steps_by_ticks = layout.rules(Rule([HEADS], do=[(0, take_ticks), (0, steps)]))
-        layout.run(layout.loop(steps_by_ticks, times_log2, at=HEADS))
+        layout.run(loop(steps_by_ticks, times_log2, at=HEADS))
         layout.run(resume)
 
     half = layout.loop(step, FREE_STEPS_LOG2 - 1, at=HEADS)
     # The last doubling takes in the right top too.  After a rule HarfBuzz goes on from the end of what it matched,
     # and if the line has got shorter that could be the head again, to run it all once more.
     layout.run(layout.rules(Rule([HEADS, RIGHT_TOPS], do=[(0, half), (0, half)], after=[{room, bang}]), skip_marks=True))
+
+    till_it_halts = layout.forever(half, STEPS_LOG2 - (FREE_STEPS_LOG2 - 1), at=HEADS)
+    for _ in range(RESTARTS):
+        layout.run(layout.rules(Rule([HEADS, RIGHT_TOPS], do=[(0, till_it_halts)], after=[{two_bangs}]), skip_marks=True))
 
 
 def fetch_rule(layout):
@@ -304,7 +319,7 @@ def carry_out_rule(layout, tape, use_up):
     tops = {symbol: {right_top[symbol]} for symbol in SYMBOLS}
     nothing_there = {right_top[EMPTY]}
 
-    # Past the end of the tape there's a new cell, blank.  With a ! that takes a room, and if there's none left the head
+    # Past the end of the tape there's a new cell, blank.  With a single ! that takes a room, and if there's none left the head
     # stays as it is, not reading, which ends the run.
     new_cell = layout.rules(
         Rule([ARRIVING, RIGHT_TOPS, {room}], do=[(0, tape.read[BLANK]), (2, use_up)]),
@@ -371,7 +386,7 @@ def rewind(layout):
         otherwise=Rule([{colon_base}], do=[(0, done)]),
         skip_marks=True,
     )
-    layout.run(layout.loop(move, TAPE_LOG2, at={colon_base}))
+    layout.run(layout.forever(move, TAPE_LOG2, at={colon_base}))
 
 
 def show(layout):
@@ -383,7 +398,7 @@ def show(layout):
         **{glyph: typed["-"] for glyph in rule_none.values()},
         rule_underscore: typed["_"],
         colon_read: typed[":"], colon: typed[":"], colon_base: typed[":"],
-        dot: typed["."], bang: typed["!"], tick: nothing, room: nothing,
+        dot: typed["."], bang: typed["!"], two_bangs: typed["!"], tick: nothing, room: nothing,
         **{cell[symbol]: tile[symbol] for symbol in SYMBOLS}, cell[START]: nothing,
         **{right_top[symbol]: tile[symbol] for symbol in SYMBOLS}, right_top[START]: nothing, right_top[EMPTY]: nothing,
         **{head[on]: head_tile[on] for on in head},

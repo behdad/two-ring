@@ -4,10 +4,11 @@ from collections import namedtuple
 
 from glyphs import BLANK, RIGHT, STATES, SYMBOLS, halted_tile, head_tile, tile, typed
 
-# What a ! is good for, so many steps and so many new cells; and the most steps the font can take.
-Limits = namedtuple("Limits", "free_steps free_room most_steps")
-GSUB = Limits(512, 48, 65536)
-AAT = Limits(480, float("inf"), 480)
+# What a ! is good for, so many steps and so many new cells; the same for !!; and the most steps the font can take.
+NO_LIMIT = float("inf")
+Limits = namedtuple("Limits", "free_steps free_room endless_steps most_steps")
+GSUB = Limits(512, 48, NO_LIMIT, NO_LIMIT)
+AAT = Limits(480, NO_LIMIT, 480, 480)
 
 Result = namedtuple("Result", "tape position state halted steps")       # tape: {position: symbol}
 
@@ -28,14 +29,16 @@ def rule_table(rules):
     }
 
 
-def run(line, limits=GSUB):
+def run(line, limits=GSUB, patience=NO_LIMIT):
+    """The machine after the steps the line asks for, or after so many of our patience: with !! it may never halt."""
     rules, tape, clock = parse(line)
     table = rule_table(rules)
     position = tape.index(">") if ">" in tape else 0
     tape = dict(enumerate(tape.replace(">", "")))
     tape.setdefault(position, BLANK)
-    steps_left = min(clock.count(".") + (limits.free_steps if "!" in clock else 0), limits.most_steps)
-    room = limits.free_room if "!" in clock else float("inf")
+    free_steps = limits.endless_steps if "!!" in clock else limits.free_steps if "!" in clock else 0
+    steps_left = min(clock.count(".") + free_steps, limits.most_steps, patience)
+    room = limits.free_room if "!" in clock and "!!" not in clock else NO_LIMIT
 
     state, halted, steps = STATES[0], False, 0
     while steps < steps_left and not halted:
@@ -53,6 +56,11 @@ def run(line, limits=GSUB):
                 break
             room -= 1
     return Result(tape, position, state, halted, steps)
+
+
+def counter(bits, clock="!!"):
+    """A machine that counts in binary, up from 0, till so many bits are full.  Many steps, on a tape that doesn't grow."""
+    return f"1RB0LA---_0RB1RB2LA:2{'0' * (bits - 1)}>02{clock}"
 
 
 def expected_glyphs(line, limits=GSUB):

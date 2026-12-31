@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Chrome's own pixels, tile by tile, have to be as sim.py says: the page's history of each of its machines, in either
-font, and small machines with a !, on lines so short that HarfBuzz does the least work for them.
+font, and small machines with ! or !!, on lines so short that HarfBuzz does the least work for them.
 
     python test-chrome.py            # needs fontTools and Pillow; CHROME=... for another one
 
@@ -22,7 +22,7 @@ from pathlib import Path
 from PIL import Image
 
 from glyphs import MOVES
-from sim import parse, run
+from sim import counter, parse, run
 from tiles import HALTED_COLOUR, HEAD_COLOUR, PALETTE
 
 HERE = Path(__file__).parent
@@ -70,7 +70,21 @@ def small_machines():
     return [lines[i:i + 400] for i in range(0, len(lines), 400)]
 
 
-SMALL_MACHINES = small_machines()
+def machines_that_halt():
+    """With !!: these stop by themselves, some after hundreds of steps."""
+    rng = random.Random(2015)
+    lines = [counter(bits) for bits in range(2, 9)]
+    while len(lines) < 800:
+        states, symbols = rng.choice([(2, 2), (3, 2), (4, 2), (2, 3)])
+        rules = ["".join(rng.choices("012"[:symbols]) + rng.choices(MOVES) + rng.choices("ABCD"[:states] + "Z")) for _ in range(states * symbols)]
+        machine = "_".join("".join(rules[i:i + symbols]) for i in range(0, len(rules), symbols))
+        line = f"{machine}:{'0' * rng.randint(0, 20)}>!!"
+        if 5 < run(line, patience=1000).steps < 1000:
+            lines.append(line)
+    return [lines[i:i + 400] for i in range(0, len(lines), 400)]
+
+
+SMALL_MACHINES = small_machines() + machines_that_halt()
 
 
 def lines_page(lines):
@@ -159,7 +173,7 @@ def main():
                 print(f"{font}, {name}: {rows} rows, {len(wrong)} wrong")
                 failed |= bool(wrong)
         wrong = sum(groups, [])
-        print(f"Small machines with a !: {sum(map(len, SMALL_MACHINES))}, {len(wrong)} wrong", *sorted(wrong, key=len)[:3])
+        print(f"Small machines with ! or !!: {sum(map(len, SMALL_MACHINES))}, {len(wrong)} wrong", *sorted(wrong, key=len)[:3])
     return failed or bool(wrong)
 
 

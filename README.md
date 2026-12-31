@@ -11,7 +11,8 @@ machine.  It's all in the font's `GSUB` table, which HarfBuzz runs as it
 shapes the text.  There's a second font, Two Ring AAT, that has the same
 machine [in a `morx` table](#the-same-in-morx), Apple's way to do such things.
 
-It's universal as the machine isn't in the font, but in the text.  It has
+It's universal as the machine isn't in the font, but in the text, and as it runs
+for as long as that machine does: nothing in the font ends the loop.  It has
 room for 26 states and 10 symbols, and there are [universal machines][small]
 of 15 states and 2 symbols, or of 6 and 4, so a machine that's too big to type
 can still be run, on the tape of one of those.
@@ -36,7 +37,9 @@ where `GSUB` was shown to be Turing complete.)
   goes before the cell to start on.
 - **The clock:** each `.` at the end is one step.  `!` runs till the machine
   stops, or for 512 steps, or till it has used 48 cells past the tape typed.
-  (In the AAT font it's 480 steps, and as many cells as they need.)
+  `!!` runs till the machine stops, and that's all.  If it never does, or not
+  before HarfBuzz has had enough, what's drawn is nonsense.
+  (In the AAT font both are 480 steps, and as many cells as they need.)
 
 ## How it works
 
@@ -49,10 +52,12 @@ This is the `GSUB` font.
 3. A step looks back from the head for its rule.  All that's typed is marks,
    and there's a lookup for each state and symbol whose mark filtering set
    has only that rule's glyphs, so it sees no other.  They share a subtable.
-4. The loop is a lookup that calls the one below it twice, and so on down: up
-   to 65,536 steps, though each is only taken while the head hasn't stopped.
-   (A lookup calling itself would do, but HarfBuzz nests 64 deep at most.)
-   The dots are used up on the way, 16 at a time.
+4. The loop is a lookup that takes 65,536 steps, and then calls itself.  It has no
+   end but the machine's: once the head has stopped, no rule matches.  The 65,536
+   are by a lookup that calls the one below it twice, and so on down.  (Calling
+   itself for each step would do, but HarfBuzz nests 64 deep at most.)
+   The dots are used up on the way, 16 at a time.  A single `!` has a loop of
+   its own, of 512 steps.  The loops that go along the tape are made the same way.
 5. The left stack is put back in order, and all of it turned into tiles.
 
 ## What limits it
@@ -61,11 +66,13 @@ The shaper does, on purpose.  A font can come from anywhere, and a web page
 brings its own, so shapers guard against those that would keep them busy for
 ever (denial of service) or use up the memory.  In HarfBuzz:
 
-- **Lookups nest 64 deep at most.**  Hence the doubling.
+- **Lookups nest 64 deep at most.**  Go deeper, and the whole line fails.  Hence the
+  doubling.
 - **A rule is given up on once the lookups nested in it have added some 64
   glyphs,** and the outermost one of a loop adds up every step.  So the line
   must not grow as the loop runs: a dot is deleted for each step, and with `!`
-  a new cell uses up one of 48 glyphs put there for it.
+  a new cell uses up one of 48 glyphs put there for it.  With `!!` it does grow,
+  and when the loop has been given up on it's set off again, up to 64 times.
 - **There's a budget of operations** for each character of the text.  A machine
   that takes too many steps runs out of it, and nonsense is drawn.  Nearly all
   of it goes to move along the line, from the head to where something is to be
@@ -79,7 +86,19 @@ Steps by dots that come out right:
 | on a short tape, or running left               |    12,000+ |       48,000+ |
 | running right on new tape, or from end to end  |      3,000 |        16,000 |
 
-(The font's own doublings end at 65,536 steps and 16,384 cells.)
+And by `!!`, a machine that counts in binary, on a tape that doesn't grow.  A longer line
+is allowed more work, so 0s at the end of the tape help:
+
+| `1RB0LA---_0RB1RB2LA:20000000>02!!`, with more bits | Chrome 158 | HarfBuzz 15.2 |
+|-----------------------------------------------------|-----------:|--------------:|
+| as it is                                            |      1,012 |        16,368 |
+| with 400 more 0s                                    |     16,368 |       131,053 |
+
+**Without those limits** the font has none of its own.  To see that, HarfBuzz 15.2 was built
+with them out of the way: `HB_MAX_NESTING_LEVEL`, `HB_MAX_CONTEXT_LENGTH`, `HB_BUFFER_MAX_OPS_*`
+and `HB_BUFFER_MAX_LEN_MIN` raised, and `max_ops`, an `int`, made a `long long`.  There the same
+file ran `1RB2LA1RA1RA_1LB1LA3RB1RZ:!!`, the Busy Beaver of two states and four symbols, to
+its end: 3,932,964 steps, and 2,050 cells, all as they should be.
 
 ## The same in morx
 
@@ -114,8 +133,8 @@ On the web page HarfBuzz runs it, built as WebAssembly from its own source, unch
 Whether Apple's CoreText takes it hasn't been tried; its shared tables lie outside the
 subtables, which HarfBuzz allows and others may not.
 
-**What it doesn't show:** that `morx` is Turing complete.  Its steps are as many as were put in
-the font.  [In 2018][tweet] Behdad Esfahbod said that he had proved that, but not yet how.
+**It isn't universal,** and doesn't show that `morx` is Turing complete.  It takes any machine,
+but its steps are as many as were put in the font, whatever HarfBuzz allows.  [In 2018][tweet] Behdad Esfahbod said that he had proved that, but not yet how.
 
 [tweet]: https://x.com/behdadesfahbod/status/958065026262183936
 

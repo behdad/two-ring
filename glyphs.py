@@ -87,11 +87,12 @@ fetched = {(symbol, move, *to): f"fetched.{symbol}{move}{to[0]}.{to[1]}" for sym
 colon_base = "colon.base"                                                # the colon in the rewind, when it has to be found
 tick = "tick"                                                            # a step to take
 bang = "bang"                                                            # the ! of the clock
+two_bangs = "bang.two"                                                   # the first ! of !!
 room = "room"                                                            # with a !, a new cell the tape may grow by
 
 ordinary = [
     *lifted.values(), *right_top.values(), *arriving.values(), *head.values(), *halted.values(), *paused.values(), *seeking.values(),
-    *fetched_write.values(), *fetched_move.values(), *fetched.values(), colon_base, tick, bang, room,
+    *fetched_write.values(), *fetched_move.values(), *fetched.values(), colon_base, tick, bang, two_bangs, room,
 ]
 
 

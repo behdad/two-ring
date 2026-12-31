@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=swap">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=e105e7f458) format("woff2"); }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=024bcf85f1) format("woff2"); }
 /* An installed one comes first, as browsers don't take the machine out of that. */
 @font-face { font-family: "Two Ring AAT"; src: local("Two Ring AAT Regular"), local("TwoRingAAT-Regular"), url(dist/TwoRingAAT.ttf?v=ff081f391b) format("truetype"); }
 
@@ -140,7 +140,8 @@ dd { margin: 0; }
   <h3>How far it goes</h3>
   <ul>
     <li>26 states, A to Z, and 10 symbols, 0 to 9.</li>
-    <li>In the GSUB font, with <b>!</b>, up to 512 steps, and 48 cells more than are typed. With dots, in Chrome, some 3,000 steps when the tape keeps growing to the right or the head goes from end to end, and 12,000 or more on a short tape.</li>
+    <li>In the GSUB font, <b>!!</b> runs the machine till it stops, however long that takes. The font puts no limit to it, but HarfBuzz does, by the length of the line. In Chrome <code>1RB0LA---_0RB1RB2LA:20000000&gt;02!!</code>, which counts to 255 in binary, gets to its end, after 1,012 steps. With 400 more 0s at the end of the tape, one like it can take 16,000. A machine that never stops makes <a href="#nonsense">nonsense</a> of it.</li>
+    <li>A single <b>!</b> is careful. It ends after 512 steps, or with 48 cells more than are typed, so there’s always something to see. With dots, in Chrome, some 3,000 steps when the tape keeps growing to the right or the head goes from end to end, and 12,000 or more on a short tape.</li>
     <li>In the morx font, 480 steps, with <b>!</b> or with dots, and as many new cells as they need.</li>
   </ul>
 
@@ -171,12 +172,12 @@ dd { margin: 0; }
   <p>The head is a glyph for a state and the symbol read, such as A on 0. It needs its rule, which is somewhere before it among all the others. For each state and symbol there’s a lookup that ignores every glyph but those of that one rule (a <i>mark filtering set</i>), so to it the rule is right next to the head. The head turns into a glyph that has all of it, “write 1, go right, on to B”, and that one sets off the changes to the stacks.</p>
 
   <h3>4. And again</h3>
-  <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, for up to 65,536 steps. The dots are used up on the way, 16 at a time, and when there are none left, or the machine has stopped, no rule matches and it’s over.</p>
+  <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, for 65,536 steps. The last one runs all of those, and then itself. So the loop has no end in the font, only in the machine: once that has stopped, no rule matches and it’s over. Dots are used up on the way, 16 at a time, and it’s over too when there are none left. For a single <b>!</b> there’s a shorter loop, of 512 steps.</p>
 
   <h3>5. It shows the tape</h3>
   <p>The left stack goes back in order, a cell at a time, and all of it turns into the tiles you see.</p>
 
-  <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 390 lines of Python that write the font’s rules.</p>
+  <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 400 lines of Python that write the font’s rules.</p>
 </div>
 
 <div class="card" id="morx">
@@ -200,13 +201,15 @@ dd { margin: 0; }
     <tr><td>The tape</td><td>folded at the head, in two stacks</td><td>as typed, with the head in it</td></tr>
     <tr><td>Finding the rule</td><td>a lookup that ignores all the others</td><td>a state that waits for it</td></tr>
     <tr><td>A step</td><td>a rule at the head, and those it sets off</td><td>two state machines, there and back</td></tr>
-    <tr><td>The loop</td><td>each lookup runs the one below it twice</td><td>none: the step is in the list 480 times</td></tr>
+    <tr><td>The loop</td><td>each lookup runs the one below it twice, and the last one runs itself</td><td>none: the step is in the list 480 times</td></tr>
     <tr><td>Machines</td><td>26 states, 10 symbols</td><td>the same</td></tr>
+    <tr><td><a href="#universal">Universal</a></td><td>yes</td><td>no, it ends after 480 steps</td></tr>
+    <tr><td>Steps with !!</td><td>till the machine stops, or HarfBuzz does</td><td>480</td></tr>
     <tr><td>Steps with !</td><td>512</td><td>480 (<a href="#nonsense">fewer</a> in Chrome itself, if it goes far)</td></tr>
     <tr><td>Steps with dots</td><td>3,000 to 12,000 and more, in Chrome</td><td>480</td></tr>
     <tr><td>New cells with !</td><td>48</td><td>no limit but the steps</td></tr>
-    <tr><td>What ends it</td><td>HarfBuzz’s budget for work</td><td>the 1,024 state machines that HarfBuzz allows</td></tr>
-    <tr><td>In the font</td><td>19,738 glyphs, 1,042 lookups</td><td>1,271 glyphs, 9 state machines</td></tr>
+    <tr><td>What ends it</td><td>the machine, or HarfBuzz’s budget for work</td><td>the font: it has no more steps in it</td></tr>
+    <tr><td>In the font</td><td>19,739 glyphs, 1,183 lookups</td><td>1,271 glyphs, 9 state machines</td></tr>
     <tr><td>As .woff2</td><td>63 KB</td><td>47 KB</td></tr>
     <tr><td>As a web font</td><td>in Chrome and Firefox</td><td>not there, as they take morx out; it has to be <a href="#installed">installed</a></td></tr>
   </table></div>
@@ -220,25 +223,27 @@ dd { margin: 0; }
   <h3>Is it the font that computes, and not the page?</h3>
   <p>Yes. With the GSUB font, the script on this page puts text in the box and in the history, and that’s all it does. With the morx font it also has to run HarfBuzz itself, as browsers won’t, but that’s HarfBuzz as it is, and knows nothing of Turing machines. The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
 
-  <h3>Is it really universal?</h3>
-  <p>Yes. A universal Turing machine is one that takes the description of any other, with its tape, and does what that one would. Here the description is the line you type. That it has names for only 26 states and 10 symbols takes nothing away, as a small universal machine fits in that, and can take on any bigger one.</p>
+  <h3 id="universal">Is it really universal?</h3>
+  <p>The GSUB font is. A universal Turing machine is one that takes the description of any other, with its tape, and does what that one would. Here the description is the line you type. That it has names for only 26 states and 10 symbols takes nothing away, as a small universal machine fits in that, and can take on any bigger one. And it goes on for as long as that machine does: with <b>!!</b> nothing in the font ends it but the machine.</p>
+  <p>HarfBuzz does, after a while. So we tried the same font in a HarfBuzz with its limits lifted. There it ran the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beaver</a> of two states and four symbols to its end, 3,932,964 steps, and left the right tape.</p>
+  <p>The morx font isn’t. It takes any machine too, but only the first 480 steps of it. They’re in the font one by one, so without HarfBuzz’s limits it would still end there. It’s here to compare.</p>
 
   <h3 id="limits">So what limits it?</h3>
-  <p>The shaper does, on purpose. A Turing machine has all the time and tape it wants, but a font can come from anywhere, and a web page brings its own. So HarfBuzz, like other shapers, limits the work it does for one: or else a font could hang the browser (a <i>denial of service</i>), or use up its memory. The limits here all come from that:</p>
+  <p>The shaper does, on purpose. A Turing machine has all the time and tape it wants, but a font can come from anywhere, and a web page brings its own. So HarfBuzz, like other shapers, limits the work it does for one: or else a font could hang the browser (a <i>denial of service</i>), or use up its memory. The limits of the GSUB font all come from that:</p>
   <ul>
-    <li>Rules can set off rules 64 deep at most. That’s why the loop doubles. A lookup that runs itself would be simpler, but gets no further than 64.</li>
-    <li>A rule that has made the text some 64 glyphs longer is given up on. That’s why the dots are used up: they make room for the cells that a machine adds.</li>
+    <li>Rules can set off rules 64 deep at most. A lookup that runs itself for each step would be simpler, but gets no further than that. That’s why it takes 65,536 at a time, by doubling.</li>
+    <li>A rule that has made the text some 64 glyphs longer is given up on. That’s why the dots are used up: they make room for the cells that a machine adds. With <b>!!</b> nothing is, so when the loop is given up on it’s set off again, up to 64 times.</li>
     <li>All the work is counted, against a budget that goes by the length of the text. This is the one you’ll meet, with very many steps.</li>
-    <li>For the morx font: a font can have 1,024 of its state machines at most. A step takes two, so that’s why it has 480.</li>
   </ul>
+  <p>The morx font has its limit built in, and HarfBuzz is why it isn’t higher: a font can have 1,024 state machines at most, and a step takes two.</p>
 
   <h3 id="nonsense">Why do I see nonsense?</h3>
-  <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots.</p>
+  <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
 
   <p>The morx font can also run out of it, but not on this page, whose HarfBuzz is a recent one, 15.2. Where the font is installed and Chrome runs it itself, a machine that goes very far with a <b>!</b> can stop early: in Chrome 158 <code>1RA1RA:!</code> takes some 150 steps, not 480. It shows how far it got: the disc is then next to its tile, and not on it.</p>
 
   <h3>What about a machine that never stops?</h3>
-  <p>It stops with the dots, and then its disc is still red. That can mean it never will, or that it needs more steps, and there’s no telling which in general: that’s the halting problem.</p>
+  <p>It stops with the dots, and then its disc is still red. That can mean it never will, or that it needs more steps, and there’s no telling which in general: that’s the halting problem. With <b>!!</b> it goes on till HarfBuzz has had enough, and that’s nonsense.</p>
 
   <h3 id="installed">Where does it work?</h3>
   <p>The GSUB font has been tried in Chrome and Firefox. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>

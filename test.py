@@ -17,7 +17,7 @@ from pathlib import Path
 
 import aat_glyphs
 from glyphs import MOVES, STATES, nothing
-from sim import AAT, GSUB, expected_glyphs, run
+from sim import AAT, GSUB, counter, expected_glyphs, run
 
 DIST = Path(__file__).parent / "dist"
 FONTS = {DIST / "TwoRing.ttf": GSUB, DIST / "TwoRingAAT.ttf": AAT}
@@ -38,7 +38,12 @@ CHOSEN = [
     "1RA---:001!",
     "1RA:1!",                                       # no rule for what it reads
     "1RA:0" + "." * 500,
+    "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:!!",
+    "1RB1LB_1LA1RZ:..!!",
+    *(counter(bits) for bits in range(2, 10)),       # the last takes 2,035 steps
+    counter(8, "." * 700 + "!!"),
 ]
+REACH = 1000                                        # steps that HarfBuzz has work enough for, on any line
 
 
 def random_line(rng):
@@ -60,8 +65,10 @@ def random_line(rng):
     if rng.random() < .8:
         start = rng.randint(0, len(tape))
         tape = tape[:start] + ">" + tape[start:]
-    clock = rng.choice(["", "!", "!", "." * rng.randint(1, 12), "." * rng.randint(1, 200)])
-    return f"{rules}:{tape}{clock}"
+    clock = rng.choice(["", "!", "!", "!!", "!!", "." * rng.randint(1, 12), "." * rng.randint(1, 200)])
+    line = f"{rules}:{tape}{clock}"
+    # With !! a machine that never halts uses up HarfBuzz's budget, and nonsense is drawn.
+    return line if clock != "!!" or run(line, patience=REACH).halted else line[:-1]
 
 
 def version(hb_shape):
