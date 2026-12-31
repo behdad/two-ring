@@ -13,7 +13,8 @@ machine does; the paper has the proof.
 The machine's here in the mirror, L for R and its tape turned round, as a step takes the font longer the more tape there is
 to the left of the head, and the program is the long part.
 
-    python3 universal.py 011        # the line that adds one to 3
+    python3 universal.py 01             # the line that adds one to 1
+    python3 universal.py 011 4000       # and to 3, with more 0s at the end, as it takes more steps: see ROOM
 """
 import sys
 from collections import namedtuple
@@ -36,7 +37,7 @@ Program = namedtuple("Program", "symbols states rules")
 ADD_ONE = Program(2, 2, {(1, 1): (2, 2), (1, 2): (1, 1)})
 
 # 0s for the far end of the tape.  The machine has no use for them, but the longer the line the more work HarfBuzz allows it.
-# Chrome 158 needs 1,450 to add one to 01.
+# Chrome 158 needs 1,450 to add one to 01.  Anything that takes more steps needs more: 4,000 are enough for 011.
 ROOM = 1700
 
 
@@ -83,4 +84,5 @@ def add_one_to(number, room=ROOM):
 
 
 if __name__ == "__main__":
-    print(add_one_to(sys.argv[1] if len(sys.argv) > 1 else "01") + "!!")
+    number, room = (sys.argv[1:] + ["01", str(ROOM)][len(sys.argv) - 1:])[:2]
+    print(add_one_to(number, int(room)) + "!!")
