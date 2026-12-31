@@ -1,6 +1,6 @@
 """The same machine in plain Python, to check the font against, and what a line should look like when shaped."""
 import re
-Q = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; RAW = {"0":"zero","1":"one","2":"two","3":"three","-":"hyphen","_":"underscore",":":"colon",">":"greater",".":"period","!":"exclam"}
+Q = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"; RAW = {"0":"zero","1":"one","2":"two","3":"three","4":"four","5":"five","6":"six","7":"seven","8":"eight","9":"nine","-":"hyphen","_":"underscore",":":"colon",">":"greater",".":"period","!":"exclam"}
 FREE, ROOM = 512, 64                           # what ! is good for: steps, and new cells
 
 def run(line):

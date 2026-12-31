@@ -15,14 +15,14 @@ from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.otlLib import builder as B
 
 Q = "ABCDEFGHIJKLMNOPQRSTUVWXYZ"
-S = "0123"
+S = "0123456789"
 FREE, ROOM = 9, 64                    # ! is good for 2^9 steps, and this many cells past the tape typed
 RUN, TAPE = 16, 14                    # doublings: at most 2^n steps by dots, and cells to seek or rewind over
 IGNORE_MARKS, FILTER = 0x8, 0x10
 KEYS = [q + s for q in Q for s in S]
 
 # ---- glyphs
-raw = {"0": "zero", "1": "one", "2": "two", "3": "three", "-": "hyphen", "_": "underscore", ":": "colon", ">": "greater", ".": "period", "!": "exclam"}
+raw = {**dict(zip(S, "zero one two three four five six seven eight nine".split())), "-": "hyphen", "_": "underscore", ":": "colon", ">": "greater", ".": "period", "!": "exclam"}
 raw.update({q: q for q in Q})
 W = {(k, w): f"W.{k}.{w}" for k in KEYS for w in S}
 M = {(k, d): f"M.{k}.{d}" for k in KEYS for d in "LR"}
@@ -50,7 +50,7 @@ bases = [*b.values(), *bar.values(), *G.values(), *H.values(), *Z.values(), *Hs.
 shown = [*tile.values(), *head.values(), *done.values(), "nil"]
 
 def make(src, out):
-    f = TTFont(src)
+    f = TTFont(src, recalcTimestamp=False)         # the same font each time it's built, for the hash in its address
     for t in ("GSUB", "GPOS", "GDEF", "kern", "DSIG", "hdmx", "VDMX", "LTSH", "fpgm", "prep", "cvt ", "gasp", "meta", "FFTM"):
         if t in f: del f[t]
     f.setGlyphOrder(f.getGlyphOrder())
@@ -81,7 +81,8 @@ def make(src, out):
     except ImportError: import subprocess; subprocess.run(["woff2_compress", out], check=True, capture_output=True)
     return f
 
-PALETTE = ["#ecdcdc", "#333333", "#3aa6a0", "#e0a030", "#c84e4e", "#4c9a4c", "#ffffff"]   # symbols 0 to 3, the head, the head halted, its letter
+PALETTE = ["#ecdcdc", "#333333", "#3aa6a0", "#e0a030", "#4a78c8", "#8a5cb8", "#e58fb8", "#8a6242", "#8fc6ea", "#c3c04a",   # symbols 0 to 9
+           "#c84e4e", "#4c9a4c", "#ffffff"]   # the head, the head halted, its letter
 
 def draw(f, name, adv, upem):
     """The tape's tiles, a colour for each symbol; the head is a disc on its tile, with its state's letter."""
@@ -96,19 +97,23 @@ def draw(f, name, adv, upem):
     p = TTGlyphPen(None); rect(p, g, bot + g, w - g, bot + w - g); put("square", p)
     p = TTGlyphPen(None); k = rad * 1.0824; from math import cos, sin, pi
     p.qCurveTo(*[(int(cx + k * cos(-a * pi / 4)), int(cy + k * sin(-a * pi / 4))) for a in range(8)], None); p.closePath(); put("disc", p)
-    # Without colour: 0 an empty tile, 1 a full one, 2 with a dot in it, 3 with a hole.
+    # Without colour: 0 is an empty tile, 1 a full one, the others have their digit.
+    from fontTools.pens.transformPen import TransformPen
+    from fontTools.pens.recordingPen import DecomposingRecordingPen
+    caps = f["OS/2"].sCapHeight or int(.7 * upem); glyphs = f.getGlyphSet()
+    digit = {s: DecomposingRecordingPen(glyphs) for s in S}
+    for s in S: glyphs[name[s]].draw(digit[s])
     for s in S:
-        p = TTGlyphPen(None); rect(p, g, bot + g, w - g, bot + w - g); t = int(.05 * upem); d = int(.14 * upem)
-        if s in "02": rect(p, g + t, bot + g + t, w - g - t, bot + w - g - t, True)
-        if s in "23": rect(p, cx - d, cy - d, cx + d, cy + d, s == "3")
+        p = TTGlyphPen(None); rect(p, g, bot + g, w - g, bot + w - g); t = int(.05 * upem)
+        if s != "1": rect(p, g + t, bot + g + t, w - g - t, bot + w - g - t, True)
+        if s > "1": digit[s].replay(TransformPen(p, (sc, 0, 0, sc, int(cx - adv * sc / 2), int(cy - caps * sc / 2))))
         put(tile[s], p); colr[tile[s]] = [("square", int(s))]
-    caps = f["OS/2"].sCapHeight or int(.7 * upem)
     for q in Q:
         p = TTGlyphPen({name[q]: None}); p.addComponent(name[q], (sc, 0, 0, sc, int(cx - adv * sc / 2), int(cy - caps * sc / 2))); put("letter." + q, p)
         for s in S:
-            for gl, colour in ((head[q, s], 4), (done[q, s], 5)):
+            for gl, colour in ((head[q, s], 10), (done[q, s], 11)):
                 p = TTGlyphPen({"letter." + q: None}); p.addComponent("letter." + q, (1, 0, 0, 1, 0, 0)); put(gl, p)
-                colr[gl] = [("square", int(s)), ("disc", colour), ("letter." + q, 6)]
+                colr[gl] = [("square", int(s)), ("disc", colour), ("letter." + q, 12)]
     f["hhea"].ascent = f["OS/2"].sTypoAscender = f["OS/2"].usWinAscent = int(.98 * upem)
     f["hhea"].descent = f["OS/2"].sTypoDescender = int(-.26 * upem); f["OS/2"].usWinDescent = int(.26 * upem)
     f["hhea"].lineGap = f["OS/2"].sTypoLineGap = 0
@@ -220,9 +225,9 @@ def gsub(f, name):
     x = {w: single({g: I1[w] for g in heads}) for w in S}
     y = {d: single({I1[w]: I2[w, d] for w in S}) for d in "LR"}
     v = {(q, h): single({I2[w, d]: P[w, d, q, h] for w in S for d in "LR"}) for q, h in QQ}
-    bc = {**{g: 1 + S.index(w) for (_, w), g in W.items()}, **{g: 5 + "LR".index(d) for (_, d), g in M.items()},
-          **{g: 7 + QQ.index((q, "g")) for (_, q), g in N.items()}, **{g: 7 + QQ.index((q, "x")) for (_, q), g in X.items()}}
-    fetch = classes(heads, bc, {g: 1 for g in heads}, {1: [([7 + i, 5 + "LR".index(d), 1 + S.index(w)], [], [(0, x[w]), (0, y[d]), (0, v[qh])])
+    bc = {**{g: 1 + S.index(w) for (_, w), g in W.items()}, **{g: 1 + len(S) + "LR".index(d) for (_, d), g in M.items()},
+          **{g: 3 + len(S) + QQ.index((q, "g")) for (_, q), g in N.items()}, **{g: 3 + len(S) + QQ.index((q, "x")) for (_, q), g in X.items()}}
+    fetch = classes(heads, bc, {g: 1 for g in heads}, {1: [([3 + len(S) + i, 1 + len(S) + "LR".index(d), 1 + S.index(w)], [], [(0, x[w]), (0, y[d]), (0, v[qh])])
                     for i, qh in enumerate(QQ) for d in "LR" for w in S]})
     find = {k: add(6, [fetch], filt=[W[k, w] for w in S] + [M[k, d] for d in "LR"] + [t[k, q] for t in (N, X) for q in Q]) for k in KEYS}
     norule = single({H[k]: Z[k] for k in H})
@@ -296,6 +301,6 @@ if __name__ == "__main__":
     # The host keeps fonts cached for long: a new one needs a new address.
     import hashlib, re
     v = hashlib.sha256(open("dist/TwoRing.woff2", "rb").read()).hexdigest()[:10]
-    page = open("index.html").read(); open("index.html", "w").write(re.sub(r"TwoRing\.woff2(\?v=\w+)?", "TwoRing.woff2?v=" + v, page))
+    page = open("index.html").read(); open("index.html", "w").write(re.sub(r"(TwoRing\.(?:woff2|ttf))(\?v=\w+)?", r"\1?v=" + v, page))
     g = TTFont("dist/TwoRing.ttf")
     print({t: g.reader.tables[t].length for t in ("GSUB", "GDEF", "glyf")}, {x: os.path.getsize("dist/" + x) for x in os.listdir("dist")})

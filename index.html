@@ -6,7 +6,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=swap">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=156a084f70) format("woff2"); }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=ed8171f65c) format("woff2"); }
 :root { --accent: #c84e4e; --dark: #843542; --ink: #333; --page: #fef7f7; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--page); color: var(--ink); font: 18px/1.5 "PT Sans", sans-serif; }
@@ -23,6 +23,8 @@ button:hover { background: #f6dada; }
 button.on, .clock button { background: var(--accent); color: #fff; }
 button.on:hover, .clock button:hover { background: var(--dark); }
 #n { color: #888; }
+#key { font: 20px/1.2 "Two Ring", monospace; } #key span { display: inline-block; text-align: center; margin: 4px 10px 0 0; }
+#key i { font-style: normal; display: block; width: .8em; height: 1em; overflow: hidden; white-space: pre; text-align: left; } #key b { font: 15px "PT Sans", sans-serif; color: #777; }
 #history { font: 20px/.8 "Two Ring", monospace; overflow-x: auto; margin-top: 14px; column-gap: 1.6em; }
 #history div { height: .8em; overflow: hidden; white-space: pre; break-inside: avoid; }
 #history span { display: inline-block; line-height: .8em; }
@@ -50,14 +52,14 @@ dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margi
   <h2>What to type</h2>
   <dl>
     <dt><code>1RB</code></dt><dd>A rule: write 1, move right (or L, left), go on in state B.</dd>
-    <dt><code>1RB1LB</code></dt><dd>A state: its rule for reading 0, then for 1 (then for 2, and 3).</dd>
+    <dt><code>1RB1LB</code></dt><dd>A state: its rule for reading 0, then for 1 (then for 2, and on to 9).</dd>
     <dt><code>_</code></dt><dd>Between states: A, B, C, up to Z. A state with no rules, or a rule of <code>---</code>, stops the machine.</dd>
-    <dt>: then 0 to 3</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.</dd>
+    <dt>: then 0 to 9</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.<div id="key"></div></dd>
     <dt>. or !</dt><dd>Each dot at the end is one step. ! runs till the machine stops (or for 512 steps, or 64 new cells).</dd>
   </dl>
 </div>
 <footer>For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari has a shaper of its own, and hasn’t been tried.<br>
-<a href="dist/TwoRing.ttf">The font</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
+<a href="dist/TwoRing.ttf?v=ed8171f65c">The font</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
 </main>
 <script>
 const PRESETS = [
@@ -65,7 +67,8 @@ const PRESETS = [
   ["Busy Beaver, 4 states", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000", 108],
   ["2 states, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000", 39],
   ["3 + 4", "1RB1RA_0LC1RB_---0RZ:>1110111100", 11],
-  ["Count", "2RB2RB1LA_0LA1RB2RB:00000>00", 150],
+  ["Count in binary", "2RB2RB1LA_0LA1RB2RB:00000>00", 150],
+  ["Count in tens", "1RC2RC3RC4RC5RC6RC7RC8RC9RC0LB_1RA2RA3RA4RA5RA6RA7RA8RA9RA0LD_0LA_1RE2RE3RE4RE5RE6RE7RE8RE9RE---_0RA:00>00", 220],
   ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100", 81],
 ];
 const $ = id => document.getElementById(id), line = $("line"), CLOCK = /[.!]*$/;
@@ -83,9 +86,12 @@ function show() {
     d.style.width = cells * .8 + "em"; s.style.marginLeft = -(colon + 1) * .6 + "em"; s.textContent = base + ".".repeat(i); d.append(s); h.append(d);
   }
 }
-function clock(f) { const base = line.value.replace(CLOCK, ""), c = line.value.slice(base.length); line.value = base + f(c); show(); }
+function toTape() { line.scrollLeft = line.scrollWidth; }   // the end of a long line is the part to see
+function clock(f) { const base = line.value.replace(CLOCK, ""), c = line.value.slice(base.length); line.value = base + f(c); show(); toTape(); }
 $("more").onclick = () => clock(c => c.replace(/!/g, "") + "."); $("less").onclick = () => clock(c => c.slice(0, -1)); $("free").onclick = () => clock(() => "!");
 line.oninput = () => { rows = 108; show(); }; line.onkeydown = e => { if (e.key === "Enter") e.preventDefault(); };
-PRESETS.forEach(([name, text, n]) => { const b = document.createElement("button"); b.textContent = name; b.onclick = () => { rows = n; line.value = text + "!"; show(); }; $("presets").append(b); });
-const [, p] = location.hash.match(/^#(\d)$/) || []; $("presets").children[p || 1].click();
+PRESETS.forEach(([name, text, n]) => { const b = document.createElement("button"); b.textContent = name; b.onclick = () => { rows = n; line.value = text + "!"; show(); toTape(); }; $("presets").append(b); });
+// The symbols' colours, drawn by the font: a tape of two cells, of which the second shows.
+for (let i = 0; i < 10; i++) { const s = document.createElement("span"), t = document.createElement("i"), u = document.createElement("u"), b = document.createElement("b"); u.style.cssText = "margin-left:-3.2em;text-decoration:none"; u.textContent = "1RA:0" + i; b.textContent = i; t.append(u); s.append(t, b); $("key").append(s); }
+const [, p] = location.hash.match(/^#(\d)$/) || []; $("presets").children[p || 1].click(); document.fonts.ready.then(toTape);
 </script>

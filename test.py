@@ -7,7 +7,7 @@ shapers = [a for a in sys.argv[2:] if not a.isdigit()] or ["hb-shape"]
 KNOWN = ["1RB1LB_1LA1RZ:>!", "1RB1LB_1LA1RZ:0000>0000......", "1RB1RZ_1LB0RC_1LC1LA:!", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:00000000000>0000!",
          "1RB2LB1RZ_2LA2RB1LB:0000>0000!", "1RA1RA:!", "1LA1LA:!", "1LA1LA:0000>0000" + "." * 90, "1RA:" , "1RA:>", "1RA---:001!", "1RA:1!"]
 def one(r):
-    st, sy = r.randint(1, 6), r.randint(2, 4)
+    st, sy = r.randint(1, 6), r.choice((2, 2, 3, 3, 4, 5, 6, 8, 10, 10))
     if r.random() < .05: st = r.randint(7, 26)
     def triple():
         if r.random() < .04: return "---"

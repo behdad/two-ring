@@ -3,8 +3,9 @@ import re, subprocess, sys, os, tempfile, http.server, threading, functools
 from concurrent.futures import ThreadPoolExecutor
 from PIL import Image
 from sim import run
-PAL = {(0xec,0xdc,0xdc): 0, (0x33,)*3: 1, (0x3a,0xa6,0xa0): 2, (0xe0,0xa0,0x30): 3}; HEAD, DONE = (0xc8,0x4e,0x4e), (0x4c,0x9a,0x4c)
-here = os.path.dirname(os.path.abspath(__file__)); html = open(here + "/index.html").read()
+here = os.path.dirname(os.path.abspath(__file__))
+RGB = [tuple(int(c[i:i+2], 16) for i in (1, 3, 5)) for c in re.findall(r'"(#\w{6})"', open(here + "/build.py").read().split("PALETTE = ")[1].split("]")[0])]
+PAL = {c: i for i, c in enumerate(RGB[:10])}; HEAD, DONE = RGB[10:12]; html = open(here + "/index.html").read()
 presets = [(m[0], m[1], int(m[2])) for m in re.findall(r'\["(.*?)", "(.*?)", (\d+)\]', html)]
 class H(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass

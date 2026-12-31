@@ -18,11 +18,11 @@ where `GSUB` was shown to be Turing complete.)
 
 - **Rules**, as the Busy Beaver people write them: `1RB` is write 1, move
   right, go on in state B.  A state is its rule for each symbol, 0 first;
-  `_` goes between states.  Up to 26 states and 4 symbols.  A state with no
+  `_` goes between states.  Up to 26 states and 10 symbols.  A state with no
   rules of its own stops the machine, as does a rule `---`.
   (There are universal machines smaller than that, of [15 states and 2
   symbols, or 6 and 4](https://mural.maynoothuniversity.ie/id/eprint/12416/).)
-- **`:`**, then the tape, 0 to 3, blank (0) as far as it has to go; a `>`
+- **`:`**, then the tape, 0 to 9, blank (0) as far as it has to go; a `>`
   goes before the cell to start on.
 - **The clock:** each `.` at the end is one step.  `!` runs till the machine
   stops, or for 512 steps, or till it has used 64 cells past the tape typed.
