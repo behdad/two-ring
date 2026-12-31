@@ -20,7 +20,7 @@ TILE = .8                       # a tile's width and height, with the gap around
 GAP = .03
 BOTTOM = -.08                   # below the baseline
 STOP = .4                       # the stop sign, a square
-DOT = .12                       # one of eight in a glyph
+DOT = .10                       # one of twelve in a glyph
 FRAME = .05                     # its line, where there are no colours
 DISC_RADIUS = .33
 LETTER_SCALE = .72
@@ -119,7 +119,7 @@ def draw_stop_sign(font):
 
 
 def draw_dots(font):
-    """One to eight dots in the width of a letter, in two columns, from the bottom up: one looks like the dot that's typed."""
+    """One to twelve dots in the width of a letter, three to a row, from the bottom up."""
     glyf, hmtx = font["glyf"], font["hmtx"]
     width = hmtx[typed["."]][0]
     top = font["OS/2"].sCapHeight or int(.7 * font["head"].unitsPerEm)
@@ -127,8 +127,8 @@ def draw_dots(font):
     for count, name in dots.items():
         pen = TTGlyphPen(None)
         for i in range(count):
-            row, column = divmod(i, 2)
-            x, y = int(width * (.3 + .4 * column) - size / 2), int(row * (top - size) / 3)
+            row, column = divmod(i, 3)
+            x, y = int(width * (.2 + .3 * column) - size / 2), int(row * (top - size) / 3)
             cut = int(size * (1 - corner) / 2)
             corners = [(x, y + cut), (x, y + size - cut), (x + cut, y + size), (x + size - cut, y + size),
                        (x + size, y + size - cut), (x + size, y + cut), (x + size - cut, y), (x + cut, y)]

@@ -46,8 +46,8 @@ hang a program or use up its memory.
   rules at its end if they'd all be `---`, and Z can have rules too.
 - **`:`**, then the tape, 0 to 9, blank (0) as far as it has to go; a `>`
   goes before the cell to start on.
-- **The clock:** each `.` at the end is one step.  They're shown eight to a glyph, as in
-  Braille, and those that are left when the machine has stopped aren't.  After it there's a
+- **The clock:** each `.` at the end is one step.  They're shown twelve to a glyph, like
+  Braille with four more, and those that are left when the machine has stopped aren't.  After it there's a
   green square then.  `!` runs till the machine
   stops, or for 512 steps, or till it has used 48 cells past the tape typed.
   `!!` runs till the machine stops, and that's all.  If it never does, or not
@@ -72,7 +72,7 @@ This is the `GSUB` font, so OpenType Layout.
    The dots are used up on the way, 16 at a time.  A single `!` has a loop of
    its own, of 512 steps.  The loops that go along the tape are made the same way.
 5. The left stack is put back in order, and all of it turned into tiles.  The dots are put
-   together by eight, which is one pass over the line, however many there are.  Those that the
+   together by twelve, which is one pass over the line, however many there are.  Those that the
    machine had no use for are hidden: as they're taken 16 at a time, each doubling of those 16
    takes back as many as its second half would have been, if the machine stopped in the first.
 

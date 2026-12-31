@@ -6,7 +6,7 @@ from glyphs import BLANK, DOTS, RIGHT, STATES, SYMBOLS, dots, halted_tile, head_
 
 # What a ! is good for, so many steps and so many new cells; the same for !!; and the most steps the font can take.
 NO_LIMIT = float("inf")
-# And whether it tidies the clock: the dots eight to a glyph, without those that a machine had no use for, and after them
+# And whether it tidies the clock: the dots twelve to a glyph, without those that a machine had no use for, and after them
 # a stop sign once it has halted.
 Limits = namedtuple("Limits", "free_steps free_room endless_steps most_steps tidies")
 GSUB = Limits(512, 48, NO_LIMIT, NO_LIMIT, True)
