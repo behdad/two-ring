@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=block">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=0db879f968) format("woff2"); font-display: block; }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=72ea81dd59) format("woff2"); font-display: block; }
 
 :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
@@ -326,7 +326,7 @@ dd code { white-space: nowrap; }
         <dt><code>_</code></dt><dd>Between one state and the next. They’re A, B, C and on, up to Z, in the order they’re typed. The machine starts in A. It stops in any state that has no rules, usually called Z.</dd>
         <dt><code>---</code></dt><dd>No rule: it’s in the place of one, as long as one, and the machine stops if it gets there. In Sort, C is <code>------1LD</code>: nothing for 0, nothing for 1, and a rule for 2.</dd>
         <dt>: then 0 to 9</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.</dd>
-        <dt>. (dots)</dt><dd>One step for each. They’re shown twelve to a letter, like Braille with four more, and those left once the machine has stopped aren’t.</dd>
+        <dt>. (dots)</dt><dd>One step for each. They’re shown nine to a letter, three by three, and those left once the machine has stopped aren’t.</dd>
         <dt>!</dt><dd>Run it, but for 512 steps at most. If it stops by then there’s a green square, and if not, you see how far it got. This is the one to use for most machines.</dd>
         <dt>!!</dt><dd>Run it with no limit, for a machine that takes more than 512 steps and does stop. If it never stops, nor does the font: the browser cuts it off in the middle of its work, and what you see is <a href="#nonsense">nonsense</a>.</dd>
       </dl>
@@ -437,7 +437,7 @@ dd code { white-space: nowrap; }
   <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, for 65,536 steps. The last one runs all of those, and then itself. So the loop has no end in the font, only in the machine: once that has stopped, no rule matches and it’s over. Dots are used up on the way, 16 at a time, and it’s over too when there are none left. For a single <b>!</b> there’s a shorter loop, of 512 steps.</p>
 
   <h3 id="how-tiles"><a href="#how-tiles" class="anchor">∞</a>5. It shows the tape</h3>
-  <p>The left stack goes back in order, a cell at a time, and all of it turns into the tiles you see. The dots go twelve to a glyph, and those that the machine had no use for, as it had stopped, are hidden. If it has, the green square goes at the end.</p>
+  <p>The left stack goes back in order, a cell at a time, and all of it turns into the tiles you see. The dots go nine to a glyph, and those that the machine had no use for, as it had stopped, are hidden. If it has, the green square goes at the end.</p>
 
   <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 450 lines of Python that write the font’s rules.</p>
 </details>

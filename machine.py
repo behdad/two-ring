@@ -12,7 +12,7 @@ goes through these, each a pass over the line or a few:
     run_machine      a step for each tick
     put_stop_sign    after the clock, if the machine has halted
     rewind           the left stack, nearest cell first, goes back in the order of the tape
-    pack_dots        the dots go twelve to a glyph
+    pack_dots        the dots go nine to a glyph
     show             all of it turns into glyphs to look at
 
 How the line looks meanwhile: glyphs.py.
@@ -426,7 +426,7 @@ def rewind(layout):
 
 
 def pack_dots(layout):
-    """Twelve dots to a glyph, and one for those that are left."""
+    """Nine dots to a glyph, and one for those that are left."""
     layout.run(layout.join({(dot,) * count: dots[count] for count in dots}))
 
 
