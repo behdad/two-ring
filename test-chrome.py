@@ -19,6 +19,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import universal
 from glyphs import MOVES
 from sim import counter, parse, run
 from tiles import HALTED_COLOUR, HEAD_COLOUR, PALETTE
@@ -26,7 +27,11 @@ from tiles import HALTED_COLOUR, HEAD_COLOUR, PALETTE
 HERE = Path(__file__).parent
 CHROME = os.environ.get("CHROME", "google-chrome")
 PAGE = (HERE / "index.html").read_text()
-MACHINES = re.findall(r'\["([^"]+)", "([^"]+:[^"]+)",', PAGE)
+MACHINES = [
+    (name, line + "0" * int(more or 0))
+    for name, line, more in re.findall(r'\["([^"]+)", "([^"]+:[^"]+)"(?: \+ "0"\.repeat\((\d+)\))?,', PAGE)
+]
+UNIVERSAL = universal.add_one_to("01")              # that's one of them, and is run to its end
 RGB = [tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) for colour in PALETTE]
 
 FONT_SIZE, TILE = 40, 32                # in pixels: a tile is .8 em
@@ -35,6 +40,7 @@ DISC = (16, 5)                          # and one with the head's, if it's there
 
 # The history alone, large, at the top left; and all of it, not a few rows at a time.
 ROWS = 220
+MOST_CELLS = 100                        # to look at, of a long tape
 JUST_THE_HISTORY = f"""<style>
     main * {{ visibility: hidden; }}
     #history, #history * {{ visibility: visible; }}
@@ -100,6 +106,8 @@ class Server(http.server.SimpleHTTPRequestHandler):
         lines = re.fullmatch(r"/lines-(\d+).html", self.path)
         if lines:
             page = lines_page(SMALL_MACHINES[int(lines[1])])
+        elif self.path == "/universal.html":
+            page = lines_page([UNIVERSAL + "!!"])
         elif self.path == "/history.html":
             page = PAGE.replace("<main>", JUST_THE_HISTORY + "<main>", 1)
             page, found = re.subn(r"const COUNTS = \[.*?\];", f"const COUNTS = [{ROWS}];", page)
@@ -149,7 +157,7 @@ def wrong_rows(picture, lines, cells=None):
 
 def check_history(server, number):
     _, line = MACHINES[number]
-    cells = len(parse(line)[1].replace(">", ""))
+    cells = min(len(parse(line)[1].replace(">", "")), MOST_CELLS)
     picture = screenshot(f"{server}/history.html#{number}", max(500, cells * TILE + 20), ROWS * TILE + 20)
     return wrong_rows(picture, [line + "." * row for row in range(ROWS)], cells)
 
@@ -160,6 +168,13 @@ def check_lines(server, number):
     return wrong_rows(screenshot(f"{server}/lines-{number}.html", cells * TILE + 20, len(lines) * TILE + 20), lines)
 
 
+def check_universal(server):
+    """All of its tape but for the 0s to the right, after all of its steps."""
+    assert UNIVERSAL in dict(MACHINES).values(), "index.html doesn't have what universal.py writes"
+    cells = len(run(UNIVERSAL + "!!").tape) - universal.ROOM
+    return wrong_rows(screenshot(f"{server}/universal.html", cells * TILE + 20, TILE + 20), [UNIVERSAL + "!!"], cells)
+
+
 def main():
     server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Server, directory=HERE))
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -167,10 +182,13 @@ def main():
     with ThreadPoolExecutor(6) as pool:
         histories = pool.map(functools.partial(check_history, address), range(len(MACHINES)))
         groups = pool.map(functools.partial(check_lines, address), range(len(SMALL_MACHINES)))
+        universal_wrong = pool.submit(check_universal, address)
         failed = not MACHINES
         for (name, _), wrong in zip(MACHINES, histories):
             print(f"{name}: {ROWS} rows, {len(wrong)} wrong")
             failed |= bool(wrong)
+        print(f"The universal machine, to its end: {len(universal_wrong.result())} wrong")
+        failed |= bool(universal_wrong.result())
         wrong = sum(groups, [])
         print(f"Small machines with ! or !!: {sum(map(len, SMALL_MACHINES))}, {len(wrong)} wrong", *sorted(wrong, key=len)[:3])
     return failed or bool(wrong)

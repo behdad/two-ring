@@ -270,7 +270,7 @@ dd code { white-space: nowrap; }
 <div class="card" id="works">
   <h2><a href="#works" class="anchor">∞</a>How it works</h2>
   <p>A font can have rules that replace glyphs by other glyphs, in a table called <code>GSUB</code>. That’s part of OpenType Layout, the usual way for a font to say what’s to be done with its text. They’re there for ligatures, and for Arabic letters, whose shape changes as they join. Chrome and Firefox leave them to a library, <a href="https://harfbuzz.github.io/">HarfBuzz</a>, each time they draw text, and Safari to Apple’s own, Core Text. That’s a <i>shaper</i>. A rule can depend on the glyphs around it, and can set off other rules where it matches, and that’s enough to compute with.</p>
-  <p>This font’s rules don’t have a machine in them: they read it from the text. That’s what makes it a universal Turing machine. The 26 states and 10 symbols don’t change that, as there are <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">universal machines</a> of 15 states and 2 symbols, or of 6 and 4. One too big to type here can be written on the tape of one of those. What <a href="#limits">limits it</a> is not the font but HarfBuzz, on purpose.</p>
+  <p>This font’s rules don’t have a machine in them: they read it from the text. That’s what makes it a universal Turing machine. The 26 states and 10 symbols don’t change that, as there are <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">universal machines</a> of 15 states and 2 symbols, or of 6 and 4. One too big to type here can be written on the tape of one of those: <a href="#inside">here’s one at work</a>. What <a href="#limits">limits it</a> is not the font but HarfBuzz, on purpose.</p>
 
   <h3 id="how-rules"><a href="#how-rules" class="anchor">∞</a>1. It reads the rules</h3>
   <p>Each character of a rule is replaced by a glyph that knows what it’s for. In <code>1RB1LB_1LA1RZ</code>, the second 1 becomes “what A writes when it reads 1”. They still look as typed.</p>
@@ -297,6 +297,15 @@ dd code { white-space: nowrap; }
   <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 450 lines of Python that write the font’s rules.</p>
 </div>
 
+<div class="card" id="inside">
+  <h2><a href="#inside" class="anchor">∞</a>A machine in the machine</h2>
+  <p>The font runs any machine you type. One of the presets, <b>Neary and Woods’ universal machine</b>, can itself do what any other does: its rules stay the same, and what to compute is written on its tape. So the font runs a universal machine, and that runs a program.</p>
+  <p>The program there adds one to a number in binary. If the last digit is a 1 it becomes a 0, and it’s the next one’s turn; if it’s a 0 it becomes a 1, and that’s all. The number is 01, and it gets 10: one and one is two. That takes the universal machine 23,825 steps.</p>
+  <p>The number is at the left end of the tape. A 2 and three 1s are the digit 0, and a 2 and seven 1s are the digit 1. So it starts with <code>2111</code> <code>21111111</code>, which is 01 (the eight 1s next to that are for the program: they say that there’s one to add), and when it stops the first digit is <code>21111111</code>, a 1. The 0 after it can’t be seen any more: it’s the last thing the machine read, and it wipes what it reads. Next to the number is the program, and then 1,700 more 0s. The machine has no use for those. They’re there as <a href="#how-far">a longer line</a> is allowed more work, and with 1,300 Chrome gives up on it.</p>
+  <p>The machine is from <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">Four Small Universal Turing Machines</a>, by Turlough Neary and Damien Woods, 2009. It’s mirrored here, left for right, as that’s less work for the font. Wolfram’s is smaller, but it can’t stop, and needs a tape that’s filled in without end. This one starts from 171 cells, with nothing but 0s around them, and stops with the answer.</p>
+  <p>To give it another program only the tape has to change: <a href="https://github.com/behdad/two-ring/blob/main/universal.py">universal.py</a> writes them. The one here is as short as can be, and doesn’t mark where the number starts, so its answer is in the right place only if every digit changes, as from 01 to 10. One that’s right for any number takes more tape, and more steps.</p>
+</div>
+
 <div class="card" id="faq">
   <h2><a href="#faq" class="anchor">∞</a>FAQ</h2>
 
@@ -311,7 +320,7 @@ dd code { white-space: nowrap; }
   <p>For this exercise it would be cheating. The question here is what the rules that all fonts can have are good for by themselves. The only code in Two Ring is standard OpenType Layout substitution rules.</p>
 
   <h3 id="universal"><a href="#universal" class="anchor">∞</a>Is it really universal?</h3>
-  <p>Yes. A universal Turing machine is one that takes the description of any other, with its tape, and does what that one would. Here the description is the line you type. That it has names for only 26 states and 10 symbols takes nothing away, as a small universal machine fits in that, and can take on any bigger one. And it goes on for as long as that machine does: with <b>!!</b> nothing in the font ends it but the machine.</p>
+  <p>Yes. A universal Turing machine is one that takes the description of any other, with its tape, and does what that one would. Here the description is the line you type. That it has names for only 26 states and 10 symbols takes nothing away, as a small universal machine fits in that, and can take on any bigger one. There’s <a href="#inside">one to try</a>. And it goes on for as long as that machine does: with <b>!!</b> nothing in the font ends it but the machine.</p>
   <p>HarfBuzz does, after a while. So we tried the same font in a HarfBuzz with its limits lifted. There it ran the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beaver</a> of two states and four symbols to its end, 3,932,964 steps, and left the right tape.</p>
 
   <h3 id="limits"><a href="#limits" class="anchor">∞</a>So what limits it?</h3>
@@ -327,7 +336,7 @@ dd code { white-space: nowrap; }
   <p>The browser’s shaper has had enough, and has stopped halfway. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
 
   <h3 id="halting"><a href="#halting" class="anchor">∞</a>Do all machines stop?</h3>
-  <p>No. A machine stops, or <i>halts</i>, when it has no rule for what to do next: it’s in a state such as Z, that has none, or at a rule of <code>---</code>. Then its disc turns green, and there’s a green square at the end of the line. Sort, Collatz and the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beavers</a> all do. The two that count never do, as there’s always a next number, and Wolfram’s has no rule to stop.</p>
+  <p>No. A machine stops, or <i>halts</i>, when it has no rule for what to do next: it’s in a state such as Z, that has none, or at a rule of <code>---</code>. Then its disc turns green, and there’s a green square at the end of the line. Sort, Collatz and the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beavers</a> all do, and so does Neary and Woods’ universal machine with what’s on its tape here. The two that count never do, as there’s always a next number, and Wolfram’s has no rule to stop.</p>
   <p>So a <b>!</b> gives up after 512 steps, or sooner if the machine needs a lot more tape, and dots run out. Then the disc is still red, with no green square. That can mean that the machine never stops, or only that it needs more steps, and there’s no way to tell which for every machine there is. That’s the <a href="https://en.wikipedia.org/wiki/Halting_problem">halting problem</a>, which Turing showed in 1936 can’t be solved. Even for one machine it can be hard: nobody knows if the Collatz one stops for every number. With <b>!!</b> it goes on till the browser has had enough, and then what’s drawn is nonsense.</p>
 
   <h3 id="where"><a href="#where" class="anchor">∞</a>Where does it work?</h3>
@@ -395,7 +404,7 @@ Works in Chrome, Firefox and Safari. Safari has a shaper of its own, with <a hre
 </main>
 
 <script>
-// Each with its name, its line, what it does, and how.
+// Each with its name, its line, what it does, and how; and its clock, if it takes more than a ! to run it.
 const MACHINES = [
   ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100",
     "Sorts the 1s and 2s on its tape: 2121121 becomes 1111222.",
@@ -421,6 +430,11 @@ const MACHINES = [
   ["Wolfram’s universal machine", "1RB2LA1LA_2LA2RB0RA:0000000>000000000000",
     "2 states, 3 symbols, and universal: it can compute anything, from the right tape. Stephen Wolfram thought so, and Alex Smith proved it in 2007. This tape is blank. It never stops, so Run shows how far it gets in 512 steps.",
     "It’s universal in <a href='https://en.wikipedia.org/wiki/Wolfram%27s_2-state_3-symbol_Turing_machine'>a weaker sense than usual</a>: it has no rule to stop, and needs a tape that’s filled in without end."],
+  // From universal.py.  The machine has no use for those 0s, but HarfBuzz allows a longer line more work.
+  ["Neary and Woods’ universal machine", "1LA0RB2LC_0RC0RB2RB_0RC1RD2LA_1RI1RD2RD_0LF---2RH_1RD1LF2LF_2RD1LG2LG_0LG0LI2LH_1RE0LH0LA:2111211111111111111>10020020020000000020022002002000000000000000020022002002000000000000000020000000000000000000000000000000000220020020000000020000000000000000002200201001" + "0".repeat(1700),
+    "9 states, 3 symbols, and universal: it can compute anything, and stop when it’s done. What to compute is on its tape. Here that’s to add one to 1, in binary: 01 becomes 10. It takes 23,825 steps, so give it a moment.",
+    "What you see is the left end of the tape, where the number is; the green disc and square are a long way to the right. How to read it, and what runs what: <a href='#inside'>A machine in the machine</a>.",
+    "!!"],
 ];
 const FIRST = 0;                                    // the one to start with; #3 in the address is another
 const COUNTS = [10, 50, 200];                       // of steps, for the history to show at a time
@@ -532,17 +546,23 @@ function setLine(text) {
   scrollToTape();
 }
 
+function clockToRun(machine) {
+  const [, , , , clock = "!"] = MACHINES.find(([, itsLine]) => itsLine === machine) || [];
+  return clock;
+}
+
 function setClock(change) {
   const { machine, clock } = split(line.value);
   setLine(machine + change(clock));
 }
 
-// Of a long line, the end is the part to see.
+// Of a long line, the end is the part to see; but of a very long tape, its start.
 function scrollToTape() {
-  line.scrollLeft = line.scrollWidth;
+  const { machine } = split(line.value), letter = LETTER_WIDTH * parseFloat(getComputedStyle(line).fontSize);
+  line.scrollLeft = cellsIn(machine) > 100 ? machine.indexOf(":") * letter : line.scrollWidth;
 }
 
-$("run").onclick = () => setClock(() => "!");
+$("run").onclick = () => setClock(() => clockToRun(split(line.value).machine));
 $("debug").onclick = () => setClock(clock => clock.replace(/!/g, ""));
 $("more").onclick = () => setClock(clock => clock + ".");
 $("less").onclick = () => setClock(clock => clock.slice(0, -1));
@@ -621,7 +641,7 @@ function svg(tag, attributes, ...children) {
 }
 
 // The states in a ring, clockwise from the top left, with arrows that go round it outside, and back inside; and in the
-// middle, the stop.  The words by an arrow go where there's room for them.
+// middle, or near it if there are arrows there, the stop.  The words by an arrow go where there's room for them.
 function drawing(states) {
   const DISC = 19, LINE = 18, arrows = arrowsOf(states), narrow = innerWidth < 500;
   const names = [...new Set([...Object.keys(states).filter(state => Object.keys(states[state]).length), ...arrows.map(arrow => arrow.to)])];
@@ -633,7 +653,6 @@ function drawing(states) {
     const turn = (2 * i - 1) * Math.PI / many - Math.PI / 2;
     return [name, many > 1 ? { x: across * Math.cos(turn), y: down * Math.sin(turn) } : { x: 0, y: 0 }];
   }));
-  if (middle) place.set(middle, { x: 0, y: 0 });
 
   const mix = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
   const toward = (from, to, far) => mix(from, to, far / (Math.hypot(to.x - from.x, to.y - from.y) || 1));
@@ -641,7 +660,7 @@ function drawing(states) {
   const at = point => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
 
   // Each arrow's curve, and the places for its words, best first: a point, and which way from it.
-  const curves = arrows.map(({ from, to, words }) => {
+  const curveOf = ({ from, to, words }) => {
     const a = place.get(from), b = place.get(to);
     if (from === to) {
       const turn = many > 2 ? Math.atan2(a.y, a.x) : -Math.PI / 2;
@@ -656,11 +675,20 @@ function drawing(states) {
     const control = { x: half.x + left.x * 2 * Math.min(60, bend * long), y: half.y + left.y * 2 * Math.min(60, bend * long) };
     const points = [toward(a, control, DISC), control, toward(b, control, DISC + 4)];
     return { words, points, places: [.5, .4, .6, .3, .7].flatMap(t => [1, -1].map(side => ({ ...onCurve(points, t), way: { x: left.x * side, y: left.y * side } }))) };
-  });
+  };
+  const inkOf = ({ points }) => Array.from({ length: 25 }, (_, i) => onCurve(points, i / 24));
+  if (middle) {
+    const others = arrows.filter(arrow => arrow.to !== middle).map(curveOf).flatMap(inkOf);
+    const spots = [0, .15, .3, .45, .6].flatMap(far => Array.from({ length: far ? 16 : 1 }, (_, i) =>
+      ({ x: far * across * Math.cos(i * Math.PI / 8), y: far * down * Math.sin(i * Math.PI / 8), far })));
+    const crowd = spot => others.filter(ink => Math.hypot(ink.x - spot.x, ink.y - spot.y) < DISC + 10).length + spot.far;
+    place.set(middle, spots.reduce((best, spot) => crowd(spot) < crowd(best) ? spot : best));
+  }
+  const curves = arrows.map(curveOf);
 
   const pen = document.createElement("canvas").getContext("2d");
   pen.font = '15px "PT Sans", sans-serif';              // as in #drawing
-  const inkAt = curves.flatMap(({ points }) => Array.from({ length: 25 }, (_, i) => onCurve(points, i / 24)));
+  const inkAt = curves.flatMap(inkOf);
   const box = ({ x, y, way }, words, off = 0) => {
     const wide = Math.max(...words.map(line => pen.measureText(line).width)), high = words.length * LINE;
     return { x: x + way.x * (8 + off + wide / 2), y: y + way.y * (6 + off + high / 2), wide, high };
@@ -729,7 +757,7 @@ for (const [name, machine, whatItDoes] of MACHINES) {
   button.title = whatItDoes;
   // It's run, or it's at its start, as the last one was run or debugged.
   button.onclick = () => {
-    setLine(machine + (split(line.value).clock.includes("!") ? "!" : ""));
+    setLine(machine + (split(line.value).clock.includes("!") ? clockToRun(machine) : ""));
     $("machines").scrollLeft = button.offsetLeft - $("machines").offsetLeft - 40;       // on a phone they're in a row to scroll
   };
   $("machines").append(button);

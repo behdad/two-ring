@@ -18,6 +18,7 @@ from pathlib import Path
 import aat_glyphs
 from glyphs import MOVES, STATES, nothing
 from sim import AAT, GSUB, counter, expected_glyphs, run
+from universal import add_one_to
 
 DIST = Path(__file__).parent / "dist"
 FONTS = {DIST / "TwoRing.ttf": GSUB, DIST / "TwoRingAAT.ttf": AAT}
@@ -44,6 +45,7 @@ CHOSEN = [
     "1RB1LB_1LA1RZ:..!!",
     *(counter(bits) for bits in range(2, 10)),       # the last takes 2,035 steps
     counter(8, "." * 700 + "!!"),
+    add_one_to("01") + "!!",                        # a universal machine at work, for 23,825 steps
 ]
 REACH = 1000                                        # steps that HarfBuzz has work enough for, on any line
 

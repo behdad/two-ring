@@ -21,6 +21,10 @@ room for 26 states and 10 symbols, and there are [universal machines][small]
 of 15 states and 2 symbols, or of 6 and 4, so a machine that's too big to type
 can still be run, on the tape of one of those.
 
+One of those is on the page: 9 states and 3 symbols, by Turlough Neary and Damien Woods, from the same paper.  It
+runs a program on its tape that adds one to 1, and stops with 2 after 23,825 steps, in Chrome and Firefox too.
+`universal.py` has the machine, and writes such tapes.
+
 [What limits it](#what-limits-it) is not the font but the shaper: HarfBuzz, like
 others, stops a font that asks for too much work, on purpose, so that none can
 hang a program or use up its memory.
@@ -204,6 +208,7 @@ It's Python, and writes the tables with [fontTools](https://github.com/fonttools
 | `morx.py`    | writes a `morx` table |
 | `build.py`   | puts it all in PT Mono, and saves the fonts in `dist/` |
 | `sim.py`     | the same machine in plain Python, for the tests |
+| `universal.py` | a small universal machine to type, and programs for its tape |
 
     python build.py [PTM55FT.ttf]            # needs fontTools, woff2_compress
     python test.py -n 600 hb-shape           # random machines, against sim.py
