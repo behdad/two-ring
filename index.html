@@ -1085,7 +1085,7 @@ $("claude").onclick = $("ask").onclick = event => {
   $("turing").showModal();
   ask(afterThat());
 };
-// All of them, with the answers in plain text, for a / anywhere but in the box; and a click on one asks it.
+// All of them, with the answers in plain text, for a / anywhere, as no machine has one; and a click on one asks it.
 function cheat() {
   clearInterval(writing);
   if (!$("turing").open) $("turing").showModal();
@@ -1108,7 +1108,7 @@ function cheat() {
   next.style.visibility = "";
 }
 window.addEventListener("keydown", event => {
-  if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey || event.target.closest?.("input, textarea") || $("rings").open) return;
+  if (event.key !== "/" || event.ctrlKey || event.altKey || event.metaKey || $("rings").open) return;
   event.preventDefault();                           // Firefox would look for text
   cheat();
 });
