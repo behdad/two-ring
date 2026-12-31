@@ -68,6 +68,10 @@ header > :last-child { margin-bottom: 0; }
 .written { width: calc(var(--share, 1) * 100%); aspect-ratio: var(--columns) / var(--rows); overflow: hidden; }
 .written > div { display: flex; flex-direction: column-reverse; width: calc(var(--rows) * 16px); height: calc(var(--columns) * 16px); transform-origin: 0 0; }
 /* And a chat. */
+@font-palette-values --cosmic {                     /* a night sky: all that's in the letters is bright, and all that isn't, dark */
+  font-family: "Two Ring";
+  override-colors: 0 #fff6d5, 6 #fff1df, 8 #f6f4ea, 9 #fff3c4, 1 #211e44, 4 #24214a, 5 #272350, 2 #232549, 7 #29224a, 3 #2b2552;
+}
 #claude { cursor: pointer; }
 #turing { box-sizing: border-box; width: min(92vw, 600px); border: 0; border-radius: 12px; padding: 24px; background: #fff; color: var(--ink); box-shadow: 0 12px 60px #84354288; cursor: pointer; outline: 0; }
 #turing a { outline: 0; }
@@ -973,6 +977,13 @@ const QUESTIONS = [
     steps: 198, lines: [35], every: 30, wait: 900,
   },
   {
+    question: "What’s your favourite font?",
+    answer: "Cosmic Sans",
+    sources: `Vincent Connare made Comic Sans, <a href="https://en.wikipedia.org/wiki/Comic_Sans">in 1994</a>. There’s a <a href="https://www.smithsonianmag.com/smart-news/cosmic-sans-a-new-font-space-geeks-will-love-to-hate-172902781/">Cosmic Sans</a> too, though.`,
+    machine: "5RA7RK3RG3RG4LP1LS------7RM5RH_5LP4LF3RN3RD9LN1LF8LX1LQ8LS5LV_5LQ1LG---3RN5LS---5LR---7RV7RL_5LE1LP2LM2LU1RK6RL8LS3LR8RD7RD_1RI4LK---------4LD4RA4LA5LN7RJ_5LI4LS3RD3RG4LW4LH6LA---5LS9LR_---5LF---3LJ1RG4RD7RL8LV8RK8RE_---4LX------5LB9LF---5LG7RC4RY_5LC6RT2LR3LU4LU4LF4RN9LG0RJ4LR_1LP9RQ3LF3LT---6LH4LW1LP7RT4LM_6RO4RO7LR3RN---5RL5LX5LY---7RT_5RV0RD3LJ3LW9LJ5RI7RN0LS9RL8RN_1LP---------1LU---1LI1LI8LY4RN_8LV5LN7LM3RZ7RG0LP5LY4LB---7RE_---0RI3LJ---0LL---5LJ5LN9RD9RD_9LW4LU3RJ---9LR8LB4LP5LR---5LB_---7RV3LT2LF6LN---1LT---4RT7RC_1LK9LD---3RG5LE8LN1LU1LS5LJ8LY_5LY5LB2RG2RG5LS1LD8LR1LK9LN4LO_5LS6RJ7LD2LB2LH---4RA1LO5RH5LK_1LR9LY3RN3RG4LC9LU---5LA0LI---_7RA2LL2LI2RY2RJ0LX1LH---1RV7RJ_4LW6LC---3RG6LS5LH1LC4LP0LW4LU_5LR5LO2RN2RD1LB5LY4LB6LH9RG4LA_4LX4LG---2RX8LU8LB9LM0LW1RD4RE_------------------------------:1>11111111",
+    across: 8, steps: 400, lines: [52], every: 20, wait: 900, palette: "--cosmic",
+  },
+  {
     question: "Who is Anthropic’s youngest board director?",
     answer: "Yasmin Razavi",
     sources: `Going by the ages in Anthropic’s prospectus, <a href="https://www.anthropic.com/company">in 2026</a>.`,
@@ -991,7 +1002,7 @@ let latest = -1;                                    // the one asked last
 const afterThat = () => (latest + 1) % QUESTIONS.length;
 function ask(which) {
   latest = which;
-  const { question, sources, machine, across = 6, steps, lines, every, wait } = QUESTIONS[latest];
+  const { question, sources, machine, across = 6, steps, lines, every, wait, palette = "" } = QUESTIONS[latest];
   const [now, next] = $("turing").querySelectorAll(".question"), status = $("turing").querySelector(".status"), notes = $("turing").querySelector(".sources");
   now.textContent = question;
   next.textContent = QUESTIONS[afterThat()].question;
@@ -1002,12 +1013,13 @@ function ask(which) {
   const boxes = lines.map(() => {
     const box = document.createElement("div");
     box.className = "written";
+    box.style.fontPalette = palette;
     box.append(document.createElement("div"));
     return box;
   });
   $("turing").querySelector(".answer").replaceChildren(...boxes);
-  // With a dot more, it's seen to have stopped.  All the answers are in letters of one size.
-  write({ machine, across, steps: steps + 1, every, wait, lines, widest: 50 }, boxes, () => {
+  // With a dot more, it's seen to have stopped.  The answers' tiles are of one size, if they fit.
+  write({ machine, across, steps: steps + 1, every, wait, lines, widest: Math.max(50, ...lines) }, boxes, () => {
     status.textContent = `Thought for ${steps} steps`;
     status.classList.remove("thinks");
     next.style.visibility = notes.style.visibility = "";
