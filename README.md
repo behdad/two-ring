@@ -145,9 +145,11 @@ them, one after another.  (It's less, as the text is on that same stack: once it
 glyph typed, all it put on top is gone, and only its state is left.)  A Turing machine needs two stacks.
 
 [In 2018][tweet] Behdad Esfahbod tweeted that he had just proved `morx` Turing complete.  In HarfBuzz
-that doesn't hold.  It would with a queue, as one of those is enough too: if a mark stayed with its glyph as others are put in before it, they'd go in at the far end and be
-read at the near one, and that's a queue.  HarfBuzz keeps the mark as a position: mark `c`, put `a b`
-in before it, and then `X` at the mark, and it's `X a b c`, not `a b X c`.  CoreText hasn't been tried.
+that doesn't hold, limits or no limits.  It would with a queue, as one of those is enough too: if a mark
+stayed with its glyph as others are put in before it, they'd go in at the far end and be read at the near
+one.  Apple's description speaks of "the marked glyph", but HarfBuzz keeps the mark as a position: mark
+`c`, put `a b` in before it, and then `X` at the mark, and it's `X a b c`, not `a b X c`.  CoreText hasn't
+been tried.
 
 [tweet]: https://x.com/behdadesfahbod/status/958065026262183936
 
