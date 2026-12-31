@@ -53,7 +53,7 @@ header > :last-child { margin-bottom: 0; }
 /* The photo, large, with something under it. */
 #rings { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; border: 0; padding: 0; background: none; color: var(--ink); cursor: pointer; outline: 0; overflow: auto; }
 #rings[open] { display: flex; }
-#rings::backdrop { background: radial-gradient(circle, #fbe9e8, #f3d3d2); opacity: .985; }
+#rings::backdrop, #turing::backdrop { background: radial-gradient(circle, #fbe9e8, #f3d3d2); opacity: .985; }
 #board { display: block; width: 100%; aspect-ratio: 25 / 7; margin: 16px 0 0; border-radius: 6px; cursor: pointer; }
 #life button svg { width: 13px; height: 13px; vertical-align: -1px; fill: currentColor; }
 #live svg { margin-right: 7px; }
@@ -63,8 +63,20 @@ header > :last-child { margin-bottom: 0; }
 #rings img { display: block; width: 100%; height: auto; border-radius: 8px; background: url(rings.webp?v=e901185102) center/cover; transform-origin: 0 0; }
 #rings a { outline: 0; }
 @font-palette-values --love { font-family: "Two Ring"; override-colors: 1 #c84e4e; }           /* its 1s in red */
-#love { aspect-ratio: 40 / 7; margin-top: 12px; overflow: hidden; }
-#love > div { display: flex; flex-direction: column-reverse; width: 112px; height: 640px; transform-origin: 0 0; font-palette: --love; }
+#love { margin-top: 12px; font-palette: --love; }
+/* A computation history on its side, of so many columns. */
+.written { width: calc(var(--share, 1) * 100%); aspect-ratio: var(--columns) / 7; overflow: hidden; }
+.written > div { display: flex; flex-direction: column-reverse; width: 112px; height: calc(var(--columns) * 16px); transform-origin: 0 0; }
+/* And a chat. */
+#claude { cursor: pointer; }
+#turing { box-sizing: border-box; width: min(92vw, 600px); border: 0; border-radius: 12px; padding: 24px; background: #fff; color: var(--ink); box-shadow: 0 12px 60px #84354288; cursor: pointer; outline: 0; }
+#turing a { outline: 0; }
+#turing .question { width: fit-content; margin: 0 0 20px auto; padding: 10px 18px; border-radius: 20px 20px 4px 20px; background: #fbe9e8; }
+#turing .status { margin: 0 0 10px; font-size: 16px; color: #777; }
+#turing .status.thinks { animation: thinks 1.2s ease-in-out infinite alternate; }
+@keyframes thinks { to { opacity: .35; } }
+#turing .written + .written { margin-top: 6px; }
+#turing .sources { margin: 20px 0 0; font-size: 14px; color: #777; }
 #rings p { font-style: italic; text-align: center; text-wrap: balance; margin: 14px 10px 6px; }
 footer { margin-top: 24px; font-size: 16px; color: var(--quiet); }
 footer svg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -2px; fill: var(--ink); }
@@ -179,14 +191,21 @@ dd code { white-space: nowrap; }
   <h1>TWO RING</h1>
   <p class="date">December 31, 2026</p>
   <p>A universal Turing machine in a font, by <a class="whole" href="https://behdad.org/">Behdad Esfahbod</a>. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
-  <p>In 2015 I showed that fonts can do this, in my talk <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>. That was a proof on slides. This is the font, made with Claude. Questions? See the <a href="#faq">FAQ</a>.</p>
+  <p>In 2015 I showed that fonts can do this, in my talk <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>. That was a proof on slides. This is the font, made with <span id="claude">Claude</span>. Questions? See the <a href="#faq">FAQ</a>.</p>
 </header>
 <dialog id="rings">
   <div id="keepsake">
   <img src="rings-large.webp?v=921c6e5610" width="1600" height="1600" alt="Two rings, linked" loading="lazy">
-  <div id="love"><div></div></div>
+  <div id="love" class="written"><div></div></div>
   <p>For <a href="https://marketajakesova.ca/">Markéta Jakešová</a>, who has to sit through demos of my latest vibecoded projects all the time. Whether they ever stop is undecidable.</p>
   </div>
+</dialog>
+<dialog id="turing">
+  <p class="question">Can machines think?</p>
+  <p class="status"></p>
+  <div class="written"><div></div></div>
+  <div class="written"><div></div></div>
+  <p class="sources">Alan Turing asked, <a href="https://en.wikipedia.org/wiki/Computing_Machinery_and_Intelligence">in 1950</a>. The answer is by Michael Wesch, <a href="https://www.youtube.com/watch?v=NLlGopyXT_g">from 2007</a>, and by a Turing machine.</p>
 </dialog>
 
 
@@ -426,7 +445,7 @@ dd code { white-space: nowrap; }
   <p>It has to be installed. Chrome and Firefox check each web font before they use it, and leave out the tables that the check doesn’t know, and <code>morx</code> is one. No setting of theirs lets it through. But they don’t check the fonts that are installed, so with <a href="https://github.com/behdad/two-ring/raw/main/dist/TwoRingAAT.ttf">TwoRingAAT.ttf</a> installed they run it. (Tried on Linux.) So does HarfBuzz’s own <code>hb-shape</code>. AAT is Apple’s, but whether Apple’s own shaper takes a font like this one hasn’t been tried. Its code is <a href="https://github.com/behdad/two-ring/blob/main/aat_machine.py">aat_machine.py</a>.</p>
 </details>
 
-<footer>Made by <a href="https://behdad.org/">Behdad Esfahbod</a> with Claude.<br>
+<footer>Made by <a href="https://behdad.org/">Behdad Esfahbod</a> with <a href="#turing" id="ask">Claude</a>.<br>
 Works in Chrome, Firefox and Safari. Safari has a shaper of its own, with <a href="#limits">other limits</a>.<br>
 <a href="https://github.com/behdad/two-ring/tree/main/dist">The fonts</a> · <a class="whole" href="https://github.com/behdad/two-ring"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Source code</a> · <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>, my 2015 talk that it comes from</footer>
 </main>
@@ -835,7 +854,7 @@ async function closeRings() {
   isClosing = false;
   photo.style.visibility = "";
   $("rings").close();
-  clearInterval(loving);
+  clearInterval(writing);
   $("love").firstChild.replaceChildren();           // for the next time
 }
 $("rings").onclick = async event => {
@@ -854,32 +873,74 @@ $("rings").oncancel = event => { event.preventDefault(); closeRings(); };
 // would say it again; but once is shown.
 const LOVE = {
   machine: "1RX0LV---6RT------6RI_6LE1RW---3LD------3LY_0LN0RM---3LY------3LL_1LO1LA---3RH------3RU_6RU0LE---6RA------0LA_0RP0RI---0LM------6LY_1RL0RK---6LZ------6LJ_0LO1RG---3LO------6LG_6RV0RW---6LZ------6RK_1RB0RG------------0LL_1RS0RS---6LH------0RK_1RJ1LC------------3RV_0LM1RC---0RA------6RI_6LT0LQ---3LQ------3RA_1LY0LN---6RM------0LH_0RF0RH---3LR------3LO_0LD1LD---6RA------0RX_0LC0RF------------0RV_1RF0RX------------6LX_6LM0RT---3LH------6LS_0RW0RR---3LN------0RR_0RU0LO------------6RA_0RF1RC---3LE------3LZ_1RG1RN---6LZ------6LE_1LD1LZ---3RU------3RJ_0LZ0LO---3RP------3RK:0>000000",
-  across: 6, steps: 233,                            // to the end of the heart
+  across: 6, steps: 233, lines: [40],               // to the end of the heart
   every: 30,                                        // milliseconds to a step
 };
-let loving;
-function showLove() {
-  clearInterval(loving);
-  fitLove();
-  const rows = $("love").firstChild, start = performance.now();
-  const columnAt = dots => Math.ceil((dots + 1) / LOVE.across), lineAt = dots => tapeOf(LOVE.machine + ".".repeat(dots));
-  rows.replaceChildren(lineAt(0));                  // a blank one first
+const showLove = () => write(LOVE, [$("love")]);
+
+// Writes what a machine has to say into the boxes, a line in each, with a blank column first.
+let writing;
+function write({ machine, across, steps, every, lines, wait = 0 }, boxes, whenDone = () => {}) {
+  clearInterval(writing);
+  boxes.forEach((box, i) => {
+    box.style.setProperty("--columns", lines[i]);
+    box.style.setProperty("--share", lines[i] / Math.max(...lines));
+    box.firstChild.replaceChildren();
+  });
+  fitWritten();
+  const start = performance.now() + wait;
+  const columnAt = dots => Math.ceil((dots + 1) / across), lineAt = dots => tapeOf(machine + ".".repeat(dots));
+  boxes[0].firstChild.append(lineAt(0));
   let dots = 0;
-  loving = setInterval(() => {
-    const now = Math.floor((performance.now() - start) / LOVE.every);
+  writing = setInterval(() => {
+    const now = Math.floor((performance.now() - start) / every);
     if (now <= dots) return;
-    const end = LOVE.across * columnAt(dots + 1) - 1;                // where the slow are late, they skip to the end of a column
-    dots = Math.min(now, end);
-    if (columnAt(dots) < rows.childElementCount) rows.lastChild.replaceWith(lineAt(dots));
-    else rows.append(lineAt(dots));
-    if (dots >= LOVE.steps) clearInterval(loving);
-  }, LOVE.every);
+    const end = across * columnAt(dots + 1) - 1;    // where the slow are late, they skip to the end of a column
+    dots = Math.min(now, end, steps);
+    let column = columnAt(dots), line = 0;
+    while (column >= lines[line]) column -= lines[line++];
+    const columns = boxes[line].firstChild;
+    if (column < columns.childElementCount) columns.lastChild.replaceWith(lineAt(dots));
+    else columns.append(lineAt(dots));
+    if (dots < steps) return;
+    clearInterval(writing);
+    whenDone();
+  }, every);
 }
-function fitLove() {
-  const rows = $("love").firstChild, long = rows.offsetHeight;       // turned to go to the right, from the first
-  rows.style.transform = `scale(${$("love").clientWidth / long}) translateX(${long}px) rotate(90deg)`;
+function fitWritten() {
+  for (const box of document.querySelectorAll("dialog[open] .written")) {
+    const columns = box.firstChild, long = columns.offsetHeight;                  // turned to go to the right, from the first
+    columns.style.transform = `scale(${box.clientWidth / long}) translateX(${long}px) rotate(90deg)`;
+  }
 }
-window.addEventListener("resize", () => { if ($("rings").open) fitLove(); });
+window.addEventListener("resize", fitWritten);
+
+// The Turing test, for whoever clicks on "Claude", in the footer or at the top.  This one stops by itself.  A SAT solver found it too.
+const ANSWER = {
+  machine: "1RC0LX------9LE------3LH8LW5RO_0RN1RU------------------------_0RV1RA------------------------_1LF0LJ9RB---------------5RU8RB_9RP0LL---7RQ9RI0RZ2RP7RI4RR9RR_1LJ1LG6RU---------------------_0LG1LX---------3RR---4RI------_1LH1LC---8RO3RU8RU5RS6RQ8RK9RK_1RN0RQ------------------------_0LW1LD---7RS---3RR5RR---------_1RU0RV---------------5LE---2LE_0LL0LE------7RP9RP4RP9RP---4RP_0RO1LL---------------4LD------_1RK0LA---4LF---------3RV---5RV_0RY1RI------2LL------------4LW_1RP1RP5LE7LW8LA7LN9LM9LW7LL3LL_0RS0RK------------------------_0RC0RR4LL4LD8LH9LT7LF9LD7LW6LH_0RB1RK------------------------_0LJ1LN------------------------_0RI0RU------7LH---8LF---5LH4LN_0RM1RR---------------6LL6LL---_1LD1LD------------------0RP2RB_1LG0LT---------------6RU7RK6RP_2LH0RA5LH------6LH------------_------------------------------:0>000000",
+  across: 6, steps: 493,                            // and with the last dot it's seen to have stopped
+  every: 16, wait: 900,                             // milliseconds
+  lines: [50, 34],
+};
+$("claude").onclick = $("ask").onclick = event => {
+  event.preventDefault();
+  const status = $("turing").querySelector(".status");
+  $("turing").showModal();
+  status.textContent = "Thinking…";
+  status.classList.add("thinks");
+  write(ANSWER, [...$("turing").querySelectorAll(".written")], () => {
+    status.textContent = `Thought for ${ANSWER.steps - 1} steps`;
+    status.classList.remove("thinks");
+  });
+};
+$("turing").onclick = event => {
+  if (event.target.closest("a")) return;
+  $("turing").close();
+  if (!event.target.closest(".written")) return;
+  setLine(ANSWER.machine + "!");                    // for whoever wants to see how it's done
+  $("input").scrollIntoView({ behavior: "smooth" });
+};
+$("turing").onclose = () => { if (!$("turing").open) clearInterval(writing); };
 
 // The Life machine's tape, unrolled.  The font draws the line, once for each picture, and it's cut into rows here.
 const LIFE = {
