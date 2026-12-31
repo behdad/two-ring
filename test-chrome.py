@@ -36,9 +36,9 @@ DISC = (16, 5)                          # and one with the head's, if it's there
 # The history alone, large, at the top left; and all of it, not a few rows at a time.
 ROWS = 220
 JUST_THE_HISTORY = f"""<style>
-    main > * {{ display: none; }}
-    main > .history {{ display: block; }}
-    .history > :not(#pages), #pages > :not(#history), #history .step {{ display: none !important; }}
+    main * {{ visibility: hidden; }}
+    #history, #history * {{ visibility: visible; }}
+    #history .step {{ display: none; }}
     #history {{ position: absolute; left: 0; top: 0; margin: 0; background: #fff; columns: auto !important; font-size: {FONT_SIZE}px !important; }}
 </style>"""
 
@@ -103,6 +103,8 @@ class Server(http.server.SimpleHTTPRequestHandler):
         elif self.path == "/history.html":
             page = PAGE.replace("<main>", JUST_THE_HISTORY + "<main>", 1)
             page, found = re.subn(r"const COUNTS = \[.*?\];", f"const COUNTS = [{ROWS}];", page)
+            assert found == 1
+            page, found = re.subn('<details id="computation">', '<details id="computation" open>', page)
             assert found == 1
         else:
             return super().do_GET()

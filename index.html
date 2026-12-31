@@ -49,6 +49,9 @@ footer svg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -2px;
   font: 20px/1.5 "Two Ring", monospace; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px;
 }
 #line:focus { outline: 2px solid #c84e4e66; }
+/* The font's rules are all in one feature.  Without it, the text looks like what it is. */
+#line.raw { font-feature-settings: "ccmp" 0; }
+.clock #raw svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; align-items: center; }
 button { font: 700 16px "PT Sans", sans-serif; color: var(--dark); background: var(--tint); border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
 button:hover { background: #f6dada; }
@@ -56,7 +59,8 @@ button.chosen { background: var(--accent); color: #fff; }
 button.chosen:hover { background: var(--dark); }
 .clock button { display: flex; align-items: center; gap: 7px; }
 .clock button:disabled { opacity: .4; cursor: default; background: var(--tint); }
-.clock #copy { margin-left: auto; }
+#tools { display: flex; gap: 8px; margin-left: auto; }
+.clock #raw.chosen { background: var(--accent); }
 #stepper, .joined { display: flex; align-items: center; }
 .joined button { border-radius: 0; }
 .joined button:first-child { border-radius: 8px 0 0 8px; }
@@ -65,14 +69,14 @@ button.chosen:hover { background: var(--dark); }
 #stepper[hidden] { display: none; }
 .clock svg { width: 15px; height: 15px; fill: currentColor; }
 #steps { color: var(--quiet); }
-#explanation { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+details { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
 summary { display: flex; align-items: center; gap: 8px; width: fit-content; list-style: none; font-weight: 700; color: var(--dark); cursor: pointer; outline: 0; }
 summary::-webkit-details-marker { display: none; }
 summary:hover { color: var(--accent); }
 summary svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; transition: transform .15s; }
 [open] > summary svg { transform: rotate(90deg); }
-#explanation > div { padding-top: 10px; }
-#explanation > div > :last-child { margin-bottom: 0; }
+details > div { padding-top: 10px; }
+details > div > :last-child { margin-bottom: 0; }
 #drawing { display: block; max-width: 100%; height: auto; margin: 4px auto 0; font: 15px "PT Sans", sans-serif; }
 #drawing .arrow { fill: none; stroke: #b9a3a3; stroke-width: 2; }
 #drawing marker { fill: #b9a3a3; }
@@ -155,7 +159,7 @@ dd { margin: 0; }
 
 <div class="card">
   <h2>Input</h2>
-  <p>A machine’s rules, its starting tape, and <b>!</b> to run it or a dot for each step. <a class="whole" href="#use">How to use it</a> · <a class="whole" href="#works">How it works</a></p>
+  <p>Type in the box, or change what’s there: a machine’s rules, its starting tape, and <b>!</b> to run it or a dot for each step. <a class="whole" href="#use">How to use it</a> · <a class="whole" href="#works">How it works</a></p>
   <textarea id="line" spellcheck="false" autocapitalize="characters" autocomplete="off" wrap="off" rows="1"></textarea>
   <div class="buttons clock">
     <div class="joined">
@@ -168,28 +172,32 @@ dd { margin: 0; }
       <button id="more" title="One step: a dot more"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM6.5 2.5v11l8-5.5z"/></svg>Step</button>
       <span id="steps"></span>
     </div>
-    <button id="copy" title="Copy the line as it’s typed: rules, tape and dots"><svg viewBox="0 0 16 16"><path d="M5 1h9v10h-2.5V3.5H5zM2 5h8v10H2z"/></svg><span>Copy text</span></button>
+    <div id="tools">
+      <button id="raw" title="The very same text, with the font’s rules off: its feature ccmp"><svg viewBox="0 0 16 16"><path d="M5 3.5L1 8l4 4.5M11 3.5L15 8l-4 4.5M9.3 2L6.7 14"/></svg><span>Show raw text</span></button>
+      <button id="copy" title="Copy the line as it’s typed: rules, tape and dots"><svg viewBox="0 0 16 16"><path d="M5 1h9v10h-2.5V3.5H5zM2 5h8v10H2z"/></svg><span>Copy text</span></button>
+    </div>
   </div>
-  <details id="explanation">
+  <details id="computation">
+    <summary><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Computation history</summary>
+    <div>
+      <p>The tape, the head and its state after each step. It’s the same line again and again, with one more dot on each row.</p>
+      <div class="buttons" id="counts">Show <div class="joined"></div> steps</div>
+      <div id="pages">
+        <button id="up" title="The steps before"><svg viewBox="0 0 16 16"><path d="M2.5 11L8 5.5l5.5 5.5"/></svg></button>
+        <div id="history"></div>
+        <button id="down" title="The steps after"><svg viewBox="0 0 16 16"><path d="M2.5 5L8 10.5 13.5 5"/></svg></button>
+      </div>
+    </div>
+  </details>
+  <details id="explanation" open>
     <summary><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Explain the machine</summary>
     <div></div>
   </details>
 </div>
 
-<div class="card history">
-  <h2>Computation history</h2>
-  <p>The tape, the head and its state after each step. It’s the same line again and again, with one more dot on each row.</p>
-  <div class="buttons" id="counts">Show <div class="joined"></div> steps</div>
-  <div id="pages">
-    <button id="up" title="The steps before"><svg viewBox="0 0 16 16"><path d="M2.5 11L8 5.5l5.5 5.5"/></svg></button>
-    <div id="history"></div>
-    <button id="down" title="The steps after"><svg viewBox="0 0 16 16"><path d="M2.5 5L8 10.5 13.5 5"/></svg></button>
-  </div>
-</div>
-
 <div class="card" id="use">
   <h2>How to use it</h2>
-  <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there. Debug is for the dots: Step adds one, and the machine takes one more step; Back takes one off, and Start all of them. If you wonder what a machine is up to, there’s an explanation to open under those, with a drawing of its rules.</p>
+  <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there. Debug is for the dots: Step adds one, and the machine takes one more step; Back takes one off, and Start all of them. Under those are two sections to open and close: the tape after every step, and the machine’s rules, drawn.</p>
 
   <h3>What to type</h3>
   <dl>
@@ -308,7 +316,7 @@ dd { margin: 0; }
   <h2>FAQ</h2>
 
   <h3>Is it the font that computes, and not the page?</h3>
-  <p>Yes. The script on this page puts text in the box and in the history, and that’s all it does. It runs no machine. (To explain one, it only reads its rules, and draws them.) The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
+  <p>Yes. The script on this page puts text in the box and in the history, and that’s all it does. It runs no machine. To see for yourself, press <b>Show raw text</b> under the box: that turns off the feature that the font’s rules are in, <code>ccmp</code>, and there’s your text again, which hasn’t changed at all. (To explain a machine, it only reads its rules, and draws them.) The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
 
   <h3>Is it an ordinary font?</h3>
   <p>Yes, a standard OpenType font. The machine is in <code>GSUB</code>, the same table that ligatures are in, and the colours of the tiles are in <code>COLR</code> and <code>CPAL</code>. It passes the <a href="https://github.com/khaledhosny/ots">OpenType Sanitizer</a>, the check that’s made for web fonts, with <code>GSUB</code> and all. (Chrome leaves that one out, so that it works there wouldn’t tell.) It needs no extension, no script and no setting.</p>
@@ -476,6 +484,13 @@ $("debug").onclick = () => setClock(clock => clock.replace(/!/g, ""));
 $("more").onclick = () => setClock(clock => clock + ".");
 $("less").onclick = () => setClock(clock => clock.slice(0, -1));
 $("start").onclick = () => setClock(() => "");
+// The text stays as it is, and only the font's rules are turned off and on.
+$("raw").onclick = () => {
+  const isRaw = line.classList.toggle("raw");
+  $("raw").classList.toggle("chosen", isRaw);
+  $("raw").querySelector("span").textContent = isRaw ? "Show it computed" : "Show raw text";
+  scrollToTape();
+};
 $("copy").onclick = async () => {
   await navigator.clipboard.writeText(line.value);
   const label = $("copy").querySelector("span");
@@ -662,5 +677,5 @@ for (let symbol = 0; symbol < 10; symbol++) $("key").append(element("div", tapeO
 line.value = "!";
 const [, asked] = location.hash.match(/^#(\d)/) || [];
 ($("machines").children[asked] || $("machines").children[FIRST]).click();
-document.fonts.ready.then(scrollToTape);
+document.fonts.ready.then(() => { scrollToTape(); if ($("explanation").open) explain(); });
 </script>
