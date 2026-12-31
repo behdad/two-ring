@@ -72,6 +72,10 @@ header > :last-child { margin-bottom: 0; }
   font-family: "Two Ring";
   override-colors: 0 #fff6d5, 6 #fff1df, 8 #f6f4ea, 9 #fff3c4, 1 #211e44, 4 #24214a, 5 #272350, 2 #232549, 7 #29224a, 3 #2b2552;
 }
+@font-palette-values --behdad {                     /* the same, in red on the usual background */
+  font-family: "Two Ring";
+  override-colors: 0 #c84e4e, 6 #c84e4e, 8 #c84e4e, 9 #c84e4e, 1 #ecdcdc, 4 #ecdcdc, 5 #ecdcdc, 2 #ecdcdc, 7 #ecdcdc, 3 #ecdcdc;
+}
 #claude { cursor: pointer; }
 #turing { box-sizing: border-box; width: min(92vw, 600px); border: 0; border-radius: 12px; padding: 24px; background: #fff; color: var(--ink); box-shadow: 0 12px 60px #84354288; cursor: pointer; outline: 0; }
 #turing a { outline: 0; }
@@ -989,6 +993,13 @@ const QUESTIONS = [
     sources: `Going by the ages in Anthropic’s prospectus, <a href="https://www.anthropic.com/company">in 2026</a>.`,
     machine: "1RI0RK------------8LT---5LT8LT_1RC1LT------8LN------------7LJ_1RU0RA------------------------_9RU0LS------------------------_0RN1RA------------------------_1LQ0LN2RJ---------------------_0RE0RK9LL------------------4LF_1RK1RG------9LJ---------------_1RG1RB8LR---------------------_1RJ0LF------9LD0LF7LO3LO9LD6LJ_0RI0RA4LB---------------------_1RS1LQ2RB------------9RA------_1LR0LO------2RE5RE6RI9RK2RH8RE_0RO0LT2RB4LT4RJ3RL5RJ6LR8RC9RJ_9LR0LD------------------------_0RU1RI------------------------_0LL0LR---4RP------------------_1LM1LM7RP------------------7RP_0RP0LL------------------------_0LT0LF4RV------------------6RJ_1RH0RI---------------------2LJ_------------------------------:0>000000",
     steps: 288, lines: [50], every: 20, wait: 900,
+  },
+  {
+    question: "Who made you?",
+    answer: "behdad",
+    sources: `Behdad Esfahbod, with Claude, and a <a href="https://en.wikipedia.org/wiki/SAT_solver">SAT solver</a>, which found the machines for these answers.`,
+    machine: "7LC9RG1LX3RU6RG7LV4LE---6LJ7LD_7LE2RK8RH3LK---7LL---9RT---9LP_1LA4RS0LR3LS5LC0LA2LX4LE---9RM_2LA6RI1RL7LI1LL------1RY5LJ6RB_---9RW2RN3LR3RN7LA4LQ3RM---0LK_0RW5RV5RH------6RT1LI0LS5LT4RU_4RQ0RD1RC4RA7RV------9RU0RM9LD_0RJ1LP2LV2RU---7LE9LK9LJ6RM8LH_0RB8RR8RG---1LA5LY1LF3RZ---0RU_4LL8LY8LM7RK4RJ7RN0LD6RV---1LY_2RE4LT1LP3LH1LC---6LC7RJ---0RC_0LQ9LQ7RU3RD0LA2LR2RF1LI2RV2LU_7LM6RO1RN3LI9RM---9LM1LW2RL4LT_---7LH1LN---5RF1RG7LU7RN---1RK_---5RD4RT---2RY0RR7RV2RE0LC0RB_------3RO7RD---5LS---0LF---5LT_8RD2LO------------5RD6LH---4LU_1RF9RX7LJ3RO6LF7LY---7LH4RY---_2LM0LL6RI---1LX9RU---------4LB_1LS3RO------0RB2RC5LI2LH---2LW_1RO7RK1RW3RG5RC---2RN7RO2RW5LA_7RM7RI4LR---1RG------9RK------_4RR7LB4LR---7RQ3LL7RG---7LM2LC_1LF9RE---3RF---------4LG8LT6RN_4RS4RL8LL3RO6LH---8RO7RI2LT5RL_------------------------------:1>11111111",
+    across: 8, steps: 240, lines: [32], every: 25, wait: 900, palette: "--behdad",
   },
   {
     question: "What’s your system prompt?",
