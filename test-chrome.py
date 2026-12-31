@@ -20,6 +20,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import life
 import universal
 from glyphs import MOVES
 from sim import counter, parse, run
@@ -33,6 +34,7 @@ MACHINES = [
     for name, line, more in re.findall(r'\["([^"]+)", "([^"]+:[^"]+)"(?: \+ "0"\.repeat\((\d+)\))?,', PAGE)
 ]
 UNIVERSAL = universal.add_one_to("01")              # that's one of them, and is run to its end
+LIFE = [f"{life.machine()}:{life.with_glider()}" + "." * steps for steps in range(0, 8 * 272 + 1, 68)]
 RGB = [tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) for colour in PALETTE]
 
 FONT_SIZE, TILE = 40, 32                # in pixels: a tile is .8 em
@@ -132,6 +134,8 @@ class Server(http.server.SimpleHTTPRequestHandler):
             page = lines_page(SMALL_MACHINES[int(lines[1])])
         elif self.path == "/universal.html":
             page = lines_page([UNIVERSAL + "!!"])
+        elif self.path == "/life.html":
+            page = lines_page(LIFE)
         elif self.path == "/buttons.html":
             page = PAGE.replace("</body>", PRESS_BUTTONS + "</body>") if "</body>" in PAGE else PAGE + PRESS_BUTTONS
         elif self.path == "/history.html":
@@ -204,6 +208,13 @@ def check_universal(server):
     return wrong_rows(screenshot(f"{server}/universal.html", cells * TILE + 20, TILE + 20), [UNIVERSAL + "!!"], cells)
 
 
+def check_life(server):
+    """A glider, eight generations."""
+    assert f'"{LIFE[0]}"' in PAGE, "index.html doesn't have what life.py writes"
+    cells = len(life.with_glider()) - 1
+    return wrong_rows(screenshot(f"{server}/life.html", cells * TILE + 20, len(LIFE) * TILE + 20), LIFE, cells)
+
+
 def check_buttons(server):
     with tempfile.TemporaryDirectory() as folder:
         page = chrome(folder, "--dump-dom", f"{server}/buttons.html")
@@ -220,6 +231,7 @@ def main():
         histories = pool.map(functools.partial(check_history, address), range(len(MACHINES)))
         groups = pool.map(functools.partial(check_lines, address), range(len(SMALL_MACHINES)))
         universal_wrong = pool.submit(check_universal, address)
+        life_wrong = pool.submit(check_life, address)
         buttons_wrong = pool.submit(check_buttons, address)
         failed = not MACHINES
         for (name, _), wrong in zip(MACHINES, histories):
@@ -227,6 +239,8 @@ def main():
             failed |= bool(wrong)
         print(f"The universal machine, to its end: {len(universal_wrong.result())} wrong")
         failed |= bool(universal_wrong.result())
+        print(f"The Game of Life: {len(LIFE)} rows, {len(life_wrong.result())} wrong")
+        failed |= bool(life_wrong.result())
         print(f"The page's buttons: {len(buttons_wrong.result())} wrong", *buttons_wrong.result(), sep="\n    ")
         failed |= bool(buttons_wrong.result())
         wrong = sum(groups, [])

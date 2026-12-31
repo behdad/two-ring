@@ -61,8 +61,9 @@ def tape(cells):
     return f"0{WALL}>" + "".join(map(str, cells)) + str(WALL) + "0" * (WIDTH + 3)
 
 
-def with_glider(before=8, length=75):
-    """With 75 cells between the walls a generation of it takes 256 steps, and the ! runs two."""
+def with_glider(before=15 + 1, length=83):
+    """As on the page, which shows seven rows of 25, each five cells after the last, and has 15 cells before them and 13 after,
+    as what's drawn there may grow.  A generation of the glider takes 272 steps, two for each cell and some for its own."""
     places = {before + row * WIDTH + column for row, column in GLIDER}
     return tape([int(i in places) for i in range(length)])
 
@@ -99,4 +100,4 @@ def check(boards=2000):
 
 if __name__ == "__main__":
     check()
-    print(f"{machine()}:{with_glider()}!")
+    print(f"{machine()}:{with_glider()}")
