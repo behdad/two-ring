@@ -71,8 +71,16 @@ button.chosen:hover { background: var(--dark); }
 /* A line of which only the tape is seen: the rules before it, and the dots after, are there but out of sight. */
 .tape { display: inline-block; height: .8em; overflow: hidden; white-space: pre; font: 20px/.8 "Two Ring", monospace; }
 .tape span { display: inline-block; line-height: .8em; }
-#history { font-size: 20px; line-height: .8; overflow-x: auto; margin-top: 14px; column-gap: 1.6em; }
-#history .tape { display: block; font-size: inherit; break-inside: avoid; }
+#pages { display: grid; grid-template-columns: auto minmax(0, max-content); gap: 8px 10px; width: fit-content; max-width: 100%; margin-top: 14px; font-size: 25px; line-height: .8; }
+#pages button { grid-column: 2; display: flex; justify-content: center; padding: 5px; }
+#pages button:disabled { opacity: .4; cursor: default; background: var(--tint); }
+#pages svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.4; }
+#numbers div { height: .8em; display: flex; align-items: center; justify-content: flex-end; color: var(--quiet); }
+#numbers { min-width: 24px; }
+#numbers span { font-size: 14px; }
+@media (max-width: 560px) { #pages { font-size: 17.5px; } }
+#history { overflow-x: auto; }
+#history .tape { display: block; font-size: inherit; }
 
 /* How to use it */
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; margin: 0; }
@@ -140,7 +148,12 @@ dd { margin: 0; }
 <div class="card history">
   <h2>Its history</h2>
   <p>The same line again and again, with one more dot on each row.</p>
-  <div id="history"></div>
+  <div id="pages">
+    <button id="up" title="Ten steps back"><svg viewBox="0 0 16 16"><path d="M2.5 11L8 5.5l5.5 5.5"/></svg></button>
+    <div id="numbers"></div>
+    <div id="history"></div>
+    <button id="down" title="Ten steps on"><svg viewBox="0 0 16 16"><path d="M2.5 5L8 10.5 13.5 5"/></svg></button>
+  </div>
 </div>
 
 <div class="card" id="use">
@@ -311,23 +324,23 @@ dd { margin: 0; }
 </main>
 
 <script>
-// Each with its name, its line, and how many rows of history it's good for.
+// Each with its name and its line.
 const MACHINES = [
-  ["Busy Beaver, 2 states", "1RB1LB_1LA1RZ:0000>0000", 7],
-  ["Busy Beaver, 4 states", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000", 108],
-  ["2 states, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000", 39],
-  ["3 + 4", "1RB1RA_0LC1RB_---0RZ:>1110111100", 11],
-  ["Count in binary", "2RB2RB1LA_0LA1RB2RB:00000>00", 150],
-  ["Count in tens", "1RC2RC3RC4RC5RC6RC7RC8RC9RC0LB_1RA2RA3RA4RA5RA6RA7RA8RA9RA0LD_0LA_1RE2RE3RE4RE5RE6RE7RE8RE9RE---_0RA:00>00", 220],
-  ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100", 81],
+  ["Busy Beaver, 2 states", "1RB1LB_1LA1RZ:0000>0000"],
+  ["Busy Beaver, 4 states", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000"],
+  ["2 states, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000"],
+  ["3 + 4", "1RB1RA_0LC1RB_---0RZ:>1110111100"],
+  ["Count in binary", "2RB2RB1LA_0LA1RB2RB:00000>00"],
+  ["Count in tens", "1RC2RC3RC4RC5RC6RC7RC8RC9RC0LB_1RA2RA3RA4RA5RA6RA7RA8RA9RA0LD_0LA_1RE2RE3RE4RE5RE6RE7RE8RE9RE---_0RA:00>00"],
+  ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100"],
 ];
 const FIRST = 1;                                    // the one to start with; #3 in the address is another
-const ROWS = 108;                                   // of history, for a machine that's typed
+const ROWS = 10;                                    // of history, at a time
 const LETTER_WIDTH = .6, TILE_WIDTH = .8;           // in the font, in ems
 
 const $ = id => document.getElementById(id);
 const line = $("line");
-let rows = ROWS;
+let past = { machine: "", first: 0 };               // the history that's shown, and the step it's from
 
 function element(tag, ...children) {
   const it = document.createElement(tag);
@@ -366,11 +379,16 @@ function show() {
   $("less").disabled = clock === "";
   [...$("machines").children].forEach((button, i) => button.classList.toggle("chosen", MACHINES[i][1] === machine));
 
-  $("history").style.columnWidth = rows > 24 ? cellsIn(machine) * TILE_WIDTH + "em" : "";
-  const history = [];
-  if (machine.includes(":"))
-    for (let steps = 0; steps < rows; steps++) history.push(tapeOf(machine + ".".repeat(steps)));
-  $("history").replaceChildren(...history);
+  if (past.machine !== machine) showHistory(machine, 0);
+}
+
+// It goes on for as long as it's asked to: whether the machine has stopped is for the font to know.
+function showHistory(machine, first) {
+  past = { machine, first };
+  const steps = machine.includes(":") ? Array.from({ length: ROWS }, (_, row) => first + row) : [];
+  $("numbers").replaceChildren(...steps.map(step => element("div", element("span", String(step)))));
+  $("history").replaceChildren(...steps.map(step => tapeOf(machine + ".".repeat(step))));
+  $("up").disabled = first === 0;
 }
 
 function setLine(text) {
@@ -403,14 +421,15 @@ $("copy").onclick = async () => {
 // The photo, and what's under it.
 document.querySelector(".photo").onclick = event => { event.preventDefault(); $("rings").showModal(); };
 $("rings").onclick = event => { if (!event.target.closest("a")) $("rings").close(); };
-line.oninput = () => { rows = ROWS; show(); };
+$("up").onclick = () => showHistory(past.machine, past.first - ROWS);
+$("down").onclick = () => showHistory(past.machine, past.first + ROWS);
+line.oninput = show;
 line.onkeydown = event => { if (event.key === "Enter") event.preventDefault(); };
 
-for (const [name, machine, itsRows] of MACHINES) {
+for (const [name, machine] of MACHINES) {
   const button = element("button", name);
   // It's run, or it's at its start, as the last one was run or debugged.
   button.onclick = () => {
-    rows = itsRows;
     setLine(machine + (split(line.value).clock.includes("!") ? "!" : ""));
     $("machines").scrollLeft = button.offsetLeft - $("machines").offsetLeft - 40;       // on a phone they're in a row to scroll
   };

@@ -26,19 +26,20 @@ from tiles import HALTED_COLOUR, HEAD_COLOUR, PALETTE
 HERE = Path(__file__).parent
 CHROME = os.environ.get("CHROME", "google-chrome")
 PAGE = (HERE / "index.html").read_text()
-MACHINES = [(name, line, int(rows)) for name, line, rows in re.findall(r'\["(.*?)", "(.*?)", (\d+)\]', PAGE)]
+MACHINES = re.findall(r'\["(.*?)", "(.*?)"\]', PAGE)
 RGB = [tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) for colour in PALETTE]
 
 FONT_SIZE, TILE = 40, 32                # in pixels: a tile is .8 em
 CORNER = (4, 4)                         # in a tile, a place with its own colour
 DISC = (16, 5)                          # and one with the head's, if it's there
 
-# The history alone, large, in one column at the top left.
+# The history alone, large, at the top left; and all of it, not a few rows at a time.
+ROWS = 220
 JUST_THE_HISTORY = f"""<style>
     main > * {{ display: none; }}
     main > .history {{ display: block; }}
-    .history > :not(#history) {{ display: none; }}
-    #history {{ position: absolute; left: 0; top: 0; margin: 0; background: #fff; columns: auto !important; font-size: {FONT_SIZE}px; }}
+    .history > :not(#pages), #pages > :not(#history) {{ display: none; }}
+    #history {{ position: absolute; left: 0; top: 0; margin: 0; background: #fff; font-size: {FONT_SIZE}px; }}
 </style>"""
 
 
@@ -101,6 +102,8 @@ class Server(http.server.SimpleHTTPRequestHandler):
             page = lines_page(SMALL_MACHINES[int(lines[1])])
         elif self.path == "/history.html":
             page = PAGE.replace("<main>", JUST_THE_HISTORY + "<main>", 1)
+            page, found = re.subn(r"const ROWS = \d+;", f"const ROWS = {ROWS};", page)
+            assert found == 1
         else:
             return super().do_GET()
         self.send_response(200)
@@ -143,10 +146,10 @@ def wrong_rows(picture, lines, cells=None):
 
 
 def check_history(server, number):
-    _, line, rows = MACHINES[number]
+    _, line = MACHINES[number]
     cells = len(parse(line)[1].replace(">", ""))
-    picture = screenshot(f"{server}/history.html#{number}", max(500, cells * TILE + 20), rows * TILE + 20)
-    return wrong_rows(picture, [line + "." * row for row in range(rows)], cells)
+    picture = screenshot(f"{server}/history.html#{number}", max(500, cells * TILE + 20), ROWS * TILE + 20)
+    return wrong_rows(picture, [line + "." * row for row in range(ROWS)], cells)
 
 
 def check_lines(server, number):
@@ -163,8 +166,8 @@ def main():
         histories = pool.map(functools.partial(check_history, address), range(len(MACHINES)))
         groups = pool.map(functools.partial(check_lines, address), range(len(SMALL_MACHINES)))
         failed = not MACHINES
-        for (name, _, rows), wrong in zip(MACHINES, histories):
-            print(f"{name}: {rows} rows, {len(wrong)} wrong")
+        for (name, _), wrong in zip(MACHINES, histories):
+            print(f"{name}: {ROWS} rows, {len(wrong)} wrong")
             failed |= bool(wrong)
         wrong = sum(groups, [])
         print(f"Small machines with ! or !!: {sum(map(len, SMALL_MACHINES))}, {len(wrong)} wrong", *sorted(wrong, key=len)[:3])
