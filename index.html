@@ -149,10 +149,10 @@ summary svg { width: 15px; height: 15px; fill: none; stroke: currentColor; strok
 .card > summary h2 { flex: 1; padding-right: 24px; }
 .card > summary h2 svg { position: absolute; right: 0; top: 8px; color: var(--quiet); }
 details:not([open]) > summary h2 { margin-bottom: 0; }
-#faq > details { padding-top: 10px; margin-top: 10px; }
-#faq > details > summary h3 { margin: 0; padding-left: 24px; }
-#faq > details > summary h3 svg { position: absolute; left: 0; top: 5px; }
-#faq > details > div { padding: 6px 0 4px 24px; }
+:is(#use, #faq) > details { padding-top: 10px; margin-top: 10px; }
+:is(#use, #faq) > details > summary h3 { margin: 0; padding-left: 24px; }
+:is(#use, #faq) > details > summary h3 svg { position: absolute; left: 0; top: 5px; }
+:is(#use, #faq) > details > div { padding: 6px 0 4px 24px; }
 #morx > summary h4 { margin: 0; }
 #morx > summary svg { margin-right: 8px; vertical-align: -1px; }
 #morx[open] > summary { margin-bottom: 10px; }
@@ -316,49 +316,61 @@ dd code { white-space: nowrap; }
 <details class="card" id="use" open>
   <summary><h2><a href="#use" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>How to use it</h2></summary>
   <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there, or <b>!!</b> for a preset that takes more than 512 steps. Debug is for the dots, and has four more buttons. The first goes to the start, with no dots. The next goes a step back, with one less. Then there’s play, which adds one after another, ten a second, till you pause it. And the last adds one, and the machine takes one more step. Play can’t tell when the machine has stopped, as only the font knows that, so by itself it ends after 512. Under those are two sections to open and close: the tape after every step, and the machine’s rules, drawn.</p>
-
-  <h3 id="type"><a href="#type" class="anchor">∞</a>What to type</h3>
-  <p>The rules are in the <a href="https://www.sligocki.com/2022/10/09/standard-tm-format.html">Standard TM Text Format</a>, the one Busy Beaver hunters share their machines in. So you can paste one from <a href="https://bbchallenge.org/">bbchallenge.org</a> as it is, and type <b>:!</b> after it to run it on a blank tape. Two Ring takes a bit more than the standard: a state can leave out the rules at its end if they’d all be <code>---</code>, and Z can have rules like any other. The colon and all that’s after it, the tape and the dots or <b>!</b>, are its own.</p>
-  <dl>
-    <dt><code>1RB</code></dt><dd>A rule: write 1, move right (or L, left), go on in state B.</dd>
-    <dt><code>1RB1LB</code></dt><dd>A state: its rule for reading 0, then for 1 (then for 2, and on to 9).</dd>
-    <dt><code>_</code></dt><dd>Between one state and the next. They’re A, B, C and on, up to Z, in the order they’re typed. The machine starts in A. It stops in any state that has no rules, usually called Z.</dd>
-    <dt><code>---</code></dt><dd>No rule: it’s in the place of one, as long as one, and the machine stops if it gets there. In Sort, C is <code>------1LD</code>: nothing for 0, nothing for 1, and a rule for 2.</dd>
-    <dt>: then 0 to 9</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.</dd>
-    <dt>. (dots)</dt><dd>One step for each. They’re shown eight to a letter, as in Braille, and those left once the machine has stopped aren’t.</dd>
-    <dt>!</dt><dd>Run it, but for 512 steps at most. If it stops by then there’s a green square, and if not, you see how far it got. This is the one to use for most machines.</dd>
-    <dt>!!</dt><dd>Run it with no limit, for a machine that takes more than 512 steps and does stop. If it never stops, nor does the font: the browser cuts it off in the middle of its work, and what you see is <a href="#nonsense">nonsense</a>.</dd>
-  </dl>
-
-  <h3 id="see"><a href="#see" class="anchor">∞</a>What you see</h3>
-  <p>A tile for each cell of the tape, in the colour of its symbol. The disc is the machine’s head, with the state it’s in: red as it runs, green once it has stopped. Then there’s a green square too, at the end of the line.</p>
-  <div id="key"></div>
-
-  <h3 id="step-by-step"><a href="#step-by-step" class="anchor">∞</a>A machine, step by step</h3>
-  <p><code>1RB1LB_1LA1RZ</code> has two states. A has the rules <code>1RB</code> for 0 and <code>1LB</code> for 1; B has <code>1LA</code> and <code>1RZ</code>.</p>
-  <table class="walk">
-    <tr><td data-tape="1RB1LB_1LA1RZ:00>00"></td><td>It starts in A, and reads 0. The rule is 1RB: write 1, go right, on to B.</td></tr>
-    <tr><td data-tape="1RB1LB_1LA1RZ:00>00."></td><td>B reads 0, and its rule is 1LA: write 1, go left, on to A.</td></tr>
-    <tr><td data-tape="1RB1LB_1LA1RZ:00>00.."></td><td>A reads 1 this time, so it’s 1LB. The 1 stays, and it goes left.</td></tr>
-    <tr><td data-tape="1RB1LB_1LA1RZ:00>00..."></td><td>B reads 0: 1LA again.</td></tr>
-    <tr><td data-tape="1RB1LB_1LA1RZ:00>00...."></td><td>A reads 0: 1RB again.</td></tr>
-    <tr><td data-tape="1RB1LB_1LA1RZ:00>00....."></td><td>B reads 1, and goes on to Z: 1RZ.</td></tr>
-    <tr><td data-tape="1RB1LB_1LA1RZ:00>00......"></td><td>Z has no rules, so that’s the end. Of all the machines with two states and two symbols that stop, none leaves more 1s on a blank tape: it’s the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beaver</a> of its size.</td></tr>
-  </table>
-
-  <h3 id="your-own"><a href="#your-own" class="anchor">∞</a>One of your own</h3>
-  <p>The smallest to start from is <code>1RA:00000000....</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed. Your machine stays in the page’s address, and the last button under the box copies a link to send to someone.</p>
-
-  <h3 id="how-far"><a href="#how-far" class="anchor">∞</a>How far it goes</h3>
-  <ul>
-    <li>26 states, A to Z, and 10 symbols, 0 to 9.</li>
-    <li>With <b>!!</b> the font has no limit, but HarfBuzz does, by the length of the line. In Chrome <code>1RB0LA---_0RB1RB2LA:20000000&gt;02!!</code>, which counts to 255 in binary, gets to its end, after 1,012 steps; with a single <b>!</b> it’s cut short at 512. With 400 more 0s at the end of the tape, one like it can take 16,000. A machine that never stops makes <a href="#nonsense">nonsense</a> of it.</li>
-    <li>A single <b>!</b> is careful. It ends after 512 steps, or with 48 cells more than are typed, so there’s always something to see. With dots, in Chrome, some 3,000 steps when the tape keeps growing to the right or the head goes from end to end, and 12,000 or more on a short tape.</li>
-    <li>Those numbers are for Chrome, which has HarfBuzz. Safari has another shaper, with <a href="#limits">limits of its own</a>, so there it may be fewer steps, or more.</li>
-  </ul>
-
-  <h3 id="web-font"><a href="#web-font" class="anchor">∞</a>In a page of yours</h3>
-  <p>It’s an ordinary font: <a href="https://github.com/behdad/two-ring/tree/main/dist">download it from GitHub</a>, as <code>.ttf</code>, or <code>.woff2</code> for the web. Set a line in it with <code>font-family</code>, and that’s all.</p>
+  <details>
+    <summary><h3 id="type"><a href="#type" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>What to type</h3></summary>
+    <div>
+      <p>The rules are in the <a href="https://www.sligocki.com/2022/10/09/standard-tm-format.html">Standard TM Text Format</a>, the one Busy Beaver hunters share their machines in. So you can paste one from <a href="https://bbchallenge.org/">bbchallenge.org</a> as it is, and type <b>:!</b> after it to run it on a blank tape. Two Ring takes a bit more than the standard: a state can leave out the rules at its end if they’d all be <code>---</code>, and Z can have rules like any other. The colon and all that’s after it, the tape and the dots or <b>!</b>, are its own.</p>
+      <dl>
+        <dt><code>1RB</code></dt><dd>A rule: write 1, move right (or L, left), go on in state B.</dd>
+        <dt><code>1RB1LB</code></dt><dd>A state: its rule for reading 0, then for 1 (then for 2, and on to 9).</dd>
+        <dt><code>_</code></dt><dd>Between one state and the next. They’re A, B, C and on, up to Z, in the order they’re typed. The machine starts in A. It stops in any state that has no rules, usually called Z.</dd>
+        <dt><code>---</code></dt><dd>No rule: it’s in the place of one, as long as one, and the machine stops if it gets there. In Sort, C is <code>------1LD</code>: nothing for 0, nothing for 1, and a rule for 2.</dd>
+        <dt>: then 0 to 9</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.</dd>
+        <dt>. (dots)</dt><dd>One step for each. They’re shown eight to a letter, as in Braille, and those left once the machine has stopped aren’t.</dd>
+        <dt>!</dt><dd>Run it, but for 512 steps at most. If it stops by then there’s a green square, and if not, you see how far it got. This is the one to use for most machines.</dd>
+        <dt>!!</dt><dd>Run it with no limit, for a machine that takes more than 512 steps and does stop. If it never stops, nor does the font: the browser cuts it off in the middle of its work, and what you see is <a href="#nonsense">nonsense</a>.</dd>
+      </dl>
+    </div>
+  </details>
+  <details>
+    <summary><h3 id="see"><a href="#see" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>What you see</h3></summary>
+    <div>
+      <p>A tile for each cell of the tape, in the colour of its symbol. The disc is the machine’s head, with the state it’s in: red as it runs, green once it has stopped. Then there’s a green square too, at the end of the line.</p>
+      <div id="key"></div>
+    </div>
+  </details>
+  <details>
+    <summary><h3 id="step-by-step"><a href="#step-by-step" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>A machine, step by step</h3></summary>
+    <div>
+      <p><code>1RB1LB_1LA1RZ</code> has two states. A has the rules <code>1RB</code> for 0 and <code>1LB</code> for 1; B has <code>1LA</code> and <code>1RZ</code>.</p>
+      <table class="walk">
+        <tr><td data-tape="1RB1LB_1LA1RZ:00>00"></td><td>It starts in A, and reads 0. The rule is 1RB: write 1, go right, on to B.</td></tr>
+        <tr><td data-tape="1RB1LB_1LA1RZ:00>00."></td><td>B reads 0, and its rule is 1LA: write 1, go left, on to A.</td></tr>
+        <tr><td data-tape="1RB1LB_1LA1RZ:00>00.."></td><td>A reads 1 this time, so it’s 1LB. The 1 stays, and it goes left.</td></tr>
+        <tr><td data-tape="1RB1LB_1LA1RZ:00>00..."></td><td>B reads 0: 1LA again.</td></tr>
+        <tr><td data-tape="1RB1LB_1LA1RZ:00>00...."></td><td>A reads 0: 1RB again.</td></tr>
+        <tr><td data-tape="1RB1LB_1LA1RZ:00>00....."></td><td>B reads 1, and goes on to Z: 1RZ.</td></tr>
+        <tr><td data-tape="1RB1LB_1LA1RZ:00>00......"></td><td>Z has no rules, so that’s the end. Of all the machines with two states and two symbols that stop, none leaves more 1s on a blank tape: it’s the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beaver</a> of its size.</td></tr>
+      </table>
+    </div>
+  </details>
+  <details>
+    <summary><h3 id="your-own"><a href="#your-own" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>One of your own</h3></summary>
+    <div>
+      <p>The smallest to start from is <code>1RA:00000000....</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed. Your machine stays in the page’s address, and the last button under the box copies a link to send to someone.</p>
+    </div>
+  </details>
+  <details>
+    <summary><h3 id="how-far"><a href="#how-far" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>How far it goes</h3></summary>
+    <div>
+      <ul>
+        <li>26 states, A to Z, and 10 symbols, 0 to 9.</li>
+        <li>With <b>!!</b> the font has no limit, but HarfBuzz does, by the length of the line. In Chrome <code>1RB0LA---_0RB1RB2LA:20000000&gt;02!!</code>, which counts to 255 in binary, gets to its end, after 1,012 steps; with a single <b>!</b> it’s cut short at 512. With 400 more 0s at the end of the tape, one like it can take 16,000. A machine that never stops makes <a href="#nonsense">nonsense</a> of it.</li>
+        <li>A single <b>!</b> is careful. It ends after 512 steps, or with 48 cells more than are typed, so there’s always something to see. With dots, in Chrome, some 3,000 steps when the tape keeps growing to the right or the head goes from end to end, and 12,000 or more on a short tape.</li>
+        <li>Those numbers are for Chrome, which has HarfBuzz. Safari has another shaper, with <a href="#limits">limits of its own</a>, so there it may be fewer steps, or more.</li>
+      </ul>
+    </div>
+  </details>
 </details>
 
 <details class="card" id="inside" open>
@@ -376,7 +388,7 @@ dd code { white-space: nowrap; }
   <p>A machine written down as data, for another one to run, is from Turing’s paper of 1936. Computers work like that too: a program is in the same memory as its data. That’s known as the <a href="https://en.wikipedia.org/wiki/Von_Neumann_architecture">von Neumann architecture</a>.</p>
   <p>The program there adds one to a number in binary. If the last digit is a 1 it becomes a 0, and it’s the next one’s turn; if it’s a 0 it becomes a 1, and that’s all. The number is 01, and it gets 10: one and one is two. That takes the universal machine 23,825 steps.</p>
   <p>The number is at the left end of the tape. A 2 and three 1s are the digit 0, and a 2 and seven 1s are the digit 1. So it starts with <code>2111</code> <code>21111111</code>, which is 01 (the eight 1s next to that are for the program: they say that there’s one to add), and when it stops the first digit is <code>21111111</code>, a 1. The 0 after it can’t be seen any more: it’s the last thing the machine read, and it wipes what it reads. Next to the number is the program, and then 1,700 more 0s. The machine has no use for those. They’re there as <a href="#how-far">a longer line</a> is allowed more work, and with 1,300 Chrome gives up on it. Safari, which has limits of its own, runs it to the end too.</p>
-  <p>The machine is from <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">Four Small Universal Turing Machines</a>, by Turlough Neary and Damien Woods, 2009. It’s mirrored here, left for right, as that’s less work for the font. Wolfram’s is smaller, but it can’t stop, and needs a tape that’s filled in without end. This one starts from 171 cells, with nothing but 0s around them, and stops with the answer.</p>
+  <p>The machine is from <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">Four Small Universal Turing Machines</a>, by Turlough Neary and Damien Woods, 2009. It’s mirrored here, left for right, as that’s less work for the font. <b>Wolfram’s universal machine</b>, another of the presets, is smaller, but it can’t stop, and needs a tape that’s filled in without end. This one starts from 171 cells, with nothing but 0s around them, and stops with the answer.</p>
   <p>To give it another program only the tape has to change: <a href="https://github.com/behdad/two-ring/blob/main/universal.py">universal.py</a> writes them. The one here is as short as can be, and doesn’t mark where the number starts, so its answer is in the right place only if every digit changes, as from 01 to 10. One that’s right for any number takes more tape, and more steps. And the more steps, the more 0s to add at the end: from 011 to 100 takes 45,737, and 4,000 0s are enough for that in Chrome.</p>
 </details>
 
@@ -584,7 +596,7 @@ const MACHINES = [
     "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 4 states nothing beats this one: thirteen 1s, in 107 steps.",
     "There’s no plan to its rules: <a href='https://en.wikipedia.org/wiki/Busy_beaver'>Busy Beavers</a> are found by trying machines, not by designing them."],
   ["Wolfram’s universal machine", "1RB2LA1LA_2LA2RB0RA:0000000>000000000000",
-    "2 states, 3 symbols, and universal: it can compute anything, from the right tape. Stephen Wolfram thought so, and Alex Smith proved it in 2007. This tape is blank. It never stops, so Run shows how far it gets in 512 steps.",
+    "2 states, 3 symbols, and universal: it can compute anything, from the right tape. Stephen Wolfram thought it likely, in A New Kind of Science, in 2002, and Alex Smith proved it in 2007. This tape is blank. It never stops, so Run shows how far it gets in 512 steps.",
     "It’s universal in <a href='https://en.wikipedia.org/wiki/Wolfram%27s_2-state_3-symbol_Turing_machine'>a weaker sense than usual</a>: it has no rule to stop, and needs a tape that’s filled in without end."],
   // From universal.py.  The machine has no use for those 0s, but HarfBuzz allows a longer line more work.
   ["Neary and Woods’ universal machine", "1LA0RB2LC_0RC0RB2RB_0RC1RD2LA_1RI1RD2RD_0LF---2RH_1RD1LF2LF_2RD1LG2LG_0LG0LI2LH_1RE0LH0LA:2111211111111111111>10020020020000000020022002002000000000000000020022002002000000000000000020000000000000000000000000000000000220020020000000020000000000000000002200201001" + "0".repeat(1700),
