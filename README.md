@@ -144,8 +144,8 @@ stack, a pushdown automaton, for which halting can be decided; and so it can for
 them, one after another.  (It's less, as the text is on that same stack: once it gets to the next
 glyph typed, all it put on top is gone, and only its state is left.)  A Turing machine needs two stacks.
 
-A queue would do too.  [In 2018][tweet] Behdad Esfahbod said that he had proved `morx` Turing complete.
-If a mark stayed with its glyph as others are put in before it, they'd go in at the far end and be
+[In 2018][tweet] Behdad Esfahbod tweeted that he had just proved `morx` Turing complete.  In HarfBuzz
+that doesn't hold.  It would with a queue, as one of those is enough too: if a mark stayed with its glyph as others are put in before it, they'd go in at the far end and be
 read at the near one, and that's a queue.  HarfBuzz keeps the mark as a position: mark `c`, put `a b`
 in before it, and then `X` at the mark, and it's `X a b c`, not `a b X c`.  CoreText hasn't been tried.
 

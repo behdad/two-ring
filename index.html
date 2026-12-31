@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=swap">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=024bcf85f1) format("woff2"); }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=024bcf85f1) format("woff2"); font-display: swap; }
 
 :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
@@ -233,7 +233,7 @@ dd { margin: 0; }
   <p>It’s been tried in Chrome and Firefox. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
 
   <h3>Is morx Turing complete too?</h3>
-  <p>The author of the talk below <a href="https://x.com/behdadesfahbod/status/958065026262183936">said in 2018</a> that he had proved it, but it was never written down. In HarfBuzz it isn’t: there it’s a fixed list of finite state machines with at most <a href="#one-stack">one stack</a> each, and it would take two, or a queue. A shaper that goes about marks in another way could have that queue.</p>
+  <p>No, not in HarfBuzz. Behdad Esfahbod, who wrote HarfBuzz and gave the talk below, <a href="https://x.com/behdadesfahbod/status/958065026262183936">tweeted in 2018</a> that he had just proved it is. He never wrote the proof down, and in his own HarfBuzz it doesn’t hold: there morx is a fixed list of finite state machines with at most <a href="#one-stack">one stack</a> each, and it would take two, or a queue. In a shaper whose marks stay with their glyphs there would be that queue, and he’d be right.</p>
 
   <h3>Is this new?</h3>
   <p>The idea is from 2015. The talk <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a> showed that GSUB is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
