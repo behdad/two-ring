@@ -65,6 +65,21 @@ button.chosen:hover { background: var(--dark); }
 #stepper[hidden] { display: none; }
 .clock svg { width: 15px; height: 15px; fill: currentColor; }
 #steps { color: var(--quiet); }
+#explanation { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+summary { display: flex; align-items: center; gap: 8px; width: fit-content; list-style: none; font-weight: 700; color: var(--dark); cursor: pointer; outline: 0; }
+summary::-webkit-details-marker { display: none; }
+summary:hover { color: var(--accent); }
+summary svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.6; transition: transform .15s; }
+[open] > summary svg { transform: rotate(90deg); }
+#explanation > div { padding-top: 10px; }
+#explanation > div > :last-child { margin-bottom: 0; }
+#drawing { display: block; max-width: 100%; height: auto; margin: 4px auto 0; font: 15px "PT Sans", sans-serif; }
+#drawing .arrow { fill: none; stroke: #b9a3a3; stroke-width: 2; }
+#drawing marker { fill: #b9a3a3; }
+#drawing circle { fill: var(--accent); }
+#drawing .stop circle { fill: #4c9a4c; }
+#drawing .state text { fill: #fff; font: 700 18px "PT Sans", sans-serif; text-anchor: middle; }
+#drawing .rule { text-anchor: middle; fill: var(--ink); stroke: #fff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
 #machines button { padding: 9px 12px; }
 @media (max-width: 560px) {
   .clock button { padding: 9px 8px; gap: 5px; }
@@ -122,8 +137,8 @@ dd { margin: 0; }
 <header>
   <a class="photo" href="rings-large.webp?v=921c6e5610"><img src="rings.webp?v=e901185102" width="480" height="480" alt="Two rings, linked"></a>
   <h1>TWO RING</h1>
-  <p>A universal Turing machine in a font by <a class="whole" href="/">Behdad Esfahbod</a>. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
-  <p>In 2015 I showed that fonts can do this, in my talk <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a>. That was a proof on slides. This is the font, made with Claude.</p>
+  <p>A universal Turing machine in a font, by <a class="whole" href="https://behdad.org/">Behdad Esfahbod</a>. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
+  <p>In 2015 I showed that fonts can do this, in my talk <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>. That was a proof on slides. This is the font, made with Claude.</p>
 </header>
 <dialog id="rings">
   <img src="rings-large.webp?v=921c6e5610" width="1600" height="1600" alt="Two rings, linked" loading="lazy">
@@ -153,6 +168,10 @@ dd { margin: 0; }
     </div>
     <button id="copy" title="Copy the line as it’s typed: rules, tape and dots"><svg viewBox="0 0 16 16"><path d="M5 1h9v10h-2.5V3.5H5zM2 5h8v10H2z"/></svg><span>Copy text</span></button>
   </div>
+  <details id="explanation">
+    <summary><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Explain the machine</summary>
+    <div></div>
+  </details>
 </div>
 
 <div class="card history">
@@ -168,7 +187,7 @@ dd { margin: 0; }
 
 <div class="card" id="use">
   <h2>How to use it</h2>
-  <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there. Debug is for the dots: Step adds one, and the machine takes one more step; Back takes one off, and Start all of them.</p>
+  <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there. Debug is for the dots: Step adds one, and the machine takes one more step; Back takes one off, and Start all of them. If you wonder what a machine is up to, there’s an explanation to open under those, with a drawing of its rules.</p>
 
   <h3>What to type</h3>
   <dl>
@@ -287,7 +306,7 @@ dd { margin: 0; }
   <h2>FAQ</h2>
 
   <h3>Is it the font that computes, and not the page?</h3>
-  <p>Yes. The script on this page puts text in the box and in the history, and that’s all it does. The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
+  <p>Yes. The script on this page puts text in the box and in the history, and that’s all it does. It runs no machine. (To explain one, it only reads its rules, and draws them.) The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
 
   <h3>Is it an ordinary font?</h3>
   <p>Yes, a standard OpenType font. The machine is in <code>GSUB</code>, the same table that ligatures are in, and the colours of the tiles are in <code>COLR</code> and <code>CPAL</code>. It passes the <a href="https://github.com/khaledhosny/ots">OpenType Sanitizer</a>, the check that’s made for web fonts, with <code>GSUB</code> and all. (Chrome leaves that one out, so that it works there wouldn’t tell.) It needs no extension, no script and no setting.</p>
@@ -312,8 +331,8 @@ dd { margin: 0; }
   <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
 
   <h3 id="halting">Do all machines stop?</h3>
-  <p>No. A machine stops, or <i>halts</i>, when it has no rule for what to do next: it’s in a state such as Z, that has none, or at a rule of <code>---</code>. Then its disc turns green, and there’s a green square at the end of the line. Sort, 3 + 4 and the Busy Beavers all do. The two that count never do, as there’s always a next number.</p>
-  <p>So a <b>!</b> gives up after 512 steps, or sooner if the machine needs a lot more tape, and dots run out. Then the disc is still red, with no green square. That can mean that the machine never stops, or only that it needs more steps, and there’s no way to tell which for every machine there is. That’s the <a href="https://en.wikipedia.org/wiki/Halting_problem">halting problem</a>, which Turing showed in 1936 can’t be solved. With <b>!!</b> it goes on till HarfBuzz has had enough, and then what’s drawn is nonsense.</p>
+  <p>No. A machine stops, or <i>halts</i>, when it has no rule for what to do next: it’s in a state such as Z, that has none, or at a rule of <code>---</code>. Then its disc turns green, and there’s a green square at the end of the line. Sort, Collatz and the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beavers</a> all do. The two that count never do, as there’s always a next number, and Wolfram’s has no rule to stop.</p>
+  <p>So a <b>!</b> gives up after 512 steps, or sooner if the machine needs a lot more tape, and dots run out. Then the disc is still red, with no green square. That can mean that the machine never stops, or only that it needs more steps, and there’s no way to tell which for every machine there is. That’s the <a href="https://en.wikipedia.org/wiki/Halting_problem">halting problem</a>, which Turing showed in 1936 can’t be solved. Even for one machine it can be hard: nobody knows if the Collatz one stops for every number. With <b>!!</b> it goes on till HarfBuzz has had enough, and then what’s drawn is nonsense.</p>
 
   <h3>Where does it work?</h3>
   <p>It’s been tried in Chrome and Firefox. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
@@ -323,35 +342,45 @@ dd { margin: 0; }
   <p>In 2018 <a href="https://x.com/behdadesfahbod/status/958065026262183936">I tweeted</a> that I had just proved it is. The idea was to loop with null transitions, and to remember things by inserting glyphs. I never wrote it down, and I was wrong: it’s one stack short.</p>
 
   <h3>Is this new?</h3>
-  <p>The idea is from 2015. In my talk <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a> I showed that OpenType Layout’s <code>GSUB</code> is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
+  <p>The idea is from 2015. In my talk <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a> I showed that OpenType Layout’s <code>GSUB</code> is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
   <p>In 2019 there was the <a href="https://litherum.blogspot.com/2019/03/addition-font.html">Addition Font</a>, which made the rounds as <a href="https://news.ycombinator.com/item?id=19358255">“Proving the Turing Completeness of Fonts”</a>. It makes the case that <code>GSUB</code> has what it takes, but what it shows is a font that adds two numbers, in a HarfBuzz with its limit on depth taken out. Adding takes much less than a Turing machine, so that alone shows neither Turing completeness nor universality.</p>
 
   <h3>What is it good for?</h3>
   <p>To see how far a font can go, and why shapers have to be careful with them.</p>
 </div>
 
-<footer>Made by <a href="/">Behdad Esfahbod</a> with Claude.<br>
+<footer>Made by <a href="https://behdad.org/">Behdad Esfahbod</a> with Claude.<br>
 For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari has a shaper of its own, and hasn’t been tried.<br>
-<a href="https://github.com/behdad/two-ring/tree/main/dist">The fonts</a> · <a class="whole" href="https://github.com/behdad/two-ring"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Source code</a> · <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a>, my 2015 talk that it comes from</footer>
+<a href="https://github.com/behdad/two-ring/tree/main/dist">The fonts</a> · <a class="whole" href="https://github.com/behdad/two-ring"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Source code</a> · <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>, my 2015 talk that it comes from</footer>
 </main>
 
 <script>
-// Each with its name, its line, and what it does.
+// Each with its name, its line, what it does, and how.
 const MACHINES = [
   ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100",
-    "Sorts the 1s and 2s on its tape: 2121121 becomes 1111222."],
-  ["3 + 4", "1RB1RA_0LC1RB_---0RZ:>1110111100",
-    "Adds in tally marks: 111 and 1111 become 1111111."],
-  ["Count in binary", "2RB2RB1LA_0LA1RB2RB:00000>00",
-    "Counts 1, 10, 11, 100 and on. 0 is the blank tape, so the digits 0 and 1 are written 1 and 2. It would go on for ever, so Run shows how far it gets in 512 steps."],
-  ["Count in tens", "1RC2RC3RC4RC5RC6RC7RC8RC9RC0LB_1RA2RA3RA4RA5RA6RA7RA8RA9RA0LD_0LA_1RE2RE3RE4RE5RE6RE7RE8RE9RE---_0RA:00>00",
-    "Counts 1, 2, 3 and on, with a colour for each digit. It would go on for ever, so Run shows how far it gets in 512 steps."],
+    "Sorts the 1s and 2s on its tape: 2121121 becomes 1111222.",
+    "It looks for a 2 with a 1 right after it, swaps the two, goes back to the left end, and starts again, till there are none. A goes over the 1s and B over the 2s; C does the other half of the swap, and D goes back."],
+  ["Collatz", "---0LB0LA_1RZ1LC2LD_2LD1LC2LD_1RF2LC1LE_0RF1LD2LE_0LA1RF2RF:000000000011>1",
+    "If the number is even, halve it; if it’s odd, triple it and add one; and so on till it’s 1. From 7 that’s 22, 11, 34, 17 and on. Does it end for every number? Nobody knows.",
+    "That’s the <a href='https://en.wikipedia.org/wiki/Collatz_conjecture'>Collatz conjecture</a>. The number is in binary, with a 2 for a digit 0, as 0 is the blank tape. A takes the 0s off its end, and each halves it. At a 1 it’s odd, and B, C, D and E triple it and add one, from right to left: C carries a 2, D a 1, and E nothing. F goes back to the right. If that 1 has nothing to its left, the number is 1, and it stops."],
+  ["Count in binary", "1RB0LA_0RB1LA:000000000>01",
+    "Counts 1, 10, 11, 100 and on. It would go on for ever, so Run shows how far it gets in 512 steps. (The 1 at the end isn’t a digit. It marks where the number ends.)",
+    "A adds one to the last digit. If that was a 1 it becomes a 0, and the digit to its left has one added too: it carries. B goes back, over the 0s that leaves, till it sees the 1 at the end."],
+  ["Count in tens", "1RB2RB3RB4RB5RB6RB7RB8RB9RB0LA_0RB1LA:0000>01",
+    "Counts 1, 2, 3 and on, with a colour for each digit. It would go on for ever, so Run shows how far it gets in 512 steps. (The 1 at the end isn’t a digit. It marks where the number ends.)",
+    "A adds one to the last digit. If that was a 9 it becomes a 0, and the digit to its left has one added too: it carries. B goes back, over the 0s that leaves, till it sees the 1 at the end."],
   ["Busy Beaver, 2 states", "1RB1LB_1LA1RZ:0000>0000",
-    "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 2 states nothing beats this one: four 1s, in 6 steps."],
+    "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 2 states nothing beats this one: four 1s, in 6 steps.",
+    "There’s no plan to its rules: <a href='https://en.wikipedia.org/wiki/Busy_beaver'>Busy Beavers</a> are found by trying machines, not by designing them."],
   ["Busy Beaver, 2 states, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000",
-    "The Busy Beaver game with 2s as well as 1s: fill as many cells as you can of a blank tape, and stop. With 2 states and 3 symbols nothing beats this one: nine cells, in 38 steps."],
+    "The Busy Beaver game with 2s as well as 1s: fill as many cells as you can of a blank tape, and stop. With 2 states and 3 symbols nothing beats this one: nine cells, in 38 steps.",
+    "There’s no plan to its rules: <a href='https://en.wikipedia.org/wiki/Busy_beaver'>Busy Beavers</a> are found by trying machines, not by designing them."],
   ["Busy Beaver, 4 states", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000",
-    "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 4 states nothing beats this one: thirteen 1s, in 107 steps."],
+    "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 4 states nothing beats this one: thirteen 1s, in 107 steps.",
+    "There’s no plan to its rules: <a href='https://en.wikipedia.org/wiki/Busy_beaver'>Busy Beavers</a> are found by trying machines, not by designing them."],
+  ["Wolfram’s universal machine", "1RB2LA1LA_2LA2RB0RA:0000000>000000000000",
+    "2 states, 3 symbols, and universal: it can compute anything, from the right tape. Stephen Wolfram thought so, and Alex Smith proved it in 2007. This tape is blank. It never stops, so Run shows how far it gets in 512 steps.",
+    "It’s universal in <a href='https://en.wikipedia.org/wiki/Wolfram%27s_2-state_3-symbol_Turing_machine'>a weaker sense than usual</a>: it has no rule to stop, and needs a tape that’s filled in without end."],
 ];
 const FIRST = 0;                                    // the one to start with; #3 in the address is another
 const COUNTS = [10, 50, 200];                       // of steps, for the history to show at a time
@@ -398,7 +427,10 @@ function show() {
   $("less").disabled = clock === "";
   [...$("machines").children].forEach((button, i) => button.classList.toggle("chosen", MACHINES[i][1] === machine));
 
-  if (past.machine !== machine) showHistory(machine, 0);
+  if (past.machine !== machine) {
+    showHistory(machine, 0);
+    if ($("explanation").open) explain();
+  }
 }
 
 // It goes on for as long as it's asked to: whether the machine has stopped is for the font to know.
@@ -445,6 +477,159 @@ $("copy").onclick = async () => {
   label.textContent = "Copied";
   setTimeout(() => label.textContent = "Copy text", 1500);
 };
+// ---- To explain a machine.  This only reads the rules, and runs nothing.
+
+// {A: {0: {write: "1", move: "R", next: "B"}, 1: null for ---}}, or nothing if they're not whole rules.
+function readRules(text) {
+  const rows = text.split("_");
+  if (!text.includes(":") && !text || rows.length > 26 || !rows.every(row => /^((\d[LR][A-Z])|---){0,10}$/.test(row))) return;
+  return Object.fromEntries(rows.map((row, i) => [String.fromCharCode(65 + i), Object.fromEntries((row.match(/.../g) || []).map((rule, read) =>
+    [read, rule === "---" ? null : { write: rule[0], move: rule[1], next: rule[2] }]))]));
+}
+
+// 1, 2 and 4–7
+function listed(digits) {
+  const runs = [];
+  for (const digit of digits.map(Number)) {
+    const run = runs[runs.length - 1];
+    if (run && run[run.length - 1] === digit - 1) run.push(digit); else runs.push([digit]);
+  }
+  return runs.map(run => run.length > 2 ? `${run[0]}–${run[run.length - 1]}` : run.join(", ")).join(", ");
+}
+
+// The arrows between states, each with its rules in words: [{from: "A", to: "B", words: ["0: write 1, right"]}]
+function arrowsOf(states) {
+  const STOP = "■", arrows = new Map();
+  const hasRules = state => Object.keys(states[state] || {}).length > 0;
+  const all = Object.entries(states).flatMap(([from, rules]) => Object.entries(rules).map(([read, rule]) => ({ from, read, ...rule })));
+  const stopsInAState = all.some(rule => rule.next && !hasRules(rule.next));
+  for (const { from, read, write, move, next } of all) {
+    if (!next && stopsInAState) continue;                       // those --- are only there to fill a place
+    const key = from + (next || STOP);
+    if (!arrows.has(key)) arrows.set(key, { from, to: next || STOP, stops: !hasRules(next), rules: [] });
+    arrows.get(key).rules.push({ read, write, move });
+  }
+  return [...arrows.values()].map(({ rules, ...arrow }) => {
+    const said = [], none = rules.filter(rule => !rule.move);
+    if (none.length) said.push([none[0].read, listed(none.map(rule => rule.read))]);
+    for (const move of "LR") {
+      const way = move === "L" ? "left" : "right";
+      let some = rules.filter(rule => rule.move === move);
+      const take = (which, least, say) => {
+        const taken = some.filter(which);
+        if (taken.length < least) return;
+        some = some.filter(rule => !which(rule));
+        said.push([taken[0].read, `${listed(taken.map(rule => rule.read))}: ${say}, ${way}`]);
+      };
+      take(rule => +rule.write === +rule.read + 1, 3, "add 1");
+      take(rule => rule.write === rule.read, 1, "keep");
+      while (some.length) { const { write } = some[0]; take(rule => rule.write === write, 1, "write " + write); }
+    }
+    return { ...arrow, words: said.sort(([a], [b]) => a - b).map(([, words]) => words) };
+  });
+}
+
+function svg(tag, attributes, ...children) {
+  const it = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const [name, value] of Object.entries(attributes)) it.setAttribute(name, value);
+  it.append(...children);
+  return it;
+}
+
+// The states in a ring, clockwise from the top left, with arrows that go round it outside, and back inside; and in the
+// middle, the stop.  The words by an arrow go where there's room for them.
+function drawing(states) {
+  const DISC = 19, LINE = 18, LETTER = 7, arrows = arrowsOf(states), narrow = innerWidth < 500;
+  const names = [...new Set([...Object.keys(states).filter(state => Object.keys(states[state]).length), ...arrows.map(arrow => arrow.to)])];
+  const stops = new Set(arrows.filter(arrow => arrow.stops).map(arrow => arrow.to));
+  const middle = stops.size === 1 && names.length > 2 ? names.splice(names.indexOf([...stops][0]), 1)[0] : "";
+  const many = names.length;
+  const across = Math.max(narrow ? 110 : 155, many * (narrow ? 24 : 34)), down = many < 3 ? 0 : Math.max(narrow ? 130 : 115, many * 27);
+  const place = new Map(names.map((name, i) => {
+    const turn = (2 * i - 1) * Math.PI / many - Math.PI / 2;
+    return [name, many > 1 ? { x: across * Math.cos(turn), y: down * Math.sin(turn) } : { x: 0, y: 0 }];
+  }));
+  if (middle) place.set(middle, { x: 0, y: 0 });
+
+  const mix = (a, b, t) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+  const toward = (from, to, far) => mix(from, to, far / (Math.hypot(to.x - from.x, to.y - from.y) || 1));
+  const onCurve = (points, t) => points.length === 1 ? points[0] : onCurve(points.slice(1).map((point, i) => mix(points[i], point, t)), t);
+  const at = point => `${point.x.toFixed(1)} ${point.y.toFixed(1)}`;
+
+  // Each arrow's curve, and the places for its words, best first: a point, and which way from it.
+  const curves = arrows.map(({ from, to, words }) => {
+    const a = place.get(from), b = place.get(to);
+    if (from === to) {
+      const turn = many > 2 ? Math.atan2(a.y, a.x) : -Math.PI / 2;
+      const point = (by, far) => ({ x: a.x + far * Math.cos(turn + by), y: a.y + far * Math.sin(turn + by) });
+      const tip = point(0, 53);
+      return { words, points: [point(-.5, DISC), point(-.75, 66), point(.75, 66), point(.5, DISC + 4)],
+        places: [0, .5, -.5, 1, -1].map(by => ({ ...tip, way: { x: Math.cos(turn + by), y: Math.sin(turn + by) } })) };
+    }
+    const long = Math.hypot(b.x - a.x, b.y - a.y), left = { x: (b.y - a.y) / long, y: (a.x - b.x) / long };
+    const ahead = (names.indexOf(to) - names.indexOf(from) + many) % many, half = mix(a, b, .5);
+    const bend = to === middle ? 0 : ahead === 1 ? .2 : ahead === many - 1 ? .13 : middle && Math.hypot(half.x, half.y) < 40 ? .2 : .05;
+    const control = { x: half.x + left.x * 2 * Math.min(60, bend * long), y: half.y + left.y * 2 * Math.min(60, bend * long) };
+    const points = [toward(a, control, DISC), control, toward(b, control, DISC + 4)];
+    return { words, points, places: [.5, .4, .6, .3, .7].flatMap(t => [1, -1].map(side => ({ ...onCurve(points, t), way: { x: left.x * side, y: left.y * side } }))) };
+  });
+
+  const inkAt = curves.flatMap(({ points }) => Array.from({ length: 25 }, (_, i) => onCurve(points, i / 24)));
+  const box = ({ x, y, way }, words) => {
+    const wide = Math.max(...words.map(line => line.length)) * LETTER, high = words.length * LINE;
+    return { x: x + way.x * (8 + wide / 2), y: y + way.y * (6 + high / 2), wide, high };
+  };
+  const boxes = curves.map(({ places, words }) => box(places[0], words));
+  const trouble = (it, mine) =>
+    [...place.values()].filter(disc => Math.hypot(Math.max(0, Math.abs(disc.x - it.x) - it.wide / 2), Math.max(0, Math.abs(disc.y - it.y) - it.high / 2)) < DISC + 2).length * 50 +
+    boxes.filter((other, i) => i !== mine && Math.abs(other.x - it.x) < (other.wide + it.wide) / 2 + 6 && Math.abs(other.y - it.y) < (other.high + it.high) / 2).length * 60 +
+    inkAt.filter(ink => Math.abs(ink.x - it.x) < it.wide / 2 && Math.abs(ink.y - it.y) < it.high / 2).length * 4;
+  for (let round = 0; round < 3; round++)
+    curves.forEach(({ places, words }, mine) => {
+      const tried = places.map((spot, i) => { const it = box(spot, words); return [trouble(it, mine) + i, it]; });
+      boxes[mine] = tried.reduce((best, one) => one[0] < best[0] ? one : best)[1];
+    });
+
+  const all = svg("g", {});
+  for (const { points: [first, ...rest] } of curves)
+    all.append(svg("path", { class: "arrow", d: `M${at(first)}${rest.length > 2 ? "C" : "Q"}${rest.map(at).join(" ")}`, "marker-end": "url(#head)" }));
+  for (const [name, { x, y }] of place)
+    all.append(svg("g", { class: stops.has(name) ? "state stop" : "state" }, svg("circle", { cx: x, cy: y, r: DISC }), svg("text", { x, y: y + 6 }, name)));
+  curves.forEach(({ words }, mine) => words.forEach((line, i) =>
+    all.append(svg("text", { class: "rule", x: boxes[mine].x, y: boxes[mine].y + (i - (words.length - 1) / 2) * LINE + 5 }, line))));
+  return svg("svg", { id: "drawing" }, svg("marker", { id: "head", viewBox: "0 0 8 8", refX: 5, refY: 4, markerWidth: 4.5, markerHeight: 4.5, orient: "auto" }, svg("path", { d: "M0 0L8 4L0 8z" })), all);
+}
+
+function explain() {
+  const { machine } = split(line.value), text = machine.split(":")[0], states = readRules(text);
+  const [, , whatItDoes, how] = MACHINES.find(([, itsLine]) => itsLine === machine) || [];
+  const said = [];
+  if (whatItDoes) {
+    said.push(element("p"));
+    said[0].innerHTML = whatItDoes + " " + how;
+  }
+  const first = states && states.A && states.A[0];
+  if (!states) said.push(element("p", "There’s something in the rules that isn’t one. Each is a digit to write, L or R, and a state to go on in, as in 1RB, or it’s ---. There’s a _ between states."));
+  else if (first) {
+    const next = first.next === "A" ? "stay in A" : Object.keys(states[first.next] || {}).length ? `go on in ${first.next}` : `stop, as ${first.next} has no rules`;
+    said.push(element("p", `It starts in state A. The first rule, ${text.slice(0, 3)}, is for a 0 there: write ${first.write}, go ${first.move === "L" ? "left" : "right"}, and ${next}. That’s one of the arrows, and the others are the rest of the rules.`));
+  }
+  const place = $("explanation").querySelector("div");
+  place.replaceChildren(...said);
+  if (!states) return;
+  const picture = drawing(states);
+  const frame = element("div", picture);
+  frame.className = "wide";
+  place.append(frame);
+  const { x, y, width, height } = picture.lastChild.getBBox(), edge = 6;
+  picture.setAttribute("viewBox", [x - edge, y - edge, width + 2 * edge, height + 2 * edge].join(" "));
+  picture.setAttribute("width", width + 2 * edge);
+  picture.style.minWidth = .72 * width + "px";                  // on a phone it's smaller, but still to be read
+}
+
+$("explanation").ontoggle = () => { if ($("explanation").open) explain(); };
+
+
 // The photo, and what's under it.
 document.querySelector(".photo").onclick = event => { event.preventDefault(); $("rings").showModal(); };
 $("rings").onclick = event => { if (!event.target.closest("a")) $("rings").close(); };
