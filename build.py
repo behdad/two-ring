@@ -146,7 +146,7 @@ def link_from_page():
     def with_hash(link):
         return f"{link[1]}?v={hashlib.sha256((HERE / link[1]).read_bytes()).hexdigest()[:10]}"
 
-    page.write_text(re.sub(r"\b(dist/[\w.]+\.(?:woff2|ttf|wasm))(\?v=\w+)?", with_hash, page.read_text()))
+    page.write_text(re.sub(r"(?<![\w/])(dist/[\w.]+\.(?:woff2|ttf|wasm))(\?v=\w+)?", with_hash, page.read_text()))
 
 
 if __name__ == "__main__":

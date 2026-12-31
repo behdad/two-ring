@@ -3,7 +3,7 @@
 
     python test.py [-n 400] [--seed 2015] [hb-shape ...]
 
-Both fonts are tested.  With a ! the AAT one can be too much work for HarfBuzz before 15.1, which then gives up halfway.
+Both fonts are tested.  With a ! the AAT one can be too much work for HarfBuzz before 15.2, which then gives up halfway.
 That's allowed, if the line shows it: such lines are counted apart.
 """
 import argparse

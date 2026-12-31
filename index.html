@@ -8,6 +8,8 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=swap">
 <style>
 @font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=e105e7f458) format("woff2"); }
+/* An installed one comes first, as browsers don't take the machine out of that. */
+@font-face { font-family: "Two Ring AAT"; src: local("Two Ring AAT Regular"), local("TwoRingAAT-Regular"), url(dist/TwoRingAAT.ttf?v=ff081f391b) format("truetype"); }
 
 :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
@@ -38,6 +40,14 @@ button.chosen, .clock button { background: var(--accent); color: #fff; }
 button.chosen:hover, .clock button:hover { background: var(--dark); }
 #steps { color: var(--quiet); }
 
+/* Which of the two fonts: all of the machine, and its history, are in that one. */
+.fonts { display: flex; gap: 8px; margin: 18px 0 10px; }
+.fonts button { font-size: 18px; padding: 10px 18px; }
+.fonts small { font-weight: 400; font-size: 15px; margin-left: 4px; }
+#how { font-size: 16px; color: var(--quiet); margin: 0; }
+.aat #line, .aat #shaped, .aat #history .tape { font-family: "Two Ring AAT", monospace; }
+#shaped { font-size: 26px; line-height: 1.5; white-space: pre; overflow-x: auto; margin-top: 10px; padding: 0 15px; }
+
 /* A line of which only the tape is seen: the rules before it, and the dots after, are there but out of sight. */
 .tape { display: inline-block; height: .8em; overflow: hidden; white-space: pre; font: 20px/.8 "Two Ring", monospace; }
 .tape span { display: inline-block; line-height: .8em; }
@@ -54,6 +64,12 @@ dd { margin: 0; }
 .walk td:first-child { white-space: nowrap; padding-top: 11px; }
 .walk .tape { font-size: 25px; }
 
+.compare { border-collapse: collapse; margin: 14px 0; font-size: 16px; line-height: 1.4; }
+.compare th { font: 600 19px/1.3 Aleo, serif; text-align: left; }
+.compare th, .compare td { padding: 7px 18px 7px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+.compare td:first-child { color: var(--quiet); }
+.wide { overflow-x: auto; }
+
 /* The figure of the two stacks */
 .stacks { display: flex; flex-wrap: wrap; gap: 14px 34px; margin: 10px 0 14px; font-size: 15px; line-height: 1.3; color: var(--quiet); }
 .stacks .cells { display: flex; gap: 2px; margin-bottom: 4px; }
@@ -66,10 +82,17 @@ dd { margin: 0; }
 
 <main>
 <h1>TWO RING</h1>
-<p>A universal Turing machine that is a font. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
+<p>A universal Turing machine that is a font. Type a Turing machine, any you like, and the font runs it. The program isn’t on this page: it’s in the font.</p>
+
+<div class="fonts">
+  <button data-font="gsub">GSUB <small>OpenType</small></button>
+  <button data-font="aat">morx <small>Apple’s AAT</small></button>
+</div>
+<p id="how"></p>
 
 <div class="card">
   <textarea id="line" spellcheck="false" autocapitalize="characters" autocomplete="off" wrap="off" rows="1"></textarea>
+  <div id="shaped" hidden></div>
   <div class="buttons clock"><button id="less">– a dot</button><button id="more">+ a dot</button><button id="run">! run</button><span id="steps"></span></div>
   <div class="buttons" id="machines"></div>
 </div>
@@ -115,16 +138,17 @@ dd { margin: 0; }
   <h3>How far it goes</h3>
   <ul>
     <li>26 states, A to Z, and 10 symbols, 0 to 9.</li>
-    <li>With <b>!</b>, up to 512 steps, and 48 cells more than are typed.</li>
-    <li>With dots, in Chrome, some 3,000 steps when the tape keeps growing to the right or the head goes from end to end, and 12,000 or more on a short tape.</li>
+    <li>In the GSUB font, with <b>!</b>, up to 512 steps, and 48 cells more than are typed. With dots, in Chrome, some 3,000 steps when the tape keeps growing to the right or the head goes from end to end, and 12,000 or more on a short tape.</li>
+    <li>In the morx font, 480 steps, with <b>!</b> or with dots, and as many new cells as they need.</li>
   </ul>
 
   <h3>In a page of yours</h3>
-  <p>It’s an ordinary font: <a href="https://github.com/behdad/two-ring/tree/main/dist">download it from GitHub</a>, as <code>.ttf</code>, or <code>.woff2</code> for the web. Set a line in it with <code>font-family</code>, and that’s all.</p>
+  <p>It’s an ordinary font: <a href="https://github.com/behdad/two-ring/tree/main/dist">download it from GitHub</a>, as <code>.ttf</code>, or <code>.woff2</code> for the web. Set a line in it with <code>font-family</code>, and that’s all. That’s for <code>TwoRing</code>, the GSUB one. <code>TwoRingAAT</code> has to be <a href="#installed">installed</a>.</p>
 </div>
 
 <div class="card">
   <h2>How it works</h2>
+  <p>This is about the GSUB font. The other one is <a href="#morx">further down</a>.</p>
   <p>A font can have rules that replace glyphs by other glyphs, in a table called GSUB. They’re there for ligatures, and for Arabic letters, whose shape changes as they join. Chrome and Firefox leave them to a library, <a href="https://harfbuzz.github.io/">HarfBuzz</a>, each time they draw text. A rule can depend on the glyphs around it, and can set off other rules where it matches, and that’s enough to compute with.</p>
   <p>This font’s rules don’t have a machine in them: they read it from the text. That’s what makes it a universal Turing machine. The 26 states and 10 symbols don’t change that, as there are <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">universal machines</a> of 15 states and 2 symbols, or of 6 and 4. One too big to type here can be written on the tape of one of those. What <a href="#limits">limits it</a> is not the font but HarfBuzz, on purpose.</p>
 
@@ -153,11 +177,46 @@ dd { margin: 0; }
   <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 390 lines of Python that write the font’s rules.</p>
 </div>
 
+<div class="card" id="morx">
+  <h2>And again, in morx</h2>
+  <p>GSUB is OpenType’s. Apple’s fonts have another way to say what’s to be done with their text, AAT, and its table for this is morx. HarfBuzz runs those too. In it no rule sets off another. It has state machines, that go over the text from one end to the other, a glyph at a time. One knows the state it’s in and the glyph it’s at, and no more. It can replace that glyph, or one that it has marked on its way, and go on in another state. When it comes to the end it’s done, and the next one starts.</p>
+
+  <h3>1. It reads the rules</h3>
+  <p>The first of them checks that the line is a machine’s, and tags its rules as it goes. The next few put the head before its cell, and make room at both ends of the tape. The tape stays in the order it’s typed.</p>
+
+  <h3>2. A step is there and back</h3>
+  <p>A state machine starts at the end of the line and goes backwards. It uses up a dot, sees the cell the head is on, and then the head’s state. With those two in mind (it has 260 states for them, one for each pair) it goes on to the rules, and marks the one it was looking for. Then another goes forwards. It finds the marked rule, and with “write 1, go right, on to B” in mind it goes on to the head, and does that.</p>
+  <p>To go left, the head has to change places with a cell that this second machine has already passed. So it leaves that to the next one, which comes from the other side.</p>
+
+  <h3>3. And again, 480 times</h3>
+  <p>There’s no loop. The font has a list of 1,014 state machines to run, of which 960 are these two, taking turns. In the file they’re there only once.</p>
+
+  <h3>The two side by side</h3>
+  <div class="wide"><table class="compare">
+    <tr><th></th><th>GSUB</th><th>morx</th></tr>
+    <tr><td>What there is</td><td>rules that replace glyphs, and set off other rules</td><td>state machines, each going over the text once</td></tr>
+    <tr><td>The tape</td><td>folded at the head, in two stacks</td><td>as typed, with the head in it</td></tr>
+    <tr><td>Finding the rule</td><td>a lookup that ignores all the others</td><td>a state that waits for it</td></tr>
+    <tr><td>A step</td><td>a rule at the head, and those it sets off</td><td>two state machines, there and back</td></tr>
+    <tr><td>The loop</td><td>each lookup runs the one below it twice</td><td>none: the step is in the list 480 times</td></tr>
+    <tr><td>Machines</td><td>26 states, 10 symbols</td><td>the same</td></tr>
+    <tr><td>Steps with !</td><td>512</td><td>480</td></tr>
+    <tr><td>Steps with dots</td><td>3,000 to 12,000 and more, in Chrome</td><td>480</td></tr>
+    <tr><td>New cells with !</td><td>48</td><td>no limit but the steps</td></tr>
+    <tr><td>What ends it</td><td>HarfBuzz’s budget for work</td><td>the 1,024 state machines that HarfBuzz allows</td></tr>
+    <tr><td>In the font</td><td>19,738 glyphs, 1,042 lookups</td><td>1,271 glyphs, 9 state machines</td></tr>
+    <tr><td>As .woff2</td><td>63 KB</td><td>47 KB</td></tr>
+    <tr><td>As a web font</td><td>in Chrome and Firefox</td><td>not there, as they take morx out; it has to be <a href="#installed">installed</a></td></tr>
+  </table></div>
+
+  <p>This one is in <a href="https://github.com/behdad/two-ring/blob/main/aat_machine.py">aat_machine.py</a>.</p>
+</div>
+
 <div class="card">
   <h2>Questions</h2>
 
   <h3>Is it the font that computes, and not the page?</h3>
-  <p>Yes. The script on this page puts text in the box and in the history, and that’s all it does. The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
+  <p>Yes. With the GSUB font, the script on this page puts text in the box and in the history, and that’s all it does. With the morx font it also has to run HarfBuzz itself, as browsers won’t, but that’s HarfBuzz as it is, and knows nothing of Turing machines. The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
 
   <h3>Is it really universal?</h3>
   <p>Yes. A universal Turing machine is one that takes the description of any other, with its tape, and does what that one would. Here the description is the line you type. That it has names for only 26 states and 10 symbols takes nothing away, as a small universal machine fits in that, and can take on any bigger one.</p>
@@ -173,11 +232,17 @@ dd { margin: 0; }
   <h3>Why do I see nonsense?</h3>
   <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots.</p>
 
+  <p>The morx font can also run out of it, in HarfBuzz before 15.2, on a machine that goes far from where it started. It shows how far it got: the disc is then next to its tile, and not on it.</p>
+
   <h3>What about a machine that never stops?</h3>
   <p>It stops with the dots, and then its disc is still red. That can mean it never will, or that it needs more steps, and there’s no telling which in general: that’s the halting problem.</p>
 
-  <h3>Where does it work?</h3>
-  <p>In Chrome and Firefox it’s been tried. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
+  <h3 id="installed">Where does it work?</h3>
+  <p>The GSUB font has been tried in Chrome and Firefox. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
+  <p>The morx font works in HarfBuzz. Chrome and Firefox check each web font before they use it, and leave out the tables that the check doesn’t know, and morx is one. No setting of theirs lets it through. But they don’t check the fonts that are installed. So <a href="https://github.com/behdad/two-ring/raw/main/dist/TwoRingAAT.ttf">install TwoRingAAT.ttf</a>, and they run it. (Tried on Linux.) This page looks for it, and then leaves the work to the browser. A page of yours can do the same, with <code>src: local("Two Ring AAT Regular")</code>. AAT is Apple’s, but whether Apple’s own shaper takes a font like this one hasn’t been tried.</p>
+
+  <h3>Is morx Turing complete too?</h3>
+  <p>The author of the talk below <a href="https://x.com/behdadesfahbod/status/958065026262183936">said in 2018</a> that he had proved it, but it was never written down. This font is another way, and says less. It runs any Turing machine, but has no loop: it takes the steps that were put in it when it was built, and no more.</p>
 
   <h3>Is this new?</h3>
   <p>The idea is from 2015. The talk <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a> showed that GSUB is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
@@ -188,7 +253,7 @@ dd { margin: 0; }
 </div>
 
 <footer>For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari has a shaper of its own, and hasn’t been tried.<br>
-<a href="https://github.com/behdad/two-ring/tree/main/dist">The font</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
+<a href="https://github.com/behdad/two-ring/tree/main/dist">The fonts</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
 </main>
 
 <script>
@@ -216,7 +281,81 @@ function element(tag, ...children) {
   return it;
 }
 
-// A line is a machine, its rules and tape, and a clock, its dots or !.
+// ---- The two fonts.  With the GSUB one, all there's to do is to put the text on the page.
+const HOW = {
+  gsub: "The machine is in the font’s GSUB table, and your browser runs it as it draws the text.",
+  aat: "The machine is in the font’s morx table, and your browser runs it as it draws the text.",
+  aatHere: "The machine is in the font’s morx table. Browsers take that out of a web font, so this page brings HarfBuzz along, the library that Chrome and Firefox shape text with, and shows below the box what it makes of the line.",
+  loading: "Loading…",
+  failed: "The font, or HarfBuzz, didn’t load.",
+};
+let font = "gsub";
+let shape = null;                                   // for text the browser doesn't do itself: what to show for it
+
+// Whether the browser runs the machine of the AAT font: a tile is wider than a digit.
+async function runsMorx() {
+  await document.fonts.load('100px "Two Ring AAT"', "0");
+  const probe = element("span", "1RA:0000000000.");
+  probe.style.cssText = 'position: absolute; visibility: hidden; font: 100px "Two Ring AAT", monospace';
+  document.body.append(probe);
+  const { width } = probe.getBoundingClientRect();
+  probe.remove();
+  return width > (15 * LETTER_WIDTH + 5 * (TILE_WIDTH - LETTER_WIDTH)) * 100;
+}
+
+// HarfBuzz, with the AAT font loaded (see harfbuzz/shaper.cc).  It answers in characters that the font has its tiles for.
+async function loadHarfBuzz() {
+  const load = async address => (await fetch(address)).arrayBuffer();
+  const [program, fontFile] = await Promise.all([load("dist/harfbuzz.wasm?v=4ea66c7d66"), load("dist/TwoRingAAT.ttf?v=ff081f391b")]);
+  const module = await WebAssembly.compile(program);
+  const imports = {};
+  for (const { module: from, name } of WebAssembly.Module.imports(module)) (imports[from] ??= {})[name] = () => 0;
+  const { exports: harfbuzz } = await WebAssembly.instantiate(module, imports);
+  harfbuzz._initialize();
+
+  const put = (bytes, place) => new Uint8Array(harfbuzz.memory.buffer).set(bytes, place);
+  const fontPlace = harfbuzz.allocate(fontFile.byteLength);
+  put(new Uint8Array(fontFile), fontPlace);
+  harfbuzz.load(fontPlace, fontFile.byteLength);
+
+  const MOST = 65536, textPlace = harfbuzz.allocate(MOST);
+  return text => {
+    const bytes = new TextEncoder().encode(text).slice(0, MOST);
+    put(bytes, textPlace);
+    const count = harfbuzz.shape(textPlace, bytes.length);
+    return Array.from(new Uint32Array(harfbuzz.memory.buffer, harfbuzz.result(), count), character => String.fromCodePoint(character)).join("");
+  };
+}
+
+let aatReady = null;                                // a promise, once it's asked for
+
+async function chooseFont(name) {
+  font = name;
+  for (const button of document.querySelectorAll("[data-font]")) button.classList.toggle("chosen", button.dataset.font === font);
+  document.body.classList.toggle("aat", font === "aat");
+  if (font === "aat") {
+    $("how").textContent = HOW.loading;
+    aatReady ??= (async () => { if (!await runsMorx()) shape = await loadHarfBuzz(); })();
+    try {
+      await aatReady;
+    } catch {
+      aatReady = null;
+      if (font === "aat") $("how").textContent = HOW.failed;
+      return;
+    }
+    if (font !== "aat") return;                     // it's another one by now
+  }
+  $("how").textContent = HOW[font === "aat" && shape ? "aatHere" : font];
+  show();
+  scrollToTape();
+}
+
+// What to put on the page for a line, in the font that's chosen.
+function drawn(text) {
+  return font === "aat" && shape ? shape(text) : text;
+}
+
+// ---- A line is a machine, its rules and tape, and a clock, its dots or !.
 function split(text) {
   const clock = text.match(/[.!]*$/)[0];
   return { machine: text.slice(0, text.length - clock.length), clock };
@@ -227,9 +366,9 @@ function cellsIn(machine) {
 }
 
 // The line with only its tape to see, from the cell after those to skip.
-function tapeOf(text, skip = 0) {
+function tapeOf(text, skip = 0, toDraw = text) {
   const { machine } = split(text);
-  const all = element("span", text), tape = element("div", all);
+  const all = element("span", toDraw), tape = element("div", all);
   tape.className = "tape";
   tape.style.width = (cellsIn(machine) - skip) * TILE_WIDTH + "em";
   all.style.marginLeft = -(machine.indexOf(":") + 1) * LETTER_WIDTH - skip * TILE_WIDTH + "em";
@@ -241,11 +380,27 @@ function show() {
   $("steps").textContent = clock.includes("!") ? "" : clock.length + (clock.length === 1 ? " step" : " steps");
   [...$("machines").children].forEach((button, i) => button.classList.toggle("chosen", MACHINES[i][1] === machine));
 
-  const history = [];
-  if (machine.includes(":"))
-    for (let steps = 0; steps < rows; steps++) history.push(tapeOf(machine + ".".repeat(steps)));
-  $("history").replaceChildren(...history);
+  $("shaped").hidden = !(font === "aat" && shape);
+  $("shaped").textContent = $("shaped").hidden ? "" : drawn(line.value);
+
   $("history").style.columnWidth = rows > 24 ? cellsIn(machine) * TILE_WIDTH + "em" : "";
+  showHistory(machine.includes(":") ? machine : null);
+}
+
+// As many rows as it can before the next frame, and so on: with the morx font it's some work.
+let latest = 0;
+async function showHistory(machine) {
+  const mine = ++latest;
+  $("history").replaceChildren();
+  let started = performance.now();
+  for (let steps = 0; machine !== null && steps < rows; steps++) {
+    const row = machine + ".".repeat(steps);
+    $("history").append(tapeOf(row, 0, drawn(row)));
+    if (performance.now() - started < 20) continue;
+    await new Promise(requestAnimationFrame);
+    if (mine !== latest) return;                    // there's another line by now
+    started = performance.now();
+  }
 }
 
 function setLine(text) {
@@ -262,6 +417,7 @@ function setClock(change) {
 // Of a long line, the end is the part to see.
 function scrollToTape() {
   line.scrollLeft = line.scrollWidth;
+  $("shaped").scrollLeft = $("shaped").scrollWidth;
 }
 
 $("more").onclick = () => setClock(clock => clock.replace(/!/g, "") + ".");
@@ -281,7 +437,15 @@ for (const place of document.querySelectorAll("[data-tape]")) place.append(tapeO
 // The symbols' colours: each on a tape of two cells, with the head on the first, out of sight.
 for (let symbol = 0; symbol < 10; symbol++) $("key").append(element("div", tapeOf("1RA:0" + symbol, 1), String(symbol)));
 
-const [, asked] = location.hash.match(/^#(\d)$/) || [];
+for (const button of document.querySelectorAll("[data-font]"))
+  button.onclick = () => {
+    history.replaceState(null, "", button.dataset.font === "aat" ? "#aat" : location.pathname);
+    chooseFont(button.dataset.font);
+  };
+
+// In the address, #3 is a machine to start with, #aat the font, and #3-aat both.
+const [, asked, askedFont] = location.hash.match(/^#(\d)?-?(aat)?$/) || [];
 ($("machines").children[asked] || $("machines").children[FIRST]).click();
+chooseFont(askedFont || "gsub");
 document.fonts.ready.then(scrollToTape);
 </script>

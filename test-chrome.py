@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Chrome's own pixels, tile by tile, have to be as sim.py says: the page's history of each of its machines, and small
-machines with a !, on lines so short that HarfBuzz does the least work for them.
+"""Chrome's own pixels, tile by tile, have to be as sim.py says: the page's history of each of its machines, in either
+font, and small machines with a !, on lines so short that HarfBuzz does the least work for them.
 
     python test-chrome.py            # needs fontTools and Pillow; CHROME=... for another one
 """
@@ -128,10 +128,10 @@ def wrong_rows(picture, lines, cells=None):
     return wrong
 
 
-def check_history(server, number):
+def check_history(server, number, font):
     _, line, rows = MACHINES[number]
     cells = len(parse(line)[1].replace(">", ""))
-    picture = screenshot(f"{server}/history.html#{number}", max(500, cells * TILE + 20), rows * TILE + 20)
+    picture = screenshot(f"{server}/history.html#{number}{font}", max(500, cells * TILE + 20), rows * TILE + 20)
     return wrong_rows(picture, [line + "." * row for row in range(rows)], cells)
 
 
@@ -146,12 +146,16 @@ def main():
     threading.Thread(target=server.serve_forever, daemon=True).start()
     address = f"http://127.0.0.1:{server.server_port}"
     with ThreadPoolExecutor(6) as pool:
-        histories = pool.map(functools.partial(check_history, address), range(len(MACHINES)))
+        histories = {
+            font: pool.map(functools.partial(check_history, address, font=in_address), range(len(MACHINES)))
+            for font, in_address in [("GSUB", ""), ("morx", "-aat")]
+        }
         groups = pool.map(functools.partial(check_lines, address), range(len(SMALL_MACHINES)))
         failed = not MACHINES
-        for (name, _, rows), wrong in zip(MACHINES, histories):
-            print(f"{name}: {rows} rows, {len(wrong)} wrong")
-            failed |= bool(wrong)
+        for font, histories_in_it in histories.items():
+            for (name, _, rows), wrong in zip(MACHINES, histories_in_it):
+                print(f"{font}, {name}: {rows} rows, {len(wrong)} wrong")
+                failed |= bool(wrong)
         wrong = sum(groups, [])
         print(f"Small machines with a !: {sum(map(len, SMALL_MACHINES))}, {len(wrong)} wrong", *sorted(wrong, key=len)[:3])
     return failed or bool(wrong)

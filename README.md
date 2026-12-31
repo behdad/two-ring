@@ -8,7 +8,8 @@ font runs it.  Try it: <https://behdad.org/two-ring/>
 Set in Two Ring, that line is a four-state Busy Beaver, and its tape as the
 machine leaves it, 107 steps later.  Change the rules and it's another
 machine.  It's all in the font's `GSUB` table, which HarfBuzz runs as it
-shapes the text.
+shapes the text.  There's a second font, Two Ring AAT, that has the same
+machine [in a `morx` table](#the-same-in-morx), Apple's way to do such things.
 
 It's universal as the machine isn't in the font, but in the text.  It has
 room for 26 states and 10 symbols, and there are [universal machines][small]
@@ -35,8 +36,11 @@ where `GSUB` was shown to be Turing complete.)
   goes before the cell to start on.
 - **The clock:** each `.` at the end is one step.  `!` runs till the machine
   stops, or for 512 steps, or till it has used 48 cells past the tape typed.
+  (In the AAT font it's 480 steps, and as many cells as they need.)
 
 ## How it works
+
+This is the `GSUB` font.
 
 1. Each typed rule is tagged with the state and symbol it's for.
 2. The colon puts in the head and two stacks: the tape left of the head,
@@ -77,6 +81,44 @@ Steps by dots that come out right:
 
 (The font's own doublings end at 65,536 steps and 16,384 cells.)
 
+## The same in morx
+
+A `morx` subtable is a state machine that goes over the text once, forwards or
+backwards.  It knows its state and the glyph it's at, and can replace that glyph or
+one it has marked on its way.  No subtable sets off another.  So:
+
+1. The first subtables check the line, tag its rules, put the head before its cell,
+   and make room at both ends of the tape, which stays as it's typed.
+2. A step is two subtables.  The first goes backwards: it takes a dot, sees the cell
+   and the head's state, and with those two in mind goes on to the rules, to mark
+   the one that's for them.  The second goes forwards, picks up that rule, and brings
+   it to the head.  (A move to the left is finished by the next one to come back.)
+3. There's no loop: these two are in the font 480 times.  They share their tables, so
+   that takes 32 bytes each.
+
+What limits it, again in HarfBuzz:
+
+- **A font has 1,024 subtables at most.**  Hence the 480 steps.
+- **Checking the font is limited too,** to 64 operations for each byte of the table, and
+  shared tables are checked each time they're used.  So the table has a megabyte of
+  zeros at its end.  They're gone when it's compressed.
+- **The budget** is spent on the glyphs that a state machine passes with something in
+  mind.  On empty tape to the right it has nothing in mind, and to the left there are
+  only ever some 10 cells of that.  In HarfBuzz 15.2 the budget is enough for any line.
+  Before that, about 7% of random machines with a `!` run out of it.  The font then shows
+  how far it got: the head is next to its cell, and not on it.
+
+**Where it runs:** in HarfBuzz.  Chrome and Firefox drop `morx` from web fonts, and have no
+setting for it, but not from installed ones: with `dist/TwoRingAAT.ttf` installed, both run it.
+On the web page HarfBuzz runs it, built as WebAssembly from its own source, unchanged.
+Whether Apple's CoreText takes it hasn't been tried; its shared tables lie outside the
+subtables, which HarfBuzz allows and others may not.
+
+**What it doesn't show:** that `morx` is Turing complete.  Its steps are as many as were put in
+the font.  [In 2018][tweet] Behdad Esfahbod said that he had proved that, but not yet how.
+
+[tweet]: https://x.com/behdadesfahbod/status/958065026262183936
+
 ## Before this
 
 The talk of 2015 has a Turing machine written in `GSUB` rules, one machine at a
@@ -101,12 +143,17 @@ It's Python, and writes the tables with [fontTools](https://github.com/fonttools
 | `glyphs.py`  | the glyphs it works with, and how the line looks as it runs |
 | `layout.py`  | a small vocabulary to write GSUB rules in |
 | `tiles.py`   | the drawings and colours of the tape |
-| `build.py`   | puts it all in PT Mono, and saves the font in `dist/` |
+| `aat_machine.py` | the Turing machine again, as `morx` state machines |
+| `aat_glyphs.py`  | the glyphs that one works with |
+| `morx.py`    | writes a `morx` table |
+| `build.py`   | puts it all in PT Mono, and saves the fonts in `dist/` |
+| `harfbuzz/`  | builds HarfBuzz for the page, as WebAssembly |
 | `sim.py`     | the same machine in plain Python, for the tests |
 
     python build.py [PTM55FT.ttf]            # needs fontTools, woff2_compress
     python test.py -n 600 hb-shape           # random machines, against sim.py
     python test-chrome.py                    # Chrome's pixels, against sim.py; needs Pillow
+    harfbuzz/build.sh ~/harfbuzz             # needs Emscripten; then build.py, for the page's link to it
 
 Tried in HarfBuzz 11.5 and 15.2, Chrome and Firefox.  Not in Safari, whose shaper
 (CoreText) is another.
@@ -114,4 +161,4 @@ Tried in HarfBuzz 11.5 and 15.2, Chrome and Firefox.  Not in Safari, whose shape
 ## License
 
 The code is under the [MIT license](LICENSE).  The font is made from [PT Mono](https://fonts.google.com/specimen/PT+Mono)
-and under its license, the [SIL Open Font License](OFL.txt).
+and under its license, the [SIL Open Font License](OFL.txt).  HarfBuzz, in `dist/harfbuzz.wasm`, is under [its own](harfbuzz/COPYING).
