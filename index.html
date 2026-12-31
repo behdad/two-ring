@@ -227,6 +227,7 @@ dd { margin: 0; }
     <li>Rules can set off rules 64 deep at most. That’s why the loop doubles. A lookup that runs itself would be simpler, but gets no further than 64.</li>
     <li>A rule that has made the text some 64 glyphs longer is given up on. That’s why the dots are used up: they make room for the cells that a machine adds.</li>
     <li>All the work is counted, against a budget that goes by the length of the text. This is the one you’ll meet, with very many steps.</li>
+    <li>For the morx font: a font can have 1,024 of its state machines at most. A step takes two, so that’s why it has 480.</li>
   </ul>
 
   <h3>Why do I see nonsense?</h3>
