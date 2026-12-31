@@ -89,11 +89,12 @@ colon_base = "colon.base"                                                # the c
 tick = "tick"                                                            # a step to take
 bang = "bang"                                                            # the ! of the clock
 two_bangs = "bang.two"                                                   # the first ! of !!
+clock_end = "clock.end"                                                  # after all of the clock, for the stop sign
 room = "room"                                                            # with a !, a new cell the tape may grow by
 
 ordinary = [
     *lifted.values(), *right_top.values(), *arriving.values(), *head.values(), *halted.values(), *paused.values(), *seeking.values(),
-    *fetched_write.values(), *fetched_move.values(), *fetched.values(), colon_base, tick, bang, two_bangs, room,
+    *fetched_write.values(), *fetched_move.values(), *fetched.values(), colon_base, tick, bang, two_bangs, clock_end, room,
 ]
 
 
@@ -104,4 +105,5 @@ head_tile = {(state, symbol): f"head-tile.{state}{symbol}" for state in STATES f
 halted_tile = {(state, symbol): f"halted-tile.{state}{symbol}" for state in STATES for symbol in SYMBOLS}
 DOTS = 8                                                                 # to a glyph, as in Braille
 dots = {count: f"dots.{count}" for count in range(1, DOTS + 1)}
+stop_sign = "stop"                                                       # after the clock, once the machine has halted
 nothing = "nothing"

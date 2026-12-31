@@ -3,11 +3,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two Ring: a font that runs Turing machines</title>
+<link rel="icon" href="favicon.png?v=01e740d2d1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=784017b83a">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=block">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=16b7a48a09) format("woff2"); font-display: block; }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=4e65cb241f) format("woff2"); font-display: block; }
 
 :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
@@ -23,6 +25,11 @@ code { font: 17px "Two Ring", monospace; font-feature-settings: "ccmp" 0; backgr
 h2 code, h3 code, th code { font-size: inherit; font-weight: 400; }
 ol, ul { margin: 0 0 12px; padding-left: 1.4em; max-width: 46em; }
 li { margin-bottom: 8px; }
+header { display: flow-root; }
+.photo { float: right; width: clamp(6.5rem, 18vw, 11rem); margin: .35rem 0 0 1rem; }
+.photo img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 5px 16px #00000026; transition: transform .2s, box-shadow .2s; }
+.photo img:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #0000002e; }
+.dedication { font-style: italic; color: var(--quiet); margin: 0; }
 footer { margin-top: 24px; font-size: 16px; color: var(--quiet); }
 .card { background: #fff; border-radius: 8px; box-shadow: 0 2px 14px #84354222; padding: 20px; margin-top: 20px; }
 .card > :last-child { margin-bottom: 0; }
@@ -36,14 +43,23 @@ footer { margin-top: 24px; font-size: 16px; color: var(--quiet); }
 .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; align-items: center; }
 button { font: 700 16px "PT Sans", sans-serif; color: var(--dark); background: var(--tint); border: 0; border-radius: 8px; padding: 9px 14px; cursor: pointer; }
 button:hover { background: #f6dada; }
-button.chosen, .clock button { background: var(--accent); color: #fff; }
-button.chosen:hover, .clock button:hover { background: var(--dark); }
+button.chosen { background: var(--accent); color: #fff; }
+button.chosen:hover { background: var(--dark); }
 .clock button { display: flex; align-items: center; gap: 7px; }
-.clock button:disabled { opacity: .4; cursor: default; background: var(--accent); }
-.clock #copy { margin-left: auto; background: var(--tint); color: var(--dark); }
-.clock #copy:hover { background: #f6dada; }
+.clock button:disabled { opacity: .4; cursor: default; background: var(--tint); }
+.clock #copy { margin-left: auto; }
+#modes, #stepper { display: flex; align-items: center; }
+#modes :first-child { border-radius: 8px 0 0 8px; }
+#modes :last-child { border-radius: 0 8px 8px 0; }
+#stepper { flex-wrap: wrap; gap: 8px; }
+#stepper[hidden] { display: none; }
 .clock svg { width: 15px; height: 15px; fill: currentColor; }
 #steps { color: var(--quiet); }
+@media (max-width: 560px) {
+  .clock button { padding: 9px 8px; gap: 5px; }
+  .clock, #stepper { gap: 8px 6px; }
+  #stepper { order: 1; width: 100%; }
+}
 
 /* A line of which only the tape is seen: the rules before it, and the dots after, are there but out of sight. */
 .tape { display: inline-block; height: .8em; overflow: hidden; white-space: pre; font: 20px/.8 "Two Ring", monospace; }
@@ -79,18 +95,27 @@ dd { margin: 0; }
 </style>
 
 <main>
-<h1>TWO RING</h1>
-<p>A universal Turing machine that is a font. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
+<header>
+  <a class="photo" href="rings-large.webp?v=13614444fe"><img src="rings.webp?v=534af64bb9" width="480" height="480" alt="Two rings, linked"></a>
+  <h1>TWO RING</h1>
+  <p>A universal Turing machine that is a font. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
+  <p class="dedication">For <a href="https://marketajakesova.ca/">Markéta Jakešová</a>, who sits through the demos of my latest vibecoded projects, all the time. Whether they ever stop is undecidable.</p>
+</header>
 
 
 <div class="card">
   <textarea id="line" spellcheck="false" autocapitalize="characters" autocomplete="off" wrap="off" rows="1"></textarea>
   <div class="buttons clock">
-    <button id="start" title="Back to the start: no dots"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM14 2.5v11L6 8z"/></svg>Start</button>
-    <button id="less" title="One step back: a dot less"><svg viewBox="0 0 16 16"><path d="M9.5 2.5v11L1.5 8zM11 2.5h2.5v11H11z"/></svg>Back</button>
-    <button id="more" title="One step: a dot more"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM6.5 2.5v11l8-5.5z"/></svg>Step</button>
-    <button id="run" title="All the way: a !"><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>Run</button>
-    <span id="steps"></span>
+    <div id="modes">
+      <button id="run" title="All the way to the end: a ! after the tape"><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>Run</button>
+      <button id="debug" title="A step at a time: a dot after the tape for each"><svg viewBox="0 0 16 16"><path d="M5.2 4.6a2.8 2.8 0 0 1 5.6 0zM4 6h8v4.5a4 4 0 0 1-8 0z"/><path fill="none" stroke="currentColor" stroke-width="1.4" d="M4 7.5L1 5.5M4 10H.7M4.5 12.3L2 14.7M12 7.5l3-2M12 10h3.3M11.5 12.3l2.5 2.4"/></svg>Debug</button>
+    </div>
+    <div id="stepper">
+      <button id="start" title="Back to the start: no dots"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM14 2.5v11L6 8z"/></svg>Start</button>
+      <button id="less" title="One step back: a dot less"><svg viewBox="0 0 16 16"><path d="M9.5 2.5v11L1.5 8zM11 2.5h2.5v11H11z"/></svg>Back</button>
+      <button id="more" title="One step: a dot more"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM6.5 2.5v11l8-5.5z"/></svg>Step</button>
+      <span id="steps"></span>
+    </div>
     <button id="copy" title="Copy the line as it’s typed: rules, tape and dots"><svg viewBox="0 0 16 16"><path d="M5 1h9v10h-2.5V3.5H5zM2 5h8v10H2z"/></svg><span>Copy text</span></button>
   </div>
   <div class="buttons" id="machines"></div>
@@ -104,7 +129,7 @@ dd { margin: 0; }
 
 <div class="card">
   <h2>How to use it</h2>
-  <p>Choose a machine above, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and a dot for each step to take. Add a dot, and it takes one more; take one off, and it’s a step back. The buttons do just that: Step adds a dot, Back takes one off, Start takes them all off, and Run puts a <b>!</b> there.</p>
+  <p>Choose a machine above, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there. Debug is for the dots: Step adds one, and the machine takes one more step; Back takes one off, and Start all of them.</p>
 
   <h3>What to type</h3>
   <dl>
@@ -116,7 +141,7 @@ dd { margin: 0; }
   </dl>
 
   <h3>What you see</h3>
-  <p>A tile for each cell of the tape, in the colour of its symbol. The disc is the machine’s head, with the state it’s in: red as it runs, green once it has stopped.</p>
+  <p>A tile for each cell of the tape, in the colour of its symbol. The disc is the machine’s head, with the state it’s in: red as it runs, green once it has stopped. Then there’s a green square too, at the end of the line.</p>
   <div id="key"></div>
 
   <h3>A machine, step by step</h3>
@@ -170,9 +195,9 @@ dd { margin: 0; }
   <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, for 65,536 steps. The last one runs all of those, and then itself. So the loop has no end in the font, only in the machine: once that has stopped, no rule matches and it’s over. Dots are used up on the way, 16 at a time, and it’s over too when there are none left. For a single <b>!</b> there’s a shorter loop, of 512 steps.</p>
 
   <h3>5. It shows the tape</h3>
-  <p>The left stack goes back in order, a cell at a time, and all of it turns into the tiles you see. The dots go eight to a glyph, and those that the machine had no use for, as it had stopped, are hidden.</p>
+  <p>The left stack goes back in order, a cell at a time, and all of it turns into the tiles you see. The dots go eight to a glyph, and those that the machine had no use for, as it had stopped, are hidden. If it has, the green square goes at the end.</p>
 
-  <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 430 lines of Python that write the font’s rules.</p>
+  <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 450 lines of Python that write the font’s rules.</p>
 </div>
 
 <div class="card" id="morx">
@@ -211,7 +236,7 @@ dd { margin: 0; }
     <tr><td>Steps with dots</td><td>3,000 to 12,000 and more, in Chrome</td><td>480</td></tr>
     <tr><td>New cells with !</td><td>48</td><td>no limit but the steps</td></tr>
     <tr><td>What ends it</td><td>the machine, or HarfBuzz’s budget for work</td><td>the font: it has no more steps in it</td></tr>
-    <tr><td>In the font</td><td>19,748 glyphs, 1,194 lookups</td><td>1,271 glyphs, 9 state machines</td></tr>
+    <tr><td>In the font</td><td>19,750 glyphs, 1,200 lookups</td><td>1,271 glyphs, 9 state machines</td></tr>
     <tr><td>As a web font</td><td>in Chrome and Firefox</td><td>not there, as they take <code>morx</code> out; it has to be installed</td></tr>
   </table></div>
 
@@ -248,7 +273,7 @@ dd { margin: 0; }
   <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
 
   <h3>What about a machine that never stops?</h3>
-  <p>It stops with the dots, and then its disc is still red. That can mean it never will, or that it needs more steps, and there’s no telling which in general: that’s the halting problem. With <b>!!</b> it goes on till HarfBuzz has had enough, and that’s nonsense.</p>
+  <p>It stops with the dots, and then its disc is still red, with no green square. That can mean it never will, or that it needs more steps, and there’s no telling which in general: that’s the halting problem. With <b>!!</b> it goes on till HarfBuzz has had enough, and that’s nonsense.</p>
 
   <h3>Where does it work?</h3>
   <p>It’s been tried in Chrome and Firefox. Safari, and programs that shape text with DirectWrite on Windows, have shapers of their own, which may have other limits, or go about rules within rules in another way. It hasn’t been tried there.</p>
@@ -294,7 +319,7 @@ function element(tag, ...children) {
   return it;
 }
 
-// A line is a machine, its rules and tape, and a clock, its dots or !.
+// A line is a machine, its rules and tape, and a clock: a ! to run it, or dots to debug it, one for each step.
 function split(text) {
   const clock = text.match(/[.!]*$/)[0];
   return { machine: text.slice(0, text.length - clock.length), clock };
@@ -316,9 +341,13 @@ function tapeOf(text, skip = 0) {
 
 function show() {
   const { machine, clock } = split(line.value);
-  $("steps").textContent = clock.includes("!") ? "" : clock.length + (clock.length === 1 ? " dot" : " dots");
+  const runs = clock.includes("!");
+  $("run").classList.toggle("chosen", runs);
+  $("debug").classList.toggle("chosen", !runs);
+  $("stepper").hidden = runs;
+  $("steps").textContent = clock.length + (clock.length === 1 ? " step" : " steps");
   $("start").disabled = clock === "";
-  $("less").disabled = !clock.endsWith(".");
+  $("less").disabled = clock === "";
   [...$("machines").children].forEach((button, i) => button.classList.toggle("chosen", MACHINES[i][1] === machine));
 
   $("history").style.columnWidth = rows > 24 ? cellsIn(machine) * TILE_WIDTH + "em" : "";
@@ -344,9 +373,10 @@ function scrollToTape() {
   line.scrollLeft = line.scrollWidth;
 }
 
-$("more").onclick = () => setClock(clock => clock.replace(/!/g, "") + ".");
-$("less").onclick = () => setClock(clock => clock.slice(0, -1));
 $("run").onclick = () => setClock(() => "!");
+$("debug").onclick = () => setClock(clock => clock.replace(/!/g, ""));
+$("more").onclick = () => setClock(clock => clock + ".");
+$("less").onclick = () => setClock(clock => clock.slice(0, -1));
 $("start").onclick = () => setClock(() => "");
 $("copy").onclick = async () => {
   await navigator.clipboard.writeText(line.value);
@@ -359,7 +389,8 @@ line.onkeydown = event => { if (event.key === "Enter") event.preventDefault(); }
 
 for (const [name, machine, itsRows] of MACHINES) {
   const button = element("button", name);
-  button.onclick = () => { rows = itsRows; setLine(machine + "!"); };
+  // It's run, or it's at its start, as the last one was run or debugged.
+  button.onclick = () => { rows = itsRows; setLine(machine + (split(line.value).clock.includes("!") ? "!" : "")); };
   $("machines").append(button);
 }
 
@@ -368,6 +399,7 @@ for (const place of document.querySelectorAll("[data-tape]")) place.append(tapeO
 // The symbols' colours: each on a tape of two cells, with the head on the first, out of sight.
 for (let symbol = 0; symbol < 10; symbol++) $("key").append(element("div", tapeOf("1RA:0" + symbol, 1), String(symbol)));
 
+line.value = "!";
 const [, asked] = location.hash.match(/^#(\d)/) || [];
 ($("machines").children[asked] || $("machines").children[FIRST]).click();
 document.fonts.ready.then(scrollToTape);

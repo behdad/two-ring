@@ -2,12 +2,13 @@
 import re
 from collections import namedtuple
 
-from glyphs import BLANK, DOTS, RIGHT, STATES, SYMBOLS, dots, halted_tile, head_tile, tile, typed
+from glyphs import BLANK, DOTS, RIGHT, STATES, SYMBOLS, dots, halted_tile, head_tile, stop_sign, tile, typed
 
 # What a ! is good for, so many steps and so many new cells; the same for !!; and the most steps the font can take.
 NO_LIMIT = float("inf")
-# And whether it shows the dots eight to a glyph, without those that a machine had no use for.
-Limits = namedtuple("Limits", "free_steps free_room endless_steps most_steps packs")
+# And whether it tidies the clock: the dots eight to a glyph, without those that a machine had no use for, and after them
+# a stop sign once it has halted.
+Limits = namedtuple("Limits", "free_steps free_room endless_steps most_steps tidies")
 GSUB = Limits(512, 48, NO_LIMIT, NO_LIMIT, True)
 AAT = Limits(480, NO_LIMIT, 480, 480, False)
 
@@ -70,7 +71,7 @@ def expected_glyphs(line, limits=GSUB):
     result = run(line, limits)
     head = (halted_tile if result.halted else head_tile)
     steps = clock.count(".")
-    if limits.packs:
+    if limits.tidies:
         steps = min(steps, result.steps) if result.halted else steps
         shown_dots = [dots[DOTS]] * (steps // DOTS) + ([dots[steps % DOTS]] if steps % DOTS else [])
     else:
@@ -83,4 +84,5 @@ def expected_glyphs(line, limits=GSUB):
         ),
         *shown_dots,
         *(typed["!"] for _ in range(clock.count("!"))),
+        *([stop_sign] if limits.tidies and result.halted and clock else []),
     ]

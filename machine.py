@@ -10,6 +10,7 @@ goes through these, each a pass over the line or a few:
     set_up_head      after the colon go the head and an empty right stack, and the head reads the first cell
     seek             the head goes right, to the >
     run_machine      a step for each tick
+    put_stop_sign    after the clock, if the machine has halted
     rewind           the left stack, nearest cell first, goes back in the order of the tape
     pack_dots        the dots go eight to a glyph
     show             all of it turns into glyphs to look at
@@ -52,6 +53,7 @@ def turing_machine(glyph_order):
     set_up_head(layout, tape)
     seek(layout, tape)
     run_machine(layout, tape)
+    put_stop_sign(layout)
     rewind(layout)
     pack_dots(layout)
     show(layout)
@@ -129,14 +131,18 @@ def read_tape(layout):
     """After rules, a colon; after that, cells; and after those, the clock."""
     read = layout.replace({typed[":"]: colon_read, typed[">"]: cell[START], **{typed[s]: cell[s] for s in SYMBOLS}})
     # A step uses up a tick for each dot, or, with a !, room for each new cell.  With !! it uses up nothing.
-    wind = layout.expand({typed["."]: [dot, tick], typed["!"]: [room] * FREE_ROOM + [bang]})
+    wind = layout.expand({typed["."]: [dot, tick], typed["!"]: [room] * FREE_ROOM + [bang, clock_end]})
+    wind_last = layout.expand({typed["."]: [dot, tick, clock_end], typed["!"]: [typed["!"], clock_end]})
     no_limits = layout.replace({typed["!"]: two_bangs})
     a_rule = {*rule_next.values(), *rule_next_halts.values(), *rule_none.values()}
     layout.run(layout.rules(
         Rule([{typed[":"]}], do=[(0, read)], before=[a_rule]),
         Rule([{typed[s] for s in SYMBOLS} | {typed[">"]}], do=[(0, read)], before=[{colon_read} | CELLS]),
         Rule([{typed["!"]}], do=[(0, no_limits)], before=[{colon_read, tick} | CELLS], after=[{typed["!"]}]),
-        Rule([{typed["."], typed["!"]}], do=[(0, wind)], before=[{colon_read, tick} | CELLS]),
+        Rule([{typed["!"]}], do=[(0, wind_last)], before=[{two_bangs}]),
+        Rule([{typed["."]}], do=[(0, wind)], before=[{colon_read, tick} | CELLS], after=[{typed["."], typed["!"]}]),
+        Rule([{typed["."]}], do=[(0, wind_last)], before=[{colon_read, tick} | CELLS]),
+        Rule([{typed["!"]}], do=[(0, wind)], before=[{colon_read, tick} | CELLS]),
     ))
     # Only the first > counts.
     blank_it = layout.replace({cell[START]: cell[BLANK]})
@@ -377,6 +383,20 @@ def carry_out_rule(layout, tape, use_up):
 
 # ---- Showing
 
+def put_stop_sign(layout):
+    """If the machine has halted, there's a sign of it after the clock."""
+    layout.run(layout.expand({tick: [], room: []}))         # those that are left, to have the clock's end next to the tape
+    stopped = HALTED | {arriving[state, HALTS] for state in STATES}
+    stop = layout.replace({clock_end: stop_sign})
+    layout.run(layout.rules(
+        *(
+            Rule([stopped, RIGHT_TOPS, *bangs, {clock_end}], do=[(2 + len(bangs), stop)])
+            for bangs in ([], [{bang}], [{two_bangs}, {typed["!"]}])
+        ),
+        skip_marks=True,
+    ))
+
+
 def rewind(layout):
     """Put the left stack back in the order of the tape, between the colon and the head.
 
@@ -419,7 +439,7 @@ def show(layout):
         **{glyph: typed["-"] for glyph in rule_none.values()},
         rule_underscore: typed["_"],
         colon_read: typed[":"], colon: typed[":"], colon_base: typed[":"],
-        dot_over: nothing, bang: typed["!"], two_bangs: typed["!"], tick: nothing, room: nothing,
+        dot_over: nothing, bang: typed["!"], two_bangs: typed["!"], tick: nothing, room: nothing, clock_end: nothing,
         **{cell[symbol]: tile[symbol] for symbol in SYMBOLS}, cell[START]: nothing,
         **{right_top[symbol]: tile[symbol] for symbol in SYMBOLS}, right_top[START]: nothing, right_top[EMPTY]: nothing,
         **{head[on]: head_tile[on] for on in head},

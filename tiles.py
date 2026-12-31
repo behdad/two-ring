@@ -7,7 +7,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-from glyphs import STATES, SYMBOLS, dots, halted_tile, head_tile, tile, typed
+from glyphs import STATES, SYMBOLS, dots, halted_tile, head_tile, stop_sign, tile, typed
 
 PALETTE = [
     "#ecdcdc", "#333333", "#3aa6a0", "#e0a030", "#4a78c8", "#8a5cb8", "#e58fb8", "#8a6242", "#8fc6ea", "#c3c04a",  # 0 to 9
@@ -19,6 +19,7 @@ HEAD_COLOUR, HALTED_COLOUR, LETTER_COLOUR = 10, 11, 12
 TILE = .8                       # a tile's width and height, with the gap around it
 GAP = .03
 BOTTOM = -.08                   # below the baseline
+STOP = .4                       # the stop sign, a square
 DOT = .12                       # one of eight in a glyph
 FRAME = .05                     # its line, where there are no colours
 DISC_RADIUS = .33
@@ -99,6 +100,22 @@ def draw_head(font, name, state, is_halted):
     glyf, hmtx, letter = font["glyf"], font["hmtx"], "letter." + state
     glyf[name], hmtx[name] = deepcopy(glyf[letter]), hmtx[letter]
     return [("disc", HALTED_COLOUR if is_halted else HEAD_COLOUR), (letter, LETTER_COLOUR)]
+
+
+def draw_stop_sign(font):
+    """A square in the width of a letter, halfway up the tiles.  Its layers."""
+    em, width = font["head"].unitsPerEm, font["hmtx"][typed["."]][0]
+    size, middle = int(STOP * em), int((BOTTOM + TILE / 2) * em)
+    left, bottom = (width - size) // 2, middle - size // 2
+    pen = TTGlyphPen(None)
+    pen.moveTo((left, bottom))
+    for corner in [(left, bottom + size), (left + size, bottom + size), (left + size, bottom)]:
+        pen.lineTo(corner)
+    pen.closePath()
+    font["glyf"][stop_sign] = pen.glyph()
+    font["glyf"][stop_sign].recalcBounds(font["glyf"])
+    font["hmtx"][stop_sign] = (width, left)
+    return [(stop_sign, HALTED_COLOUR)]
 
 
 def draw_dots(font):

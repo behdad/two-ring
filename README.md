@@ -37,7 +37,8 @@ where `GSUB` was shown to be Turing complete.)
 - **`:`**, then the tape, 0 to 9, blank (0) as far as it has to go; a `>`
   goes before the cell to start on.
 - **The clock:** each `.` at the end is one step.  They're shown eight to a glyph, as in
-  Braille, and those that are left when the machine has stopped aren't.  `!` runs till the machine
+  Braille, and those that are left when the machine has stopped aren't.  After it there's a
+  green square then.  `!` runs till the machine
   stops, or for 512 steps, or till it has used 48 cells past the tape typed.
   `!!` runs till the machine stops, and that's all.  If it never does, or not
   before HarfBuzz has had enough, what's drawn is nonsense.
