@@ -111,7 +111,8 @@ is allowed more work, so 0s at the end of the tape help:
 | with 400 more 0s                                    |     16,368 |       131,053 |
 
 **In Safari** it's CoreText that runs the font, with limits of its own.  They haven't been measured,
-so the numbers here aren't for it: it may get less far, or further.
+so the numbers here aren't for it: it may get less far, or further.  It does run the universal machine
+of `universal.py` to its end, 23,825 steps.
 
 **Without those limits** the font has none of its own.  To see that, HarfBuzz 15.2 was built
 with them out of the way: `HB_MAX_NESTING_LEVEL`, `HB_MAX_CONTEXT_LENGTH`, `HB_BUFFER_MAX_OPS_*`
