@@ -45,7 +45,8 @@ button.chosen:hover, .clock button:hover { background: var(--dark); }
 .fonts button { font-size: 18px; padding: 10px 18px; }
 .fonts small { font-weight: 400; font-size: 15px; margin-left: 4px; }
 #how { font-size: 16px; color: var(--quiet); margin: 0; }
-.aat #line, .aat #shaped, .aat #history .tape { font-family: "Two Ring AAT", monospace; }
+.aat #line, .aat #history .tape { font-family: "Two Ring AAT", monospace; }
+.aat.here #line, .aat.here #shaped, .aat.here #history .tape { font-family: "Two Ring Tiles", monospace; }
 #shaped { font-size: 26px; line-height: 1.5; white-space: pre; overflow-x: auto; margin-top: 10px; padding: 0 15px; }
 
 /* A line of which only the tape is seen: the rules before it, and the dots after, are there but out of sight. */
@@ -200,7 +201,7 @@ dd { margin: 0; }
     <tr><td>A step</td><td>a rule at the head, and those it sets off</td><td>two state machines, there and back</td></tr>
     <tr><td>The loop</td><td>each lookup runs the one below it twice</td><td>none: the step is in the list 480 times</td></tr>
     <tr><td>Machines</td><td>26 states, 10 symbols</td><td>the same</td></tr>
-    <tr><td>Steps with !</td><td>512</td><td>480</td></tr>
+    <tr><td>Steps with !</td><td>512</td><td>480 (<a href="#nonsense">fewer</a> in Chrome itself, if it goes far)</td></tr>
     <tr><td>Steps with dots</td><td>3,000 to 12,000 and more, in Chrome</td><td>480</td></tr>
     <tr><td>New cells with !</td><td>48</td><td>no limit but the steps</td></tr>
     <tr><td>What ends it</td><td>HarfBuzz’s budget for work</td><td>the 1,024 state machines that HarfBuzz allows</td></tr>
@@ -230,10 +231,10 @@ dd { margin: 0; }
     <li>For the morx font: a font can have 1,024 of its state machines at most. A step takes two, so that’s why it has 480.</li>
   </ul>
 
-  <h3>Why do I see nonsense?</h3>
+  <h3 id="nonsense">Why do I see nonsense?</h3>
   <p>The budget has run out, and HarfBuzz has stopped halfway. Type fewer dots.</p>
 
-  <p>The morx font can also run out of it, in HarfBuzz before 15.2, on a machine that goes far from where it started. It shows how far it got: the disc is then next to its tile, and not on it.</p>
+  <p>The morx font can also run out of it, but not on this page, whose HarfBuzz is a recent one, 15.2. Where the font is installed and Chrome runs it itself, a machine that goes very far with a <b>!</b> can stop early: in Chrome 158 <code>1RA1RA:!</code> takes some 150 steps, not 480. It shows how far it got: the disc is then next to its tile, and not on it.</p>
 
   <h3>What about a machine that never stops?</h3>
   <p>It stops with the dots, and then its disc is still red. That can mean it never will, or that it needs more steps, and there’s no telling which in general: that’s the halting problem.</p>
@@ -293,21 +294,27 @@ const HOW = {
 let font = "gsub";
 let shape = null;                                   // for text the browser doesn't do itself: what to show for it
 
-// Whether the browser runs the machine of the AAT font: a tile is wider than a digit.
+// Whether the browser runs the machine of the AAT font, and gets it right: this one takes 107 steps, there and back, and
+// the line is as wide as what's typed and the 14 cells that it leaves.
 async function runsMorx() {
+  const machine = "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:!", cells = 14;
   await document.fonts.load('100px "Two Ring AAT"', "0");
-  const probe = element("span", "1RA:0000000000.");
-  probe.style.cssText = 'position: absolute; visibility: hidden; font: 100px "Two Ring AAT", monospace';
+  const probe = element("span", machine);
+  probe.style.cssText = 'position: absolute; visibility: hidden; white-space: pre; font: 100px "Two Ring AAT", monospace';
   document.body.append(probe);
   const { width } = probe.getBoundingClientRect();
   probe.remove();
-  return width > (15 * LETTER_WIDTH + 5 * (TILE_WIDTH - LETTER_WIDTH)) * 100;
+  return Math.abs(width - (machine.length * LETTER_WIDTH + cells * TILE_WIDTH) * 100) < 2;
 }
 
 // HarfBuzz, with the AAT font loaded (see harfbuzz/shaper.cc).  It answers in characters that the font has its tiles for.
+// The page draws them in the same font without its machine, so that nothing runs it twice.
 async function loadHarfBuzz() {
   const load = async address => (await fetch(address)).arrayBuffer();
   const [program, fontFile] = await Promise.all([load("dist/harfbuzz.wasm?v=4ea66c7d66"), load("dist/TwoRingAAT.ttf?v=ff081f391b")]);
+  const drawing = new FontFace("Two Ring Tiles", withoutMorx(fontFile));
+  document.fonts.add(await drawing.load());
+
   const module = await WebAssembly.compile(program);
   const imports = {};
   for (const { module: from, name } of WebAssembly.Module.imports(module)) (imports[from] ??= {})[name] = () => 0;
@@ -328,6 +335,14 @@ async function loadHarfBuzz() {
   };
 }
 
+// The table is still there, by a name that means nothing: "mory".
+function withoutMorx(fontFile) {
+  const copy = fontFile.slice(0), bytes = new DataView(copy);
+  for (let table = 0, at = 12; table < bytes.getUint16(4); table++, at += 16)
+    if (bytes.getUint32(at) === 0x6d6f7278) bytes.setUint8(at + 3, 0x79);
+  return copy;
+}
+
 let aatReady = null;                                // a promise, once it's asked for
 
 async function chooseFont(name) {
@@ -346,6 +361,7 @@ async function chooseFont(name) {
     }
     if (font !== "aat") return;                     // it's another one by now
   }
+  document.body.classList.toggle("here", shape !== null);
   $("how").textContent = HOW[font === "aat" && shape ? "aatHere" : font];
   show();
   scrollToTape();

@@ -3,6 +3,8 @@
 font, and small machines with a !, on lines so short that HarfBuzz does the least work for them.
 
     python test-chrome.py            # needs fontTools and Pillow; CHROME=... for another one
+
+Where Two Ring AAT is installed Chrome runs that one itself, else the page does: it's worth a test each way.
 """
 import functools
 import http.server

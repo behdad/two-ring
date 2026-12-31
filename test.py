@@ -8,6 +8,7 @@ That's allowed, if the line shows it: such lines are counted apart.
 """
 import argparse
 import random
+import re
 import subprocess
 import sys
 import tempfile
@@ -63,6 +64,11 @@ def random_line(rng):
     return f"{rules}:{tape}{clock}"
 
 
+def version(hb_shape):
+    output = subprocess.run([hb_shape, "--version"], capture_output=True, text=True, check=True).stdout
+    return tuple(map(int, re.search(r"(\d+)\.(\d+)\.\d+", output).groups()))
+
+
 def shape(hb_shape, font, lines):
     """The glyphs of each line, but for those that show nothing."""
     with tempfile.NamedTemporaryFile("w", suffix=".txt") as file:
@@ -93,7 +99,8 @@ def main():
             limits = FONTS[font]
             expected = [expected_glyphs(line, limits) for line in lines]
             wrong = [each for each in zip(lines, shaped, expected) if each[1] != each[2]]
-            given_up = [each for each in wrong if "!" in each[0] and UNFINISHED.intersection(each[1])]
+            may_give_up = limits == AAT and version(hb_shape) < (15, 2)
+            given_up = [each for each in wrong if may_give_up and "!" in each[0] and UNFINISHED.intersection(each[1])]
             wrong = [each for each in wrong if each not in given_up]
             steps = sum(run(line, limits).steps for line in lines)
             print(f"{font.name}, {hb_shape}: {len(shaped)} lines, {steps} steps, {len(wrong)} wrong,",
