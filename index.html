@@ -65,6 +65,7 @@ button.chosen:hover { background: var(--dark); }
 #stepper[hidden] { display: none; }
 .clock svg { width: 15px; height: 15px; fill: currentColor; }
 #steps { color: var(--quiet); }
+#machines button { padding: 9px 12px; }
 @media (max-width: 560px) {
   .clock button { padding: 9px 8px; gap: 5px; }
   .clock, #stepper { gap: 8px 6px; }
@@ -340,13 +341,13 @@ const MACHINES = [
     "Sorts the 1s and 2s on its tape: 2121121 becomes 1111222."],
   ["3 + 4", "1RB1RA_0LC1RB_---0RZ:>1110111100",
     "Adds in tally marks: 111 and 1111 become 1111111."],
-  ["Count in tens", "1RC2RC3RC4RC5RC6RC7RC8RC9RC0LB_1RA2RA3RA4RA5RA6RA7RA8RA9RA0LD_0LA_1RE2RE3RE4RE5RE6RE7RE8RE9RE---_0RA:00>00",
-    "Counts 1, 2, 3 and on, with a colour for each digit. It never stops."],
   ["Count in binary", "2RB2RB1LA_0LA1RB2RB:00000>00",
     "Counts 1, 10, 11, 100 and on. 0 is the blank tape, so the digits 0 and 1 are written 1 and 2. It never stops."],
+  ["Count in tens", "1RC2RC3RC4RC5RC6RC7RC8RC9RC0LB_1RA2RA3RA4RA5RA6RA7RA8RA9RA0LD_0LA_1RE2RE3RE4RE5RE6RE7RE8RE9RE---_0RA:00>00",
+    "Counts 1, 2, 3 and on, with a colour for each digit. It never stops."],
   ["Busy Beaver, 2 states", "1RB1LB_1LA1RZ:0000>0000",
     "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 2 states nothing beats this one: four 1s, in 6 steps."],
-  ["Busy Beaver, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000",
+  ["Busy Beaver, 2 states, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000",
     "The Busy Beaver game with 2s as well as 1s: fill as many cells as you can of a blank tape, and stop. With 2 states and 3 symbols nothing beats this one: nine cells, in 38 steps."],
   ["Busy Beaver, 4 states", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000",
     "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 4 states nothing beats this one: thirteen 1s, in 107 steps."],
