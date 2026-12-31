@@ -47,6 +47,8 @@ header { display: flow-root; }
 h1:has(+ .date) { margin-bottom: 4px; }
 .date { color: var(--quiet); font-size: 16px; }
 header p { text-wrap: pretty; }
+.contents { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 16px; }
+.contents a { white-space: nowrap; }
 header > :last-child { margin-bottom: 0; }
 .photo { float: right; width: clamp(6.5rem, 14vw, 8.5rem); margin: .35rem 0 0 1rem; }
 .photo img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 5px 16px #00000026; transition: transform .2s, box-shadow .2s; }
@@ -217,8 +219,8 @@ dd code { white-space: nowrap; }
   <a class="photo" href="rings-large.webp?v=921c6e5610"><img src="rings.webp?v=e901185102" width="480" height="480" alt="Two rings, linked"></a>
   <h1>TWO RING</h1>
   <p class="date">December 31, 2026</p>
-  <p>A universal Turing machine in a font, by <a class="whole" href="https://behdad.org/">Behdad Esfahbod</a>. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
-  <p>In 2015 I showed that fonts can do this, in my talk <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>. That was a proof on slides. This is the font, made with <span id="claude">Claude</span>. Questions? See the <a href="#faq">FAQ</a>.</p>
+  <p>A universal Turing machine in a font, by <a class="whole" href="https://behdad.org/">Behdad Esfahbod</a>. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text. Questions? See the <a href="#faq">FAQ</a>.</p>
+  <p class="contents"><a href="#use">How to use it</a> <a href="#life">Game of Life</a> <a href="#inside">A machine in the machine</a> <a href="#works">How it works</a></p>
 </header>
 <dialog id="rings">
   <div id="keepsake">
@@ -244,7 +246,7 @@ dd code { white-space: nowrap; }
 
 <div class="card" id="input">
   <h2><a href="#input" class="anchor">∞</a>Input</h2>
-  <p>Type in the box, or change what’s there: a machine’s rules, its starting tape, and <b>!</b> to run it or a dot for each step. <a class="whole" href="#use">How to use it</a> · <a class="whole" href="#works">How it works</a></p>
+  <p>Type in the box, or change what’s there: a machine’s rules, its starting tape, and <b>!</b> to run it or a dot for each step.</p>
   <textarea id="line" spellcheck="false" autocapitalize="characters" autocomplete="off" wrap="off" rows="1"></textarea>
   <div class="buttons clock">
     <div class="joined">
@@ -352,6 +354,7 @@ dd code { white-space: nowrap; }
 
 <details class="card" id="works" open>
   <summary><h2><a href="#works" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>How it works</h2></summary>
+  <p>In 2015 I showed that fonts can do this, in my talk <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>. That was a proof on slides. This is the font, made with <span id="claude">Claude</span>.</p>
   <p>A font can have rules that replace glyphs by other glyphs, in a table called <code>GSUB</code>. That’s part of OpenType Layout, the usual way for a font to say what’s to be done with its text. They’re there for ligatures, and for Arabic letters, whose shape changes as they join. Chrome and Firefox leave them to a library, <a href="https://harfbuzz.github.io/">HarfBuzz</a>, each time they draw text, and Safari to Apple’s own, Core Text. That’s a <i>shaper</i>. A rule can depend on the glyphs around it, and can set off other rules where it matches, and that’s enough to compute with.</p>
   <p>This font’s rules don’t have a machine in them: they read it from the text. That’s what makes it a universal Turing machine. The 26 states and 10 symbols don’t change that, as there are <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">universal machines</a> of 15 states and 2 symbols, or of 6 and 4. One too big to type here can be written on the tape of one of those: <a href="#inside">here’s one at work</a>. What <a href="#limits">limits it</a> is not the font but HarfBuzz, on purpose.</p>
 
