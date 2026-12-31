@@ -220,7 +220,7 @@ dd { margin: 0; }
   <h2>FAQ</h2>
 
   <h3>Is it the font that computes, and not the page?</h3>
-  <p>Yes. The script on this page puts text in the box and in the history, and knows nothing of Turing machines. Even to tell whether one has stopped, and turn off the Step button, it asks the font: it draws the line with one more dot, out of sight, and sees if that looks any different. The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
+  <p>Yes. The script on this page puts text in the box and in the history, and that’s all it does. The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
 
   <h3>Is it an ordinary font?</h3>
   <p>Yes, a standard OpenType font. The machine is in <code>GSUB</code>, the same table that ligatures are in, and the colours of the tiles are in <code>COLR</code> and <code>CPAL</code>. It passes the <a href="https://github.com/khaledhosny/ots">OpenType Sanitizer</a>, the check that’s made for web fonts, with <code>GSUB</code> and all. (Chrome leaves that one out, so that it works there wouldn’t tell.) It needs no extension, no script and no setting.</p>
@@ -313,10 +313,9 @@ function tapeOf(text, skip = 0) {
 
 function show() {
   const { machine, clock } = split(line.value);
-  $("steps").textContent = clock.includes("!") ? "" : clock.length + (clock.length === 1 ? " step" : " steps");
+  $("steps").textContent = clock.includes("!") ? "" : clock.length + (clock.length === 1 ? " dot" : " dots");
   $("start").disabled = clock === "";
   $("less").disabled = !clock.endsWith(".");
-  $("more").disabled = !clock.includes("!") && machine.includes(":") && hasStopped(line.value);
   [...$("machines").children].forEach((button, i) => button.classList.toggle("chosen", MACHINES[i][1] === machine));
 
   $("history").style.columnWidth = rows > 24 ? cellsIn(machine) * TILE_WIDTH + "em" : "";
@@ -324,22 +323,6 @@ function show() {
   if (machine.includes(":"))
     for (let steps = 0; steps < rows; steps++) history.push(tapeOf(machine + ".".repeat(steps)));
   $("history").replaceChildren(...history);
-}
-
-// Whether the machine has.  Only the font knows: then it draws the line no different with one more dot.
-function hasStopped(text) {
-  const canvas = element("canvas"), size = 12;
-  canvas.width = Math.min(16000, text.length * size); canvas.height = 2 * size;
-  const context = canvas.getContext("2d", { willReadFrequently: true });
-  const picture = text => {
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.font = `${size}px "Two Ring"`;
-    context.fillText(text, 0, 1.5 * size);
-    return new Uint32Array(context.getImageData(0, 0, canvas.width, canvas.height).data.buffer);
-  };
-  const now = picture(text), next = picture(text + ".");
-  const canTell = now.some(pixel => pixel !== now[0]);              // some browsers don't let a page see
-  return canTell && now.every((pixel, i) => pixel === next[i]);
 }
 
 function setLine(text) {
@@ -378,5 +361,5 @@ for (let symbol = 0; symbol < 10; symbol++) $("key").append(element("div", tapeO
 
 const [, asked] = location.hash.match(/^#(\d)/) || [];
 ($("machines").children[asked] || $("machines").children[FIRST]).click();
-document.fonts.ready.then(() => { show(); scrollToTape(); });
+document.fonts.ready.then(scrollToTape);
 </script>
