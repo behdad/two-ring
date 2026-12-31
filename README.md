@@ -135,7 +135,7 @@ setting for it, but not from installed ones: with `dist/TwoRingAAT.ttf` installe
 Whether Apple's CoreText takes it hasn't been tried; its shared tables lie outside the
 subtables, which HarfBuzz allows and others may not.
 
-**Why it can't be made universal:** in HarfBuzz `morx` isn't Turing complete, not even without the limits.
+**Why it can't be made universal:** `morx` isn't Turing complete, by its design, limits or no limits.
 No subtable sets off another, so an endless loop has to be inside one.  Of the five kinds four
 never make the text longer, so they have finitely many configurations.  The fifth, insertion, can
 put glyphs in ahead of itself, and with `DontAdvance` read them next: a stack.  What it puts in at
@@ -144,12 +144,11 @@ stack, a pushdown automaton, for which halting can be decided; and so it can for
 them, one after another.  (It's less, as the text is on that same stack: once it gets to the next
 glyph typed, all it put on top is gone, and only its state is left.)  A Turing machine needs two stacks.
 
-[In 2018][tweet] Behdad Esfahbod tweeted that he had just proved `morx` Turing complete.  In HarfBuzz
-that doesn't hold, limits or no limits.  It would with a queue, as one of those is enough too: if a mark
-stayed with its glyph as others are put in before it, they'd go in at the far end and be read at the near
-one.  Apple's description speaks of "the marked glyph", but HarfBuzz keeps the mark as a position: mark
-`c`, put `a b` in before it, and then `X` at the mark, and it's `X a b c`, not `a b X c`.  CoreText hasn't
-been tried.
+[In 2018][tweet] Behdad Esfahbod tweeted that he had just proved `morx` Turing complete.  That doesn't
+hold.  It would if a mark stayed with its glyph as others are put in before it: they'd go in at the far
+end and be read at the near one, and such a queue is as good as two stacks.  But a mark is a place in the
+text: mark `c`, put `a b` in before it, and then `X` at the mark, and HarfBuzz makes it `X a b c`, not
+`a b X c`.  CoreText is assumed to do the same; it hasn't been tried.
 
 [tweet]: https://x.com/behdadesfahbod/status/958065026262183936
 
