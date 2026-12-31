@@ -74,7 +74,7 @@ button { font: 700 16px "PT Sans", sans-serif; color: var(--dark); background: v
 button:hover { background: #f6dada; }
 button.chosen { background: var(--accent); color: #fff; }
 button.chosen:hover { background: var(--dark); }
-.clock button { display: flex; align-items: center; gap: 7px; }
+.clock button { display: flex; align-items: center; gap: 7px; min-height: 38px; }
 .clock button:disabled { opacity: .4; cursor: default; background: var(--tint); }
 #tools { display: flex; gap: 8px; margin-left: auto; }
 .clock #raw.chosen { background: var(--accent); }
@@ -84,7 +84,6 @@ button.chosen:hover { background: var(--dark); }
 .joined button:last-child { border-radius: 0 8px 8px 0; }
 #stepper { flex-wrap: wrap; gap: 8px; }
 #stepper[hidden] { display: none; }
-#play { min-width: 91px; }                          /* the same for Play and for Pause */
 .clock svg { width: 15px; height: 15px; fill: currentColor; }
 #steps { color: var(--quiet); }
 .card > details { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
@@ -108,17 +107,14 @@ summary h2 svg { margin-right: 8px; }
 #machines button { padding: 9px 12px; }
 #about { margin-top: 14px; }
 @media (max-width: 560px) {
-  .clock button { padding: 9px 8px; gap: 5px; }
+  .clock button { padding: 9px 7px; gap: 5px; }
+  #stepper button, #copy, #link { padding: 9px 14px; }
   .clock, #stepper { gap: 8px 6px; }
   #stepper { order: 1; width: 100%; }
   #tools { display: contents; }
   #copy, #link { order: 2; }
   #machines { flex-wrap: nowrap; overflow-x: auto; margin-right: -20px; padding-right: 20px; scrollbar-width: none; }
   #machines button { flex: none; }
-}
-@media (max-width: 440px) {
-  #stepper svg { display: none; }
-  #play { min-width: 57px; }
 }
 
 /* A line of which only the tape is seen: the rules before it, and the dots after, are there but out of sight. */
@@ -196,16 +192,18 @@ dd code { white-space: nowrap; }
       <button id="debug" title="A step at a time: a dot after the tape for each"><svg viewBox="0 0 16 16"><path d="M5.2 4.6a2.8 2.8 0 0 1 5.6 0zM4 6h8v4.5a4 4 0 0 1-8 0z"/><path fill="none" stroke="currentColor" stroke-width="1.4" d="M4 7.5L1 5.5M4 10H.7M4.5 12.3L2 14.7M12 7.5l3-2M12 10h3.3M11.5 12.3l2.5 2.4"/></svg>Debug</button>
     </div>
     <div id="stepper">
-      <button id="start" title="Back to the start: no dots"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM14 2.5v11L6 8z"/></svg>Start</button>
-      <button id="less" title="One step back: a dot less"><svg viewBox="0 0 16 16"><path d="M9.5 2.5v11L1.5 8zM11 2.5h2.5v11H11z"/></svg>Back</button>
-      <button id="play" title="One step after another: a dot more, ten times a second"><svg viewBox="0 0 16 16"><path/></svg><span></span></button>
-      <button id="more" title="One step: a dot more"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM6.5 2.5v11l8-5.5z"/></svg>Step</button>
+      <div class="joined">
+        <button id="start" title="Start: no dots"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM14 2.5v11L6 8z"/></svg></button>
+        <button id="less" title="Back: a dot less"><svg viewBox="0 0 16 16"><path d="M9.5 2.5v11L1.5 8zM11 2.5h2.5v11H11z"/></svg></button>
+        <button id="play"><svg viewBox="0 0 16 16"><path/></svg></button>
+        <button id="more" title="Step: a dot more"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM6.5 2.5v11l8-5.5z"/></svg></button>
+      </div>
       <span id="steps"></span>
     </div>
     <div id="tools">
       <button id="raw" title="The very same text, with the font’s rules off: its feature ccmp"><svg viewBox="0 0 16 16"><path d="M5 3.5L1 8l4 4.5M11 3.5L15 8l-4 4.5M9.3 2L6.7 14"/></svg><span>Show raw text</span></button>
-      <button id="copy" title="Copy the line as it’s typed: rules, tape and dots"><svg viewBox="0 0 16 16"><path d="M5 1h9v10h-2.5V3.5H5zM2 5h8v10H2z"/></svg><span>Copy text</span></button>
-      <button id="link" title="Copy a link to this page with this machine in the box"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M6.6 9.4a2.9 2.9 0 0 0 4.1 0l2.4-2.4A2.9 2.9 0 0 0 9 2.9L7.9 4M9.4 6.6a2.9 2.9 0 0 0-4.1 0L2.9 9A2.9 2.9 0 0 0 7 13.1L8.1 12"/></svg><span>Copy link</span></button>
+      <button id="copy" title="Copy the text as it’s typed: rules, tape and dots"><svg viewBox="0 0 16 16"><path d="M5 1h9v10h-2.5V3.5H5zM2 5h8v10H2z"/></svg></button>
+      <button id="link" title="Copy a link to this page with this machine in the box"><svg viewBox="0 0 16 16"><path fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" d="M6.6 9.4a2.9 2.9 0 0 0 4.1 0l2.4-2.4A2.9 2.9 0 0 0 9 2.9L7.9 4M9.4 6.6a2.9 2.9 0 0 0-4.1 0L2.9 9A2.9 2.9 0 0 0 7 13.1L8.1 12"/></svg></button>
     </div>
   </div>
   <details id="computation">
@@ -228,7 +226,7 @@ dd code { white-space: nowrap; }
 
 <div class="card" id="use">
   <h2><a href="#use" class="anchor">∞</a>How to use it</h2>
-  <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there, or <b>!!</b> for a preset that takes more than 512 steps. Debug is for the dots: Step adds one, and the machine takes one more step; Back takes one off, and Start all of them. Play adds one after another, ten a second, till you pause it. It can’t tell when the machine has stopped, as only the font knows that, so by itself it ends after 512. Under those are two sections to open and close: the tape after every step, and the machine’s rules, drawn.</p>
+  <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there, or <b>!!</b> for a preset that takes more than 512 steps. Debug is for the dots, and has four more buttons. The first goes to the start, with no dots. The next goes a step back, with one less. Then there’s play, which adds one after another, ten a second, till you pause it. And the last adds one, and the machine takes one more step. Play can’t tell when the machine has stopped, as only the font knows that, so by itself it ends after 512. Under those are two sections to open and close: the tape after every step, and the machine’s rules, drawn.</p>
 
   <h3 id="type"><a href="#type" class="anchor">∞</a>What to type</h3>
   <dl>
@@ -259,7 +257,7 @@ dd code { white-space: nowrap; }
   </table>
 
   <h3 id="your-own"><a href="#your-own" class="anchor">∞</a>One of your own</h3>
-  <p>The smallest to start from is <code>1RA:00000000....</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed. Your machine stays in the page’s address, and <b>Copy link</b> copies one to send to someone.</p>
+  <p>The smallest to start from is <code>1RA:00000000....</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed. Your machine stays in the page’s address, and the last button under the box copies a link to send to someone.</p>
 
   <h3 id="how-far"><a href="#how-far" class="anchor">∞</a>How far it goes</h3>
   <ul>
@@ -483,7 +481,8 @@ function isWhole(machine) {
   return Boolean(rules && readRules(rules));
 }
 
-// One of your own stays in the address.  A preset doesn't, as it's only a click away.
+// One of your own stays in the address.  A preset doesn't, as it's only a click away, but for when its link is copied, till
+// it's changed.
 let toRemember;
 function remember(text, isPreset) {
   clearTimeout(toRemember);
@@ -586,7 +585,7 @@ const PLAY = { steps: 512, every: 100 };            // in milliseconds
 let playing = 0;
 function showPlaying() {
   $("play").querySelector("path").setAttribute("d", playing ? "M3 2h3.6v12H3zM9.4 2H13v12H9.4z" : "M3 1.5v13L14 8z");
-  $("play").querySelector("span").textContent = playing ? "Pause" : "Play";
+  $("play").title = playing ? "Pause" : "Play: one dot after another, ten a second";
 }
 function pause() {
   clearInterval(playing);
@@ -615,13 +614,20 @@ $("raw").onclick = () => {
   $("raw").querySelector("span").textContent = isRaw ? "Show computed" : "Show raw text";
   scrollToTape();
 };
+// For a moment its icon is a tick, or a cross if the browser won't.
 async function copy(button, text) {
-  const words = button.querySelector("span"), were = button.dataset.words ||= words.textContent;
-  try { await navigator.clipboard.writeText(text); words.textContent = "Copied"; } catch { words.textContent = "Couldn’t copy"; }
-  setTimeout(() => words.textContent = were, 1500);
+  const icon = button.querySelector("svg"), was = button.dataset.icon ||= icon.innerHTML;
+  let sign = "M2.5 8.5L6.5 12.5 13.5 4";
+  try { await navigator.clipboard.writeText(text); } catch { sign = "M3.5 3.5l9 9M12.5 3.5l-9 9"; }
+  icon.innerHTML = `<path fill="none" stroke="currentColor" stroke-width="2.4" d="${sign}"/>`;
+  setTimeout(() => icon.innerHTML = was, 1500);
 }
 $("copy").onclick = () => copy($("copy"), line.value);
-$("link").onclick = () => copy($("link"), new URL(linkTo(line.value), location.href).href);
+$("link").onclick = () => {
+  clearTimeout(toRemember);
+  window.history.replaceState(null, "", linkTo(line.value));
+  copy($("link"), location.href);
+};
 // ---- To explain a machine.  This only reads the rules, and runs nothing.
 
 // {A: {0: {write: "1", move: "R", next: "B"}, 1: null for ---}}, or nothing if they're not whole rules.
