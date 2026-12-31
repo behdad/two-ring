@@ -212,4 +212,5 @@ Tried in HarfBuzz 11.5 and 15.2, Chrome and Firefox.  Not in Safari, whose shape
 ## License
 
 The code is under the [MIT license](LICENSE).  The font is made from [PT Mono](https://fonts.google.com/specimen/PT+Mono)
-and under its license, the [SIL Open Font License](OFL.txt).
+by ParaType, and under its license, the [SIL Open Font License](OFL.txt).  PT Mono's name is reserved,
+so this one has its own.

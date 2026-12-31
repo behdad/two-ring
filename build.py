@@ -27,6 +27,7 @@ from glyphs import marks, nothing, ordinary, stop_sign, typed
 from tiles import add_colours, draw_dots, draw_head, draw_stop_sign, draw_tiles
 
 HERE = Path(__file__).parent
+VERSION = "1.000"
 PT_MONO = Path("~/google-fonts/ofl/ptmono/PTM55FT.ttf").expanduser()
 DIST = HERE / "dist"
 
@@ -98,24 +99,37 @@ def add_empty(font, name):
 
 
 def set_names(font, name, description):
+    """It's PT Mono's letters in another font, so the names are its own.  (PT Mono's and ParaType's are reserved.)"""
     names = font["name"]
     for record in list(names.names):
         if record.nameID in (1, 16):
             record.string = name
-        elif record.nameID in (3, 4):
+        elif record.nameID == 3:
+            record.string = f"{VERSION};{name.replace(' ', '')}-Regular"
+        elif record.nameID == 4:
             record.string = f"{name} Regular"
+        elif record.nameID == 5:
+            record.string = f"Version {VERSION}"
         elif record.nameID == 6:
             record.string = f"{name.replace(' ', '')}-Regular"
         elif record.nameID == 7:                     # PT Mono's trademark
             names.names.remove(record)
         elif record.nameID == 0:
             record.string = f"{record.toUnicode()} The Turing machine: Copyright © 2026 Behdad Esfahbod."
+        elif record.nameID == 8:
+            record.string = "Behdad Esfahbod"
         elif record.nameID == 9:
             record.string = f"Behdad Esfahbod (the Turing machine), {record.toUnicode()} (the letters)"
         elif record.nameID == 10:
             record.string = f"{description} By Behdad Esfahbod. The letters are PT Mono's."
         elif record.nameID == 11:
             record.string = "https://behdad.org/two-ring/"
+        elif record.nameID == 12:
+            record.string = "https://behdad.org/"
+        elif record.nameID == 13:                    # the license, and before it, whose it is
+            record.string = f"Copyright (c) 2026, Behdad Esfahbod (https://behdad.org/two-ring/).\r\n{record.toUnicode()}"
+    font["head"].fontRevision = float(VERSION)
+    font["OS/2"].achVendID = "    "                  # none; it was ParaType's
     font["post"].formatType = 2.0
     font["post"].extraNames = []
     font["post"].mapping = {}
