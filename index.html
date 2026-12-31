@@ -2,6 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Behdad Esfahbod">
 <title>Two Ring: a font that runs Turing machines</title>
 <link rel="icon" href="favicon.png?v=0cf32e8cc4">
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=ae6941b2ce">
@@ -9,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=block">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=4e65cb241f) format("woff2"); font-display: block; }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=277f0e3273) format("woff2"); font-display: block; }
 
 :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
@@ -27,6 +28,9 @@ h2 code, h3 code, th code { font-size: inherit; font-weight: 400; }
 ol, ul { margin: 0 0 12px; padding-left: 1.4em; max-width: 46em; }
 li { margin-bottom: 8px; }
 header { display: flow-root; }
+header p { text-wrap: pretty; }
+header > :last-child { margin-bottom: 0; }
+.by { font: 600 22px/1.3 Aleo, serif; margin: 2px 0 10px; }
 .photo { float: right; width: clamp(6.5rem, 14vw, 8.5rem); margin: .35rem 0 0 1rem; }
 .photo img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 5px 16px #00000026; transition: transform .2s, box-shadow .2s; }
 .photo img:hover { transform: translateY(-2px); box-shadow: 0 8px 22px #0000002e; }
@@ -36,6 +40,7 @@ header { display: flow-root; }
 #rings a { outline: 0; }
 #rings p { font-style: italic; text-align: center; text-wrap: balance; margin: 14px 10px 6px; }
 footer { margin-top: 24px; font-size: 16px; color: var(--quiet); }
+footer svg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -2px; fill: var(--ink); }
 .card { background: #fff; border-radius: 8px; box-shadow: 0 2px 14px #84354222; padding: 20px; margin-top: 20px; }
 .card > :last-child { margin-bottom: 0; }
 
@@ -117,7 +122,9 @@ dd { margin: 0; }
 <header>
   <a class="photo" href="rings-large.webp?v=921c6e5610"><img src="rings.webp?v=e901185102" width="480" height="480" alt="Two rings, linked"></a>
   <h1>TWO RING</h1>
+  <p class="by">by <a href="/">Behdad Esfahbod</a></p>
   <p>A universal Turing machine that is a font. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text.</p>
+  <p>In 2015 I showed that fonts can do this, in my talk <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a>. That was a proof on slides. This is the font.</p>
 </header>
 <dialog id="rings">
   <img src="rings-large.webp?v=921c6e5610" width="1600" height="1600" alt="Two rings, linked" loading="lazy">
@@ -313,18 +320,19 @@ dd { margin: 0; }
 
   <h3>Is AAT’s <code>morx</code> Turing complete too?</h3>
   <p>No, and that’s by its design, not for any shaper’s limits. It goes a bit further than a plain finite state machine, a DFA: it can stay at a glyph and go on in another state (a null transition), it can change the text, and it has the use of a stack. But that’s not enough. It’s a fixed list of such machines, with at most <a href="#one-stack">one stack</a> each, and it would take two.</p>
-  <p>Behdad Esfahbod, who wrote HarfBuzz and gave the talk below, <a href="https://x.com/behdadesfahbod/status/958065026262183936">tweeted in 2018</a> that he had just proved it is. The idea was to loop with null transitions, and to remember things by inserting glyphs. He never wrote it down, and it’s one stack short.</p>
+  <p>In 2018 <a href="https://x.com/behdadesfahbod/status/958065026262183936">I tweeted</a> that I had just proved it is. The idea was to loop with null transitions, and to remember things by inserting glyphs. I never wrote it down, and I was wrong: it’s one stack short.</p>
 
   <h3>Is this new?</h3>
-  <p>The idea is from 2015. The talk <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a> showed that OpenType Layout’s <code>GSUB</code> is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
+  <p>The idea is from 2015. In my talk <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a> I showed that OpenType Layout’s <code>GSUB</code> is Turing complete, with a Turing machine written in its rules. The name is from there too: 2️⃣💍. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
   <p>In 2019 there was the <a href="https://litherum.blogspot.com/2019/03/addition-font.html">Addition Font</a>, which made the rounds as <a href="https://news.ycombinator.com/item?id=19358255">“Proving the Turing Completeness of Fonts”</a>. It makes the case that <code>GSUB</code> has what it takes, but what it shows is a font that adds two numbers, in a HarfBuzz with its limit on depth taken out. Adding takes much less than a Turing machine, so that alone shows neither Turing completeness nor universality.</p>
 
   <h3>What is it good for?</h3>
   <p>To see how far a font can go, and why shapers have to be careful with them.</p>
 </div>
 
-<footer>For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari has a shaper of its own, and hasn’t been tried.<br>
-<a href="https://github.com/behdad/two-ring/tree/main/dist">The fonts</a> · <a href="https://github.com/behdad/two-ring">Source code</a> · <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a>, the 2015 talk it comes from</footer>
+<footer>Made by <a href="/">Behdad Esfahbod</a>, who also wrote HarfBuzz, the shaper that runs it.<br>
+For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari has a shaper of its own, and hasn’t been tried.<br>
+<a href="https://github.com/behdad/two-ring/tree/main/dist">The fonts</a> · <a class="whole" href="https://github.com/behdad/two-ring"><svg viewBox="0 0 24 24"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>Source code</a> · <a href="/doc/?slide=31#universal-shaping">Universal Shaping</a>, my 2015 talk that it comes from</footer>
 </main>
 
 <script>

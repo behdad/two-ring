@@ -3,6 +3,9 @@
 A universal Turing machine that is a font: type a Turing machine, and the
 font runs it.  Try it: <https://behdad.org/two-ring/>
 
+By [Behdad Esfahbod](https://behdad.org/).  In 2015 I showed that fonts can do this, in my talk
+[Universal Shaping][talk].  That was a proof on slides.  This is the font.
+
     1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000!
 
 Set in Two Ring, that line is a four-state Busy Beaver, and its tape as the
@@ -22,8 +25,7 @@ can still be run, on the tape of one of those.
 others, stops a font that asks for too much work, on purpose, so that none can
 hang a program or use up its memory.
 
-(The name: 2️⃣💍, from the talk [Universal Shaping][talk], IUC 39, 2015,
-where `GSUB` was shown to be Turing complete.)
+(The name, 2️⃣💍, is from the talk too: IUC 39, 2015.)
 
 [small]: https://mural.maynoothuniversity.ie/id/eprint/12416/
 [talk]: https://behdad.org/doc/?slide=31#universal-shaping
@@ -150,7 +152,7 @@ stack, a pushdown automaton, for which halting can be decided; and so it can for
 them, one after another.  (It's less, as the text is on that same stack: once it gets to the next
 glyph typed, all it put on top is gone, and only its state is left.)  A Turing machine needs two stacks.
 
-[In 2018][tweet] Behdad Esfahbod tweeted that he had just proved `morx` Turing complete.  That doesn't
+In 2018 [I tweeted][tweet] that I had just proved `morx` Turing complete.  That doesn't
 hold.  The idea was `DontAdvance` for the loop and insertion for the memory, and both work, but that's one
 stack.  It would hold if a mark stayed with its glyph as others are put in before it: they'd go in at the far
 end and be read at the near one, and such a queue is as good as two stacks.  But a mark is a place in the
@@ -172,7 +174,7 @@ no standard, and not there unless HarfBuzz is built with it.  For this exercise 
 
 ## Before this
 
-The talk of 2015 has a Turing machine written in `GSUB` rules, one machine at a
+My talk of 2015 has a Turing machine written in `GSUB` rules, one machine at a
 time, that never stops.  This font reads the machine from the text, stops when it
 does, and runs in HarfBuzz as it is.
 

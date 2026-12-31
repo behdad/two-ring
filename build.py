@@ -44,7 +44,7 @@ def build(source):
         add_empty(font, glyph)
     layout = machine.turing_machine(font.getGlyphOrder())
     font["GSUB"], font["GDEF"] = layout.gsub(), layout.gdef()
-    finish(font, layers, "Two Ring")
+    finish(font, layers, "Two Ring", "A universal Turing machine that is a font.")
     return font
 
 
@@ -59,7 +59,7 @@ def build_aat(source):
         add_empty(font, glyph)
     font["morx"] = DefaultTable("morx")
     font["morx"].data = aat_machine.turing_machine(font.getReverseGlyphMap(rebuild=True).__getitem__)
-    finish(font, layers, "Two Ring AAT")
+    finish(font, layers, "Two Ring AAT", "A Turing machine simulator that is a font, for 480 steps.")
     return font
 
 
@@ -69,9 +69,9 @@ def letters_and_tiles(source):
     return font, draw_tiles(font)
 
 
-def finish(font, layers, name):
+def finish(font, layers, name, description):
     add_colours(font, layers)
-    set_names(font, name)
+    set_names(font, name, description)
     set_line_height(font)
 
 
@@ -97,7 +97,7 @@ def add_empty(font, name):
     font["hmtx"][name] = (0, 0)
 
 
-def set_names(font, name):
+def set_names(font, name, description):
     names = font["name"]
     for record in list(names.names):
         if record.nameID in (1, 16):
@@ -108,6 +108,14 @@ def set_names(font, name):
             record.string = f"{name.replace(' ', '')}-Regular"
         elif record.nameID == 7:                     # PT Mono's trademark
             names.names.remove(record)
+        elif record.nameID == 0:
+            record.string = f"{record.toUnicode()} The Turing machine: Copyright © 2026 Behdad Esfahbod."
+        elif record.nameID == 9:
+            record.string = f"Behdad Esfahbod (the Turing machine), {record.toUnicode()} (the letters)"
+        elif record.nameID == 10:
+            record.string = f"{description} By Behdad Esfahbod. The letters are PT Mono's."
+        elif record.nameID == 11:
+            record.string = "https://behdad.org/two-ring/"
     font["post"].formatType = 2.0
     font["post"].extraNames = []
     font["post"].mapping = {}
