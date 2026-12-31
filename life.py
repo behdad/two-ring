@@ -61,9 +61,9 @@ def tape(cells):
     return f"0{WALL}>" + "".join(map(str, cells)) + str(WALL) + "0" * (WIDTH + 3)
 
 
-def with_glider(before=15 + 1, length=83):
+def with_glider(before=15 + 10 + 1, length=83):
     """As on the page, which shows seven rows of 25, each five cells after the last, and has 15 cells before them and 13 after,
-    as what's drawn there may grow.  A generation of the glider takes 272 steps, two for each cell and some for its own."""
+    as what's drawn there may grow.  The glider starts at the top of the middle five columns, 10 cells on.  A generation of the glider takes 272 steps, two for each cell and some for its own."""
     places = {before + row * WIDTH + column for row, column in GLIDER}
     return tape([int(i in places) for i in range(length)])
 

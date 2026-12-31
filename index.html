@@ -327,10 +327,10 @@ dd code { white-space: nowrap; }
 <div class="card" id="life">
   <h2><a href="#life" class="anchor">∞</a>Game of Life</h2>
   <p>Conway’s <a href="https://en.wikipedia.org/wiki/Conway%27s_Game_of_Life">Game of Life</a> is played on a board, and a Turing machine has only a tape. So this machine has its tape wound round a tube, five cells to a turn. The neighbours of a cell are then the ones 1, 4, 5 and 6 cells away, before it and after it.</p>
-  <p>Below is the tape, unrolled: each row starts five cells after the one above it. There’s only one glider on it. You see it again and again, as you would going round the tube. Click the cells to set the board yourself.</p>
+  <p>Below is the tape, unrolled. The five columns in the middle are once round the tube, and each row goes on where the one above it ends. The faded ones are what you’d see going on round: the same cells again, so there’s only one glider. Click the cells to set the board yourself.</p>
   <canvas id="board"></canvas>
-  <div class="buttons"><button id="live"><svg viewBox="0 0 16 16"><path/></svg><span></span></button><button id="restart" title="Back to the start"><svg viewBox="0 0 16 16"><path d="M2 2h2.4v12H2zM14 1.5v13L5.4 8z"/></svg></button><button id="glider">Glider</button><button id="clear">Clear</button><span id="generation"></span></div>
-  <p>Each picture is the same line, with 68 more dots than the last. The machine goes over the tape and back, and that’s a generation: 272 steps with a glider, and more with more cells alive. On the way right, each living cell adds one to its neighbours after it, and on the way back to the ones before it. That’s what the colours are: a symbol says how many living neighbours have been counted, from 0 to 4, and whether the cell itself is alive. So it takes all 10 symbols. It takes all 26 states too, most of them to find the way to the neighbours: <a href="https://github.com/behdad/two-ring/blob/main/life.py">life.py</a> writes them. To go through it a step at a time, <a href="#input" id="to-input">put it in the box</a>.</p>
+  <div class="buttons"><button id="live"><svg viewBox="0 0 16 16"><path/></svg><span></span></button><button id="restart" title="Back to the start"><svg viewBox="0 0 16 16"><path d="M2 2h2.4v12H2zM14 1.5v13L5.4 8z"/></svg></button><button id="glider">Glider</button><button id="blinker">Blinker</button><button id="clear">Clear</button><span id="generation"></span></div>
+  <p>Each picture is the same line, with more dots than the last. The machine goes over the tape and back, and that’s a generation: 272 steps with a glider, 230 with a blinker, and more with more cells alive. On the way right, each living cell adds one to its neighbours after it, and on the way back to the ones before it. That’s what the colours are: a symbol says how many living neighbours have been counted, from 0 to 4, and whether the cell itself is alive. So it takes all 10 symbols. It takes all 26 states too, most of them to find the way to the neighbours: <a href="https://github.com/behdad/two-ring/blob/main/life.py">life.py</a> writes them. To go through it a step at a time, <a href="#input" id="to-input">put it in the box</a>.</p>
 </div>
 
 <div class="card" id="faq">
@@ -883,12 +883,21 @@ window.addEventListener("resize", () => { if ($("rings").open) fitLove(); });
 // The Life machine's tape, unrolled.  The font draws the line, once for each picture, and it's cut into rows here.
 const LIFE = {
   // From life.py, with a glider.
-  machine: "0RA1RB2RA3RB4RA5LL6RB7RB8RA9RB_8RC3RC4RC9RC5RC5RC6RC6RC2RC7RC_0RD1RD2RD3RD4RD5RD6RD7RD8RD9RD_0RE1RE2RE3RE4RE5RE6RE7RE8RE9RE_8RF3RF4RF9RF5RF5RF6RF6RF2RF7RF_8RG3RG4RG9RG5RG5RG6RG6RG2RG7RG_8LK3LK4LK9LK5LK5LK6LK6LK2LK7LK_0LA1LA2LA3LA4LA5LA6LA7LA8LA9LA_0LH1LH2LH3LH4LH5LH6LH7LH8LH9LH_0LI1LI2LI3LI4LI5LI6LI7LI8LI9LI_0LJ1LJ2LJ3LJ4LJ5LJ6LJ7LJ8LJ9LJ_0LN1RM0LN3RM1LN5LY6RM7RM0LN9RM_0RA1RA2RA3RA4RA5RA6RA7RA8RA9RA_0LN0LO0LN0LO1LN5LY0LO1LO0LN1LO_8LP3LP4LP9LP5LP5LP6LP6LP2LP7LP_0LQ1LQ2LQ3LQ4LQ5LQ6LQ7LQ8LQ9LQ_0LR1LR2LR3LR4LR5LR6LR7LR8LR9LR_8LS3LS4LS9LS5LS5LS6LS6LS2LS7LS_8LT3LT4LT9LT5LT5LT6LT6LT2LT7LT_8RX3RX4RX9RX5RX5RX6RX6RX2RX7RX_0RN1RN2RN3RN4RN5RN6RN7RN8RN9RN_0RU1RU2RU3RU4RU5RU6RU7RU8RU9RU_0RV1RV2RV3RV4RV5RV6RV7RV8RV9RV_0RW1RW2RW3RW4RW5RW6RW7RW8RW9RW_0RM1RZ2RZ3RZ4RZ5RZ6RZ7RZ8RZ9RZ_0LN0LN0LN0LN0LN0LN0LN0LN0LN0LN:05>00000000000000000100000100111000000000000000000000000000000000000000000000000000000500000000",
+  machine: "0RA1RB2RA3RB4RA5LL6RB7RB8RA9RB_8RC3RC4RC9RC5RC5RC6RC6RC2RC7RC_0RD1RD2RD3RD4RD5RD6RD7RD8RD9RD_0RE1RE2RE3RE4RE5RE6RE7RE8RE9RE_8RF3RF4RF9RF5RF5RF6RF6RF2RF7RF_8RG3RG4RG9RG5RG5RG6RG6RG2RG7RG_8LK3LK4LK9LK5LK5LK6LK6LK2LK7LK_0LA1LA2LA3LA4LA5LA6LA7LA8LA9LA_0LH1LH2LH3LH4LH5LH6LH7LH8LH9LH_0LI1LI2LI3LI4LI5LI6LI7LI8LI9LI_0LJ1LJ2LJ3LJ4LJ5LJ6LJ7LJ8LJ9LJ_0LN1RM0LN3RM1LN5LY6RM7RM0LN9RM_0RA1RA2RA3RA4RA5RA6RA7RA8RA9RA_0LN0LO0LN0LO1LN5LY0LO1LO0LN1LO_8LP3LP4LP9LP5LP5LP6LP6LP2LP7LP_0LQ1LQ2LQ3LQ4LQ5LQ6LQ7LQ8LQ9LQ_0LR1LR2LR3LR4LR5LR6LR7LR8LR9LR_8LS3LS4LS9LS5LS5LS6LS6LS2LS7LS_8LT3LT4LT9LT5LT5LT6LT6LT2LT7LT_8RX3RX4RX9RX5RX5RX6RX6RX2RX7RX_0RN1RN2RN3RN4RN5RN6RN7RN8RN9RN_0RU1RU2RU3RU4RU5RU6RU7RU8RU9RU_0RV1RV2RV3RV4RV5RV6RV7RV8RV9RV_0RW1RW2RW3RW4RW5RW6RW7RW8RW9RW_0RM1RZ2RZ3RZ4RZ5RZ6RZ7RZ8RZ9RZ_0LN0LN0LN0LN0LN0LN0LN0LN0LN0LN:05>00000000000000000000000000010000010011100000000000000000000000000000000000000000000500000000",
   turn: 5, first: 17, rows: 7, columns: 25,         // cells
-  steps: 68, generation: 272, last: 8 * 272,        // of the glider
   every: 220,                                       // milliseconds
 };
 const NO_LIFE = LIFE.machine.replace(/>.*/, tape => tape.replaceAll("1", "0"));
+// The line with that cell of the board the other way.  The > isn't a cell, and comes after two.
+function turnOver(machine, cell) {
+  const at = machine.indexOf(">") - 1 + LIFE.first + cell;
+  return machine.slice(0, at) + (machine[at] === "1" ? "0" : "1") + machine.slice(at + 1);
+}
+const BLINKER = [26, 27, 28].reduce(turnOver, NO_LIFE);
+// How many steps a generation takes, and how many there are from picture to picture.  With others it varies, and isn't told.
+const PACES = new Map([[LIFE.machine, { generation: 272, steps: 68 }], [BLINKER, { generation: 230, steps: 46 }]]);
+const pace = () => PACES.get(lifeLine) || PACES.get(LIFE.machine);
+const lastOfLife = () => 8 * pace().generation;
 let lifeLine = LIFE.machine, life = 0, living, lifeIsSlow = false;
 const boards = new Map();                           // by how many steps
 function showLife() {
@@ -909,20 +918,24 @@ function showLife() {
     rows.width = board.width;
     rows.height = board.height;
     for (let row = 0; row < LIFE.rows; row++) rows.getContext("2d").drawImage(tape, -(LIFE.first + row * LIFE.turn) * tile, row * tile);
+    const fade = rows.getContext("2d"), side = (LIFE.columns - LIFE.turn) / 2 * tile;           // all but once round the tube
+    fade.fillStyle = "#ffffffa8";
+    fade.fillRect(0, 0, side, rows.height);
+    fade.fillRect(rows.width - side, 0, side, rows.height);
     boards.set(life, rows);
   }
   const pen = board.getContext("2d");
   pen.clearRect(0, 0, board.width, board.height);
   pen.drawImage(boards.get(life), 0, 0);
   const steps = `${life.toLocaleString("en")} steps`;            // how long a generation takes depends on what's there
-  $("generation").textContent = lifeLine === LIFE.machine ? `Generation ${Math.floor(life / LIFE.generation)}, ${steps}` : steps;
+  $("generation").textContent = PACES.has(lifeLine) ? `Generation ${Math.floor(life / pace().generation)}, ${steps}` : steps;
   $("live").querySelector("path").setAttribute("d", living ? "M3 2h3.6v12H3zM9.4 2H13v12H9.4z" : "M3 1.5v13L14 8z");
   $("live").querySelector("span").textContent = living ? "Pause" : "Play";
 }
 function live() {
-  const start = performance.now(), step = lifeIsSlow ? LIFE.generation : LIFE.steps;       // then only whole generations
+  const start = performance.now(), step = lifeIsSlow ? pace().generation : pace().steps;       // then only whole generations
   life += step - life % step;
-  if (life === LIFE.last) living = 0;
+  if (life === lastOfLife()) living = 0;
   showLife();
   const took = performance.now() - start;
   lifeIsSlow = took > 2 * LIFE.every;
@@ -938,18 +951,18 @@ function setLife(machine) {                         // and it's at the start
 $("live").onclick = () => {
   clearTimeout(living);
   living = living ? 0 : 1;
-  if (living && life === LIFE.last) life = 0;
+  if (living && life === lastOfLife()) life = 0;
   showLife();
   if (living) living = setTimeout(live, LIFE.every);
 };
 $("restart").onclick = () => setLife(lifeLine);
 $("glider").onclick = () => setLife(LIFE.machine);
+$("blinker").onclick = () => setLife(BLINKER);
 $("clear").onclick = () => setLife(NO_LIFE);
 $("board").onclick = event => {
   const { left, top, width, height } = $("board").getBoundingClientRect();
   const column = Math.floor((event.clientX - left) / width * LIFE.columns), row = Math.floor((event.clientY - top) / height * LIFE.rows);
-  const at = lifeLine.indexOf(">") - 1 + LIFE.first + row * LIFE.turn + column;            // the > isn't a cell, and comes after two
-  setLife(lifeLine.slice(0, at) + (lifeLine[at] === "1" ? "0" : "1") + lifeLine.slice(at + 1));
+  setLife(turnOver(lifeLine, row * LIFE.turn + column));
 };
 $("to-input").onclick = event => {
   event.preventDefault();
