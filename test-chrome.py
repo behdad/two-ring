@@ -26,7 +26,7 @@ from tiles import HALTED_COLOUR, HEAD_COLOUR, PALETTE
 HERE = Path(__file__).parent
 CHROME = os.environ.get("CHROME", "google-chrome")
 PAGE = (HERE / "index.html").read_text()
-MACHINES = re.findall(r'\["(.*?)", "(.*?)"\]', PAGE)
+MACHINES = re.findall(r'\["(.*?)", "(.*?)",', PAGE)
 RGB = [tuple(int(colour[i:i + 2], 16) for i in (1, 3, 5)) for colour in PALETTE]
 
 FONT_SIZE, TILE = 40, 32                # in pixels: a tile is .8 em

@@ -334,17 +334,24 @@ For browsers that shape text with HarfBuzz, such as Chrome and Firefox. Safari h
 </main>
 
 <script>
-// Each with its name and its line.
+// Each with its name, its line, and what it does.
 const MACHINES = [
-  ["Busy Beaver, 2 states", "1RB1LB_1LA1RZ:0000>0000"],
-  ["Busy Beaver, 4 states", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000"],
-  ["2 states, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000"],
-  ["3 + 4", "1RB1RA_0LC1RB_---0RZ:>1110111100"],
-  ["Count in binary", "2RB2RB1LA_0LA1RB2RB:00000>00"],
-  ["Count in tens", "1RC2RC3RC4RC5RC6RC7RC8RC9RC0LB_1RA2RA3RA4RA5RA6RA7RA8RA9RA0LD_0LA_1RE2RE3RE4RE5RE6RE7RE8RE9RE---_0RA:00>00"],
-  ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100"],
+  ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100",
+    "Sorts the 1s and 2s on its tape: 2121121 becomes 1111222."],
+  ["3 + 4", "1RB1RA_0LC1RB_---0RZ:>1110111100",
+    "Adds in tally marks: 111 and 1111 become 1111111."],
+  ["Count in tens", "1RC2RC3RC4RC5RC6RC7RC8RC9RC0LB_1RA2RA3RA4RA5RA6RA7RA8RA9RA0LD_0LA_1RE2RE3RE4RE5RE6RE7RE8RE9RE---_0RA:00>00",
+    "Counts 1, 2, 3 and on, with a colour for each digit. It never stops."],
+  ["Count in binary", "2RB2RB1LA_0LA1RB2RB:00000>00",
+    "Counts 1, 10, 11, 100 and on. 0 is the blank tape, so the digits 0 and 1 are written 1 and 2. It never stops."],
+  ["Busy Beaver, 2 states", "1RB1LB_1LA1RZ:0000>0000",
+    "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 2 states nothing beats this one: four 1s, in 6 steps."],
+  ["Busy Beaver, 4 states", "1RB1LB_1LA0LC_1RZ1LD_1RD0RA:000000000000>00000",
+    "The Busy Beaver game: with so many states, leave as many 1s as you can on a blank tape, and stop. With 4 states nothing beats this one: thirteen 1s, in 107 steps."],
+  ["2 states, 3 symbols", "1RB2LB1RZ_2LA2RB1LB:00000000>00000",
+    "A Busy Beaver too, but with 2s as well as 1s. With 2 states and 3 symbols nothing beats this one: nine cells filled, in 38 steps."],
 ];
-const FIRST = 1;                                    // the one to start with; #3 in the address is another
+const FIRST = 0;                                    // the one to start with; #3 in the address is another
 const COUNTS = [10, 50, 200];                       // of steps, for the history to show at a time
 const LETTER_WIDTH = .6, TILE_WIDTH = .8;           // in the font, in ems
 
@@ -449,8 +456,9 @@ for (const count of COUNTS) {
 line.oninput = show;
 line.onkeydown = event => { if (event.key === "Enter") event.preventDefault(); };
 
-for (const [name, machine] of MACHINES) {
+for (const [name, machine, whatItDoes] of MACHINES) {
   const button = element("button", name);
+  button.title = whatItDoes;
   // It's run, or it's at its start, as the last one was run or debugged.
   button.onclick = () => {
     setLine(machine + (split(line.value).clock.includes("!") ? "!" : ""));
