@@ -47,10 +47,6 @@ header { display: flow-root; }
 h1:has(+ .date) { margin-bottom: 4px; }
 .date { color: var(--quiet); font-size: 16px; }
 header p { text-wrap: pretty; }
-.contents { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 16px; }
-.contents a { white-space: nowrap; }
-.contents .play { margin-right: -10px; padding: 8px 14px; border-radius: 8px; font-weight: 700; color: #fff; background: var(--accent); text-decoration: none; }
-.contents .play:hover { background: var(--dark); }
 header > :last-child { margin-bottom: 0; }
 .photo { float: right; width: clamp(6.5rem, 14vw, 8.5rem); margin: .35rem 0 0 1rem; }
 .photo img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 5px 16px #00000026; transition: transform .2s, box-shadow .2s; }
@@ -250,7 +246,6 @@ dd code { white-space: nowrap; }
   <h1>TWO RING</h1>
   <p class="date">December 31, 2026</p>
   <p>A <a href="https://en.wikipedia.org/wiki/Turing_machine#Universal_Turing_machines">universal Turing machine</a> in a font, by <a class="whole" href="https://behdad.org/">Behdad Esfahbod</a>. The machine is a line of text, and the font runs it. There’s no program on this page that does it: only the font, and the text. The name is <span class="whole">2️⃣💍</span>. Say it out loud. Questions? See the <a href="#faq">FAQ</a>.</p>
-  <p class="contents"><a href="#snake" class="play">Play Snake</a><a href="#life" class="play">Game of Life</a><a href="#use">How to use it</a><a href="#inside">A machine in a machine</a><a href="#works">How it works</a></p>
 </header>
 <dialog id="rings">
   <div id="keepsake">
