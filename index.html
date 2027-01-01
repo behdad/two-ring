@@ -312,7 +312,7 @@ dd code { white-space: nowrap; }
   </details>
 </div>
 
-<details class="card" id="use" open>
+<details class="card" id="use">
   <summary><h2><a href="#use" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>How to use it</h2></summary>
   <p>Choose one of the preset machines, or type your own in the box. It’s a line of text: the machine’s rules, a colon, its tape, and then a <b>!</b> to run it, or a dot for each step to take. The buttons only type those for you. Run puts a <b>!</b> there, or <b>!!</b> for a preset that takes more than 512 steps. Debug is for the dots, and has four more buttons. The first goes to the start, with no dots. The next goes a step back, with one less. Then there’s play, which adds one after another, ten a second, till you pause it. And the last adds one, and the machine takes one more step. Play can’t tell when the machine has stopped, as only the font knows that, so by itself it ends after 512. Under those are two sections to open and close: the tape after every step, and the machine’s rules, drawn.</p>
   <details>
@@ -532,9 +532,8 @@ Works in Chrome, Firefox and Safari. Safari has a shaper of its own, with <a hre
 // Each with its name, its line, what it does, and how; its clock, if it takes more than a ! to run it; and what to see in the end.
 const MACHINES = [
   ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100",
-    "Sorts its tape: 2121121 becomes 1111222.",
-    "It swaps a 2 and a 1 right after it, till there are none.",             // short: on a phone, the box is to be in sight
-    "!", "The 1s are black, and the 2s are teal."],
+    "Sorts 1s (black) and 2s (teal): 2121121 becomes 1111222.",
+    "It swaps any 2 with a 1 right after it."],                              // short: on a phone, the box is to be in sight
   ["Collatz", "---0LB0LA_1RZ1LC2LD_2LD1LC2LD_1RF2LC1LE_0RF1LD2LE_0LA1RF2RF:000000000011>1",
     "If the number is even, halve it; if it’s odd, triple it and add one; and so on till it’s 1. From 7 that’s 22, 11, 34, 17 and on. Does it end for every number? Nobody knows.",
     "That’s the <a href='https://en.wikipedia.org/wiki/Collatz_conjecture'>Collatz conjecture</a>. The number is in binary, with a 2 for a digit 0, as 0 is the blank tape. A takes the 0s off its end, and each halves it. At a 1, B to E triple it and add one, going left, and F goes back. When there’s only that 1, it stops."],
@@ -778,6 +777,7 @@ function endOpening() {
   const { machine } = split(line.value);
   stopOpening();
   setLine(machine + "!");
+  $("caption").textContent = "And a ! runs it all at once.";                // never empty here: what's pressed would move away
 }
 for (const what of ["pointerdown", "focusin"]) $("input").addEventListener(what, () => { if (opening) endOpening(); }, true);
 // For a moment its icon is a tick, or a cross if the browser won't.
