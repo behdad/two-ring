@@ -211,11 +211,12 @@ dd code { white-space: nowrap; }
 /* What runs what: boxes in boxes, and what each is to the next, on both sides of the edge */
 .deeper { margin: 26px 0 18px; }
 .deeper div { position: relative; padding: 9px 14px 14px; border: 2px solid var(--dark); border-radius: 10px; }
-.deeper > div { background: var(--dark); color: #fff; }                          /* from all program to all data */
-.deeper div div { margin-top: 22px; background: #dfa9a8; color: var(--ink); }
-.deeper div div div { background: #f0cfcd; }
-.deeper div div div div { background: #fae9e8; }
-.deeper div div div div div { background: #fff; }
+.deeper > div { background: #571f2b; color: #fff; }                              /* from the machine itself to all data */
+.deeper div div { margin-top: 22px; background: var(--dark); }
+.deeper div div div { background: #dfa9a8; color: var(--ink); }
+.deeper div div div div { background: #f0cfcd; }
+.deeper div div div div div { background: #fae9e8; }
+.deeper div div div div div div { background: #fff; }
 .deeper h4 { margin: 0 80px 2px 0; }
 .deeper p { margin: 0; font-size: 16px; }
 .deeper > p { margin-top: 10px; color: var(--quiet); }
@@ -244,7 +245,7 @@ dd code { white-space: nowrap; }
   <h1>TWO RING</h1>
   <p class="date">December 31, 2026</p>
   <p>A <a href="https://en.wikipedia.org/wiki/Turing_machine#Universal_Turing_machines">universal Turing machine</a> in a font, by <a class="whole" href="https://behdad.org/">Behdad Esfahbod</a>. The machine is a line of text, and the font runs it. There’s no program on this page that does it: only the font, and the text. The name is <span class="whole">2️⃣💍</span>. Say it out loud. Questions? See the <a href="#faq">FAQ</a>.</p>
-  <p class="contents"><a href="#snake" class="play">Play Snake</a><a href="#life" class="play">Game of Life</a><a href="#use">How to use it</a><a href="#inside">A machine in the machine</a><a href="#works">How it works</a></p>
+  <p class="contents"><a href="#snake" class="play">Play Snake</a><a href="#life" class="play">Game of Life</a><a href="#use">How to use it</a><a href="#inside">A machine in a machine</a><a href="#works">How it works</a></p>
 </header>
 <dialog id="rings">
   <div id="keepsake">
@@ -270,6 +271,7 @@ dd code { white-space: nowrap; }
 
 <div class="card" id="input">
   <h2><a href="#input" class="anchor">∞</a>Input</h2>
+  <p><b>Run</b> types a <b>!</b> after the tape, and the machine runs. <b>Debug</b> types a dot for each step.</p>
   <textarea id="line" spellcheck="false" autocapitalize="characters" autocomplete="off" wrap="off" rows="1"></textarea>
   <p id="caption"></p>
   <div class="buttons clock">
@@ -371,20 +373,21 @@ dd code { white-space: nowrap; }
 </details>
 
 <details class="card" id="inside" open>
-  <summary><h2><a href="#inside" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>A machine in the machine</h2></summary>
-  <p>The font runs any machine you type. One of the presets, <b><a href="#presets" class="preset">Neary and Woods’ universal machine</a></b>, can itself do what any other does: its rules stay the same, and what to compute is written on its tape. So the font is a universal machine, running a universal machine, running a program. <i>We need to go deeper.</i></p>
+  <summary><h2><a href="#inside" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>A machine in a machine in a machine</h2></summary>
+  <p>The font runs any machine you type. One of the presets, <a href="#presets" class="preset">Neary and Woods’ universal machine</a>, can itself do what any other does: its rules stay the same, and what to compute is written on its tape. So your computer runs the shaper, which runs the font, which runs this universal machine, which runs a program. <i>We need to go deeper.</i></p>
   <div class="deeper">
-    <div><span class="edge"><b>program</b></span><h4>The shaper</h4><p>HarfBuzz, or Core Text in Safari</p>
+    <div><span class="edge"><b>machine</b></span><h4>Your computer</h4><p>or your phone</p>
+    <div><span class="edge"><i>data</i><b>program</b></span><h4>The shaper</h4><p>HarfBuzz, or Core Text in Safari</p>
     <div><span class="edge"><i>data</i><b>program</b></span><h4>The font</h4><p class="raw">00 01 00 00 00 0A 00 24 00 DA 00 02 44 46 4C 54 00 0E 6C 61 74 6E 00 0E 00 04 00 00 00 00 FF FF 00 01 00 00 00 01 63 63 6D 70 00 08</p>
     <div><span class="edge"><i>data</i><b>program</b></span><h4>A universal machine</h4><p class="raw" id="its-rules"></p>
     <div><span class="edge"><i>data</i><b>program</b></span><h4>A program</h4><p class="raw tiles" id="its-program"></p>
     <div><span class="edge"><i>data</i></span><h4>A number</h4><p class="raw tiles" id="its-number"></p>
-    </div></div></div></div></div>
-    <p>Each is data to what’s around it, and a program for what’s in it.</p>
+    </div></div></div></div></div></div>
+    <p>Each is data to what’s around it, and a program for what’s in it. Only the first is a machine you can touch.</p>
   </div>
   <p>A machine written down as data, for another one to run, is from Turing’s paper of 1936. Computers work like that too: a program is in the same memory as its data. That’s known as the <a href="https://en.wikipedia.org/wiki/Von_Neumann_architecture">von Neumann architecture</a>.</p>
   <p>The number there is 01, in binary, and the program adds one to it. The last digit is a 1, so it becomes a 0, and it’s the next one’s turn; that’s a 0, so it becomes a 1, and that’s all. It gets 10: one and one is two. That takes the universal machine 23,825 steps.</p>
-  <p>The machine is from <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">Four Small Universal Turing Machines</a>, by Turlough Neary and Damien Woods, 2009. It’s mirrored here, left for right, as that’s less work for the font. <b><a href="#presets" class="preset">Wolfram’s universal machine</a></b>, another of the presets, is smaller, but it can’t stop, and needs a tape that’s filled in without end. This one starts from 171 cells, with nothing but 0s around them, and stops with the answer.</p>
+  <p>The machine is from <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">Four Small Universal Turing Machines</a>, by Turlough Neary and Damien Woods, 2009. It’s mirrored here, left for right, as that’s less work for the font. <a href="#presets" class="preset">Wolfram’s universal machine</a>, another of the presets, is smaller, but it can’t stop, and needs a tape that’s filled in without end. This one starts from 171 cells, with nothing but 0s around them, and stops with the answer.</p>
 </details>
 
 <details class="card" id="life" open>
@@ -467,7 +470,7 @@ dd code { white-space: nowrap; }
         <li>A rule that has made the text some 64 glyphs longer is given up on. That’s why the dots are used up: they make room for the cells that a machine adds. With <b>!!</b> nothing is, so HarfBuzz may give up on the loop, and then the font sets it off again, up to 64 times. That’s only of use with a shaper that gives up. With one that doesn’t, the first loop goes on till the machine stops.</li>
         <li>All the work is counted, against a budget that goes by the length of the text. This is the one you’ll meet, with very many steps.</li>
       </ul>
-      <p>Those are HarfBuzz’s, in Chrome and Firefox. In Safari it’s Core Text that runs the font, with limits of its own. Apple doesn’t say what they are, and we haven’t measured them, but they leave room for the 23,825 steps of <a href="#inside">a machine in the machine</a>. So the same line can get to its end in one browser, and be cut off in another.</p>
+      <p>Those are HarfBuzz’s, in Chrome and Firefox. In Safari it’s Core Text that runs the font, with limits of its own. Apple doesn’t say what they are, and we haven’t measured them, but they leave room for the 23,825 steps of <a href="#inside">a machine in a machine</a>. So the same line can get to its end in one browser, and be cut off in another.</p>
     </div>
   </details>
   <details>
@@ -556,7 +559,7 @@ const MACHINES = [
   // From universal.py.  The machine has no use for those 0s, but HarfBuzz allows a longer line more work.
   ["Neary and Woods’ universal machine", "1LA0RB2LC_0RC0RB2RB_0RC1RD2LA_1RI1RD2RD_0LF---2RH_1RD1LF2LF_2RD1LG2LG_0LG0LI2LH_1RE0LH0LA:2111211111111111111>10020020020000000020022002002000000000000000020022002002000000000000000020000000000000000000000000000000000220020020000000020000000000000000002200201001" + "0".repeat(1700),
     "9 states, 3 symbols, and universal: it can compute anything, and stop when it’s done. What to compute is on its tape. Here that’s to add one to 1, in binary: 01 becomes 10. It takes 23,825 steps, so give it a moment.",
-    "What you see is the left end of the tape. The 0 after the black squares was the last thing the machine read, and it wipes what it reads. The green disc and square are a long way to the right. More: <a href='#inside'>A machine in the machine</a>.",
+    "What you see is the left end of the tape. The 0 after the black squares was the last thing the machine read, and it wipes what it reads. The green disc and square are a long way to the right. More: <a href='#inside'>A machine in a machine</a>.",
     "!!", "Before: 01. After: 10. The seven black squares are its 1."],
 ];
 const FIRST = 0;                                    // the one to start with; #3 in the address is another
