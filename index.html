@@ -121,7 +121,6 @@ footer svg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -2px;
 #line:focus { outline: 2px solid #c84e4e66; }
 #caption { margin: 8px 0 0; font-weight: 700; color: var(--dark); }
 #caption:empty { display: none; }
-@media (max-width: 560px) { #caption:not(:empty) { min-height: 3em; } }
 /* The font's rules are all in one feature.  Without it, the text looks like what it is. */
 #line.raw { font-feature-settings: "ccmp" 0; }
 .clock #raw svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
@@ -167,7 +166,13 @@ details:not([open]) > summary h2 { margin-bottom: 0; }
 #drawing .rule { text-anchor: middle; fill: var(--ink); stroke: #fff; stroke-width: 5px; stroke-linejoin: round; paint-order: stroke; }
 #machines button { padding: 9px 12px; }
 #about { margin-top: 14px; }
+/* It points at Debug, and is where the stepper will be. */
+#hint { position: relative; margin-left: 4px; background: #333; color: #fff; }
+#hint[hidden] { display: none; }
+#hint::before { content: ""; position: absolute; left: -7px; top: calc(50% - 7px); border: 7px solid transparent; border-left: 0; border-right-color: #333; }
 @media (max-width: 560px) {
+  .clock #hint { order: 1; margin: 0 max(0px, 100% - 250px) 0 0; padding: 9px 12px; }      /* a row of its own, as the stepper has */
+  #hint::before { left: 118px; top: -7px; border: 7px solid transparent; border-top: 0; border-bottom-color: #333; }
   .clock button { padding: 9px 7px; gap: 5px; }
   #stepper button, #copy, #link { padding: 9px 14px; }
   .clock, #stepper { gap: 8px 6px; }
@@ -279,6 +284,7 @@ dd code { white-space: nowrap; }
       <button id="run" title="All the way to the end: a ! after the tape"><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>Run</button>
       <button id="debug" title="A step at a time: a dot after the tape for each"><svg viewBox="0 0 16 16"><path d="M5.2 4.6a2.8 2.8 0 0 1 5.6 0zM4 6h8v4.5a4 4 0 0 1-8 0z"/><path fill="none" stroke="currentColor" stroke-width="1.4" d="M4 7.5L1 5.5M4 10H.7M4.5 12.3L2 14.7M12 7.5l3-2M12 10h3.3M11.5 12.3l2.5 2.4"/></svg>Debug</button>
     </div>
+    <button id="hint">Try Debug: watch it step by step</button>
     <div id="stepper">
       <div class="joined">
         <button id="start" title="Start: no dots"><svg viewBox="0 0 16 16"><path d="M2.5 2.5H5v11H2.5zM14 2.5v11L6 8z"/></svg></button>
@@ -637,6 +643,7 @@ function show() {
   $("run").classList.toggle("chosen", runs);
   $("debug").classList.toggle("chosen", !runs);
   $("stepper").hidden = runs;
+  if (!runs) $("hint").hidden = true;                // tried already
   $("steps").textContent = clock.length + (clock.length === 1 ? " step" : " steps");
   $("start").disabled = clock === "";
   $("less").disabled = clock === "";
@@ -672,7 +679,6 @@ function showHistory(machine, first, count = past.count) {
 }
 
 function setLine(text) {
-  if (opening) stopOpening();
   pause();
   put(text);
 }
@@ -727,59 +733,17 @@ showPlaying();
 $("play").onclick = () => playing ? pause() : play();
 $("run").onclick = () => setClock(() => clockToRun(split(line.value).machine));
 $("debug").onclick = () => setClock(clock => clock.replace(/!/g, ""));
+$("hint").onclick = () => { $("debug").click(); play(); };
 $("more").onclick = () => setClock(clock => clock + ".");
 $("less").onclick = () => setClock(clock => clock.slice(0, -1));
 $("start").onclick = () => setClock(() => "");
 // The text stays as it is, and only the font's rules are turned off and on.
-function setRaw(isRaw) {
-  line.classList.toggle("raw", isRaw);
+$("raw").onclick = () => {
+  const isRaw = line.classList.toggle("raw");
   $("raw").classList.toggle("chosen", isRaw);
   $("raw").querySelector("span").textContent = isRaw ? "Show computed" : "Show raw text";
   scrollToTape();
-}
-$("raw").onclick = () => setRaw(!line.classList.contains("raw"));
-
-// The page opens with the first machine as plain text.  Then the font's rules are turned on, and then a dot is typed for each
-// step.  As with Play, only the font knows when the machine has stopped, so the dots go on, for as many steps as a ! is good
-// for.  It starts once the box is in sight, and ends at once at a touch, or as anything else is put in the box.
-const OPENING = { plain: 2400, still: 1500, every: 60 };                        // in milliseconds
-let opening = 0;                                    // its timer
-function prepareOpening() {
-  const { machine } = split(line.value), start = () => {
-    setRaw(false);
-    $("caption").textContent = "The same text, with the font’s rules turned on.";
-    opening = setTimeout(run, OPENING.still);
-  }, run = () => {
-    $("caption").textContent = "Now a dot is typed for each step. The font does the rest, and knows when it’s done.";
-    const began = performance.now();
-    opening = setInterval(() => {
-      const dots = Math.floor((performance.now() - began) / OPENING.every);
-      if (dots > PLAY.steps) return endOpening();
-      line.value = machine + ".".repeat(dots);
-      scrollToTape();
-    }, OPENING.every);
-  };
-  line.value = machine;
-  setRaw(true);
-  $("caption").textContent = "Plain text: a machine’s rules, and a tape of 2s and 1s to sort.";
-  const sight = new IntersectionObserver(([box]) => {
-    if (box.isIntersecting && opening) { sight.disconnect(); opening = setTimeout(start, OPENING.plain); }
-  }, { threshold: 1 });
-  opening = -1;                                     // it's to come
-  document.fonts.load('20px "Two Ring"').then(() => sight.observe(line));
-}
-function stopOpening() {
-  clearTimeout(opening);
-  opening = 0;
-  if (line.classList.contains("raw")) setRaw(false);
-}
-function endOpening() {
-  const { machine } = split(line.value);
-  stopOpening();
-  setLine(machine + "!");
-  $("caption").textContent = "And a ! runs it all at once.";                // never empty here: what's pressed would move away
-}
-for (const what of ["pointerdown", "focusin"]) $("input").addEventListener(what, () => { if (opening) endOpening(); }, true);
+};
 // For a moment its icon is a tick, or a cross if the browser won't.
 async function copy(button, text) {
   const icon = button.querySelector("svg"), was = button.dataset.icon ||= icon.innerHTML;
@@ -1490,7 +1454,6 @@ for (const [name, machine, whatItDoes] of MACHINES) {
   button.title = whatItDoes;
   // It's run, or it's at its start, as the last one was run or debugged.
   button.onclick = () => {
-    if (opening) endOpening();
     setLine(machine + (split(line.value).clock.includes("!") ? clockToRun(machine) : ""));
     $("machines").scrollLeft = button.offsetLeft - $("machines").offsetLeft - 40;       // on a phone they're in a row to scroll
   };
@@ -1535,10 +1498,7 @@ for (const link of document.querySelectorAll(".anchor")) {
 line.value = "!";
 const [, asked] = location.hash.match(/^#(\d)/) || [];
 const openLinked = () => { const linked = lineFrom(location.hash); if (linked) setLine(linked); return linked; };
-if (!openLinked()) {
-  ($("machines").children[asked] || $("machines").children[FIRST]).click();
-  if (!asked) prepareOpening();
-}
+if (!openLinked()) ($("machines").children[asked] || $("machines").children[FIRST]).click();
 window.addEventListener("hashchange", openLinked);
 document.fonts.ready.then(() => {
   scrollToTape();
