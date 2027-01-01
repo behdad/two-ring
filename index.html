@@ -4,11 +4,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="author" content="Behdad Esfahbod">
 <title>Two Ring: a font that runs Turing machines</title>
-<meta name="description" content="A universal Turing machine in a font. Type a Turing machine, any you like, and the font runs it. By Behdad Esfahbod.">
+<meta name="description" content="A universal Turing machine in a font: the machine is a line of text, and the font runs it. By Behdad Esfahbod.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Behdad Esfahbod">
 <meta property="og:title" content="Two Ring: a universal Turing machine in a font">
-<meta property="og:description" content="Type a Turing machine, any you like, and the font runs it. By Behdad Esfahbod.">
+<meta property="og:description" content="The machine is a line of text, and the font runs it. By Behdad Esfahbod.">
 <meta property="og:url" content="https://behdad.org/two-ring/">
 <meta property="og:image" content="https://behdad.org/two-ring/og-card.png?v=a6bfc10828">
 <meta property="og:image:type" content="image/png">
@@ -37,7 +37,7 @@ a { color: var(--link); }
 code { font: 17px "Two Ring", monospace; font-feature-settings: "ccmp" 0; background: var(--tint); border-radius: 4px; padding: 1px 5px; }
 h4 { font: 600 17px/1.3 Aleo, serif; margin: 22px 0 6px; }
 h2, h3, h4 { position: relative; }
-h3, h4, .card, #morx { scroll-margin-top: 14px; }
+h3, h4, .card { scroll-margin-top: 14px; }
 .anchor { position: absolute; right: 100%; width: 20px; text-align: center; top: 0; font: 400 1em/1.3 "PT Sans", sans-serif; color: var(--accent); text-decoration: none; opacity: 0; }
 h2:hover .anchor, h3:hover .anchor, h4:hover .anchor, .anchor:focus-visible, .anchor.copied { opacity: 1; }
 h2 code, h3 code, h4 code, th code { font-size: inherit; font-weight: 400; }
@@ -47,8 +47,10 @@ header { display: flow-root; }
 h1:has(+ .date) { margin-bottom: 4px; }
 .date { color: var(--quiet); font-size: 16px; }
 header p { text-wrap: pretty; }
-.contents { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 16px; }
+.contents { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; font-size: 16px; }
 .contents a { white-space: nowrap; }
+.contents .play { margin-right: -10px; padding: 8px 14px; border-radius: 8px; font-weight: 700; color: #fff; background: var(--accent); text-decoration: none; }
+.contents .play:hover { background: var(--dark); }
 header > :last-child { margin-bottom: 0; }
 .photo { float: right; width: clamp(6.5rem, 14vw, 8.5rem); margin: .35rem 0 0 1rem; }
 .photo img { display: block; width: 100%; height: auto; border-radius: 10px; box-shadow: 0 5px 16px #00000026; transition: transform .2s, box-shadow .2s; }
@@ -117,6 +119,9 @@ footer svg { width: 16px; height: 16px; margin-right: 5px; vertical-align: -2px;
   font: 20px/1.5 "Two Ring", monospace; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 8px;
 }
 #line:focus { outline: 2px solid #c84e4e66; }
+#caption { margin: 8px 0 0; font-weight: 700; color: var(--dark); }
+#caption:empty { display: none; }
+@media (max-width: 560px) { #caption:not(:empty) { min-height: 3em; } }
 /* The font's rules are all in one feature.  Without it, the text looks like what it is. */
 #line.raw { font-feature-settings: "ccmp" 0; }
 .clock #raw svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
@@ -153,9 +158,6 @@ details:not([open]) > summary h2 { margin-bottom: 0; }
 :is(#use, #faq) > details > summary h3 { margin: 0; padding-left: 24px; }
 :is(#use, #faq) > details > summary h3 svg { position: absolute; left: 0; top: 5px; }
 :is(#use, #faq) > details > div { padding: 6px 0 4px 24px; }
-#morx > summary h4 { margin: 0; }
-#morx > summary svg { margin-right: 8px; vertical-align: -1px; }
-#morx[open] > summary { margin-bottom: 10px; }
 #drawing { display: block; max-width: 100%; height: auto; margin: 4px auto 0; font: 15px "PT Sans", sans-serif; }
 #drawing .arrow { fill: none; stroke: #b9a3a3; stroke-width: 2; }
 #drawing marker { fill: #b9a3a3; }
@@ -204,11 +206,6 @@ dd code { white-space: nowrap; }
 .walk td:first-child { white-space: nowrap; padding-top: 11px; }
 .walk .tape { font-size: 25px; }
 
-.compare { border-collapse: collapse; margin: 14px 0; font-size: 16px; line-height: 1.4; }
-.compare th { font: 600 19px/1.3 Aleo, serif; text-align: left; }
-.compare small { font: 400 15px "PT Sans", sans-serif; color: var(--quiet); }
-.compare th, .compare td { padding: 7px 18px 7px 0; vertical-align: top; border-bottom: 1px solid var(--line); }
-.compare td:first-child { color: var(--quiet); }
 .wide { overflow-x: auto; }
 
 /* What runs what: boxes in boxes, and what each is to the next, on both sides of the edge */
@@ -222,7 +219,7 @@ dd code { white-space: nowrap; }
 .deeper h4 { margin: 0 80px 2px 0; }
 .deeper p { margin: 0; font-size: 16px; }
 .deeper > p { margin-top: 10px; color: var(--quiet); }
-.raw { overflow: hidden; white-space: pre; mask-image: linear-gradient(to right, #000 82%, transparent); }
+.deeper .raw { overflow: hidden; white-space: pre; mask-image: linear-gradient(to right, #000 82%, transparent); }
 .deeper .raw { font: 16px/1.5 "Two Ring", monospace; font-feature-settings: "ccmp" 0; }
 .deeper .tiles { font-size: 20px; line-height: 1; height: .8em; margin-top: 4px; font-feature-settings: normal; }
 .edge { position: absolute; right: 14px; top: -1px; height: 0; width: 66px; font: 700 13px/19px "PT Sans", sans-serif; text-align: center; }
@@ -246,8 +243,8 @@ dd code { white-space: nowrap; }
   <a class="photo" href="rings-large.webp?v=921c6e5610"><img src="rings.webp?v=e901185102" width="480" height="480" alt="Two rings, linked"></a>
   <h1>TWO RING</h1>
   <p class="date">December 31, 2026</p>
-  <p>A <a href="https://en.wikipedia.org/wiki/Turing_machine#Universal_Turing_machines">universal Turing machine</a> in a font, by <a class="whole" href="https://behdad.org/">Behdad Esfahbod</a>. Type a Turing machine, any you like, and the font runs it. There’s no program on this page that does it: only the font, and the text. Questions? See the <a href="#faq">FAQ</a>.</p>
-  <p class="contents"><a href="#use">How to use it</a> <a href="#inside">A machine in the machine</a> <a href="#life">Game of Life</a> <a href="#snake">Snake</a> <a href="#works">How it works</a></p>
+  <p>A <a href="https://en.wikipedia.org/wiki/Turing_machine#Universal_Turing_machines">universal Turing machine</a> in a font, by <a class="whole" href="https://behdad.org/">Behdad Esfahbod</a>. The machine is a line of text, and the font runs it. There’s no program on this page that does it: only the font, and the text. The name is <span class="whole">2️⃣💍</span>. Say it out loud. Questions? See the <a href="#faq">FAQ</a>.</p>
+  <p class="contents"><a href="#snake" class="play">Play Snake</a><a href="#life" class="play">Game of Life</a><a href="#use">How to use it</a><a href="#inside">A machine in the machine</a><a href="#works">How it works</a></p>
 </header>
 <dialog id="rings">
   <div id="keepsake">
@@ -273,8 +270,8 @@ dd code { white-space: nowrap; }
 
 <div class="card" id="input">
   <h2><a href="#input" class="anchor">∞</a>Input</h2>
-  <p>Type in the box, or change what’s there: a machine’s rules, its starting tape, and <b>!</b> to run it or a dot for each step.</p>
   <textarea id="line" spellcheck="false" autocapitalize="characters" autocomplete="off" wrap="off" rows="1"></textarea>
+  <p id="caption"></p>
   <div class="buttons clock">
     <div class="joined">
       <button id="run" title="All the way to the end: a ! after the tape"><svg viewBox="0 0 16 16"><path d="M3 1.5v13L14 8z"/></svg>Run</button>
@@ -386,10 +383,8 @@ dd code { white-space: nowrap; }
     <p>Each is data to what’s around it, and a program for what’s in it.</p>
   </div>
   <p>A machine written down as data, for another one to run, is from Turing’s paper of 1936. Computers work like that too: a program is in the same memory as its data. That’s known as the <a href="https://en.wikipedia.org/wiki/Von_Neumann_architecture">von Neumann architecture</a>.</p>
-  <p>The program there adds one to a number in binary. If the last digit is a 1 it becomes a 0, and it’s the next one’s turn; if it’s a 0 it becomes a 1, and that’s all. The number is 01, and it gets 10: one and one is two. That takes the universal machine 23,825 steps.</p>
-  <p>The number is at the left end of the tape. A 2 and three 1s are the digit 0, and a 2 and seven 1s are the digit 1. So it starts with <code>2111</code> <code>21111111</code>, which is 01 (the eight 1s next to that are for the program: they say that there’s one to add), and when it stops the first digit is <code>21111111</code>, a 1. The 0 after it can’t be seen any more: it’s the last thing the machine read, and it wipes what it reads. Next to the number is the program, and then 1,700 more 0s. The machine has no use for those. They’re there as <a href="#how-far">a longer line</a> is allowed more work, and with 1,300 Chrome gives up on it. Safari, which has limits of its own, runs it to the end too.</p>
+  <p>The number there is 01, in binary, and the program adds one to it. The last digit is a 1, so it becomes a 0, and it’s the next one’s turn; that’s a 0, so it becomes a 1, and that’s all. It gets 10: one and one is two. That takes the universal machine 23,825 steps.</p>
   <p>The machine is from <a href="https://mural.maynoothuniversity.ie/id/eprint/12416/">Four Small Universal Turing Machines</a>, by Turlough Neary and Damien Woods, 2009. It’s mirrored here, left for right, as that’s less work for the font. <b><a href="#presets" class="preset">Wolfram’s universal machine</a></b>, another of the presets, is smaller, but it can’t stop, and needs a tape that’s filled in without end. This one starts from 171 cells, with nothing but 0s around them, and stops with the answer.</p>
-  <p>To give it another program only the tape has to change: <a href="https://github.com/behdad/two-ring/blob/main/universal.py">universal.py</a> writes them. The one here is as short as can be, and doesn’t mark where the number starts, so its answer is in the right place only if every digit changes, as from 01 to 10. One that’s right for any number takes more tape, and more steps. And the more steps, the more 0s to add at the end: from 011 to 100 takes 45,737, and 4,000 0s are enough for that in Chrome.</p>
 </details>
 
 <details class="card" id="life" open>
@@ -399,19 +394,19 @@ dd code { white-space: nowrap; }
   <p><b>Draw your own:</b> click the cells, then press Play.</p>
   <canvas id="board"></canvas>
   <div class="buttons"><button id="live"><svg viewBox="0 0 16 16"><path/></svg><span></span></button><button id="restart" title="Back to the start"><svg viewBox="0 0 16 16"><path d="M2 2h2.4v12H2zM14 1.5v13L5.4 8z"/></svg></button><button id="glider"><svg viewBox="0 0 14 14"><path opacity=".25" d="M0 0h4v4h-4zM10 0h4v4h-4zM0 5h4v4h-4zM5 5h4v4h-4z"/><path d="M0 10h4v4h-4zM5 0h4v4h-4zM5 10h4v4h-4zM10 5h4v4h-4zM10 10h4v4h-4z"/></svg>Glider</button><button id="blinker"><svg viewBox="0 0 14 14"><path opacity=".25" d="M0 0h4v4h-4zM5 0h4v4h-4zM10 0h4v4h-4zM0 10h4v4h-4zM5 10h4v4h-4zM10 10h4v4h-4z"/><path d="M0 5h4v4h-4zM5 5h4v4h-4zM10 5h4v4h-4z"/></svg>Blinker</button><button id="clear">Clear</button><button id="roll">Roll up</button><span id="generation"></span></div>
-  <p>Each picture is the same line, with more dots than the last. The machine goes over the tape and back, and that’s a generation: 272 steps with a glider, 230 with a blinker, and more with more cells alive. On the way right, each living cell adds one to its neighbours after it, and on the way back to the ones before it. That’s what the colours are: a symbol says how many living neighbours have been counted, from 0 to 4, and whether the cell itself is alive. So it takes all 10 symbols. It takes all 26 states too, most of them to find the way to the neighbours: <a href="https://github.com/behdad/two-ring/blob/main/life.py">life.py</a> writes them. To go through it a step at a time, <a href="#input" id="to-input">put it in the box</a>.</p>
+  <p>Each picture is the same line, with more dots than the last. The machine goes over the tape and back, and that’s a generation: 272 steps with a glider, 230 with a blinker, and more with more cells alive. On the way right, each living cell adds one to its neighbours after it, and on the way back to the ones before it. That’s what the colours are: a symbol says how many living neighbours have been counted, from 0 to 4, and whether the cell itself is alive. So it takes all 10 symbols. It takes all 26 states too, most of them to find the way to the neighbours. To go through it a step at a time, <a href="#input" id="to-input">put it in the box</a>.</p>
 </details>
 
 <details class="card" id="snake" open>
   <summary><h2><a href="#snake" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Snake</h2></summary>
   <p>The font can play a game with you too. The snake is the dark cell, and its body stays where it is, so it gets longer with each move, as in <a href="https://en.wikipedia.org/wiki/Blockade_(video_game)">Blockade</a>, of 1976. Don’t hit a wall, or yourself. Eat the five oranges in as few moves as you can, or fill the whole board: that takes 41.</p>
-  <p><b>To play:</b> click the board and use the arrow keys, or swipe.</p>
+  <p><b>To play:</b> click the board and use the arrow keys, or swipe. <b>A green disc is the end of the game:</b> you’ve hit something. Only the font knows, so the page can’t tell you.</p>
   <canvas id="field"></canvas>
   <div class="buttons"><button data-move="4" title="Left"><svg viewBox="0 0 16 16"><path transform="rotate(-90 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="8" title="Up"><svg viewBox="0 0 16 16"><path transform="rotate(0 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="9" title="Down"><svg viewBox="0 0 16 16"><path transform="rotate(180 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button data-move="5" title="Right"><svg viewBox="0 0 16 16"><path transform="rotate(90 8 8)" d="M8 1.5L14 8.5H10V14.5H6V8.5H2z"/></svg></button><button id="take-back" title="Take back the last move"><svg viewBox="0 0 18 16"><path d="M6.5 2.5H16.5V13.5H6.5L1.5 8z M9 5.7L13.6 10.3 M13.6 5.7L9 10.3"/></svg></button><button id="replay" title="The same game again"><svg viewBox="0 0 16 16"><path d="M2.6 5.4A6 6 0 1 1 2 8.6M2.4 1.4V5.6H6.6"/></svg></button><button id="new-game">New game</button><span id="moves"></span></div>
-  <p>A move is one more character on the line, and typing it is all that the page does. The font then plays the whole game again, from the first move. The machine reads a move, takes it back to the snake’s head, and goes on from there: left and right are the next cell on the tape, and up and down are 9 cells away, as the board is the tape, cut into rows. If there’s a wall there, or the snake, the machine halts there, with a green disc. Moves after that are never read, and the page can’t tell that you’ve lost. To take a move back is to delete a character. It takes 23 states: <a href="https://github.com/behdad/two-ring/blob/main/snake.py">snake.py</a> writes them. To see your game as text, <a href="#input" id="game-to-input">put it in the box</a>.</p>
+  <p>A move is one more character on the line, and typing it is all that the page does. The font then plays the whole game again, from the first move. The machine reads a move, takes it back to the snake’s head, and goes on from there: left and right are the next cell on the tape, and up and down are 9 cells away, as the board is the tape, cut into rows. If there’s a wall there, or the snake, the machine halts there, with a green disc. Moves after that are never read. To take a move back is to delete a character. It takes 23 states. To see your game as text, <a href="#input" id="game-to-input">put it in the box</a>.</p>
 </details>
 
-<details class="card" id="works" open>
+<details class="card" id="works">
   <summary><h2><a href="#works" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>How it works</h2></summary>
   <p>In 2015 I showed that fonts can do this, in my talk <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>. That was a proof on slides. This is the font, made with <span id="claude">Claude</span>.</p>
   <p>A font can have rules that replace glyphs by other glyphs, in a table called <code>GSUB</code>. That’s part of OpenType Layout, the usual way for a font to say what’s to be done with its text. They’re there for ligatures, and for Arabic letters, whose shape changes as they join. Chrome and Firefox leave them to a library, <a href="https://harfbuzz.github.io/">HarfBuzz</a>, each time they draw text, and Safari to Apple’s own, Core Text. That’s a <i>shaper</i>. A rule can depend on the glyphs around it, and can set off other rules where it matches, and that’s enough to compute with.</p>
@@ -435,11 +430,11 @@ dd code { white-space: nowrap; }
 
   <h3 id="how-again"><a href="#how-again" class="anchor">∞</a>4. And again</h3>
   <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, for 65,536 steps. The last one runs all of those, and then itself. So the loop has no end in the font, only in the machine: once that has stopped, no rule matches and it’s over. Dots are used up on the way, 16 at a time, and it’s over too when there are none left. For a single <b>!</b> there’s a shorter loop, of 512 steps.</p>
+  <p>So by chance the name says how it loops: each runs the one below it twice, and the last one runs itself. A two, and a ring.</p>
 
   <h3 id="how-tiles"><a href="#how-tiles" class="anchor">∞</a>5. It shows the tape</h3>
   <p>The left stack goes back in order, a cell at a time, and all of it turns into the tiles you see. The dots go nine to a glyph, and those that the machine had no use for, as it had stopped, are hidden. If it has, the green square goes at the end.</p>
 
-  <p>All of the machine is in <a href="https://github.com/behdad/two-ring/blob/main/machine.py">machine.py</a>, some 450 lines of Python that write the font’s rules.</p>
 </details>
 
 <details class="card" id="faq" open>
@@ -447,7 +442,7 @@ dd code { white-space: nowrap; }
   <details>
     <summary><h3 id="font-only"><a href="#font-only" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Is it the font that computes, and not the page?</h3></summary>
     <div>
-      <p>Yes. The script on this page puts text in the box and in the history, and that’s all it does. It runs no machine. To see for yourself, press <b>Show raw text</b> under the box: that turns off the feature that the font’s rules are in, <code>ccmp</code>, and there’s your text again, which hasn’t changed at all. (To explain a machine, it only reads its rules, and draws them.) The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
+      <p>Yes. The script on this page puts text in the box and in the history, and turns the font’s rules on and off, and that’s all it does. It runs no machine. To see for yourself, press <b>Show raw text</b> under the box: that turns off the feature that the font’s rules are in, <code>ccmp</code>, and there’s your text again, which hasn’t changed at all. (To explain a machine, it only reads its rules, and draws them.) The font gives the same in any program that shapes text with HarfBuzz, such as its own command <code>hb-shape</code>.</p>
     </div>
   </details>
   <details>
@@ -469,7 +464,7 @@ dd code { white-space: nowrap; }
       <p>The shaper does, on purpose. A Turing machine has all the time and tape it wants, but a font can come from anywhere, and a web page brings its own. So HarfBuzz, like other shapers, limits the work it does for one: or else a font could hang the browser (a <i>denial of service</i>), or use up its memory. The limits here all come from that:</p>
       <ul>
         <li>Rules can set off rules 64 deep at most. A lookup that runs itself for each step would be simpler, but gets no further than that. That’s why it takes 65,536 at a time, by doubling.</li>
-        <li>A rule that has made the text some 64 glyphs longer is given up on. That’s why the dots are used up: they make room for the cells that a machine adds. With <b>!!</b> nothing is, so when the loop is given up on it’s set off again, up to 64 times.</li>
+        <li>A rule that has made the text some 64 glyphs longer is given up on. That’s why the dots are used up: they make room for the cells that a machine adds. With <b>!!</b> nothing is, so HarfBuzz may give up on the loop, and then the font sets it off again, up to 64 times. That’s only of use with a shaper that gives up. With one that doesn’t, the first loop goes on till the machine stops.</li>
         <li>All the work is counted, against a budget that goes by the length of the text. This is the one you’ll meet, with very many steps.</li>
       </ul>
       <p>Those are HarfBuzz’s, in Chrome and Firefox. In Safari it’s Core Text that runs the font, with limits of its own. Apple doesn’t say what they are, and we haven’t measured them, but they leave room for the 23,825 steps of <a href="#inside">a machine in the machine</a>. So the same line can get to its end in one browser, and be cut off in another.</p>
@@ -497,51 +492,10 @@ dd code { white-space: nowrap; }
   <details>
     <summary><h3 id="aat"><a href="#aat" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Is AAT’s <code>morx</code> Turing complete too?</h3></summary>
     <div>
-      <p>No, and that’s by its design, not for any shaper’s limits. It goes a bit further than a plain finite state machine, a DFA: it can stay at a glyph and go on in another state (a null transition), it can change the text, and it has the use of a stack. But that’s not enough. It’s a fixed list of such machines, with at most <a href="#one-stack">one stack</a> each, and it would take two. What it can do is simulate a machine for so many steps, and there’s <a href="#morx">a font for that</a> too.</p>
-      <p>In 2018 <a href="https://x.com/behdadesfahbod/status/958065026262183936">I tweeted</a> that I had just proved it is. The idea was to loop with null transitions, and to remember things by inserting glyphs. I never wrote it down, and I was wrong: it’s one stack short.</p>
-      <details id="morx">
-        <summary><h4><a href="#morx" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>The simulator in <code>morx</code></h4></summary>
-        <p>There’s a second font, <a href="https://github.com/behdad/two-ring/raw/main/dist/TwoRingAAT.ttf">Two Ring AAT</a>, that does this in another way. It takes any machine too, but only for 480 steps, so it’s a simulator, and not a universal machine.</p>
-        <p><code>GSUB</code> is a table of OpenType Layout. Apple’s fonts have another way to say what’s to be done with their text, Apple Advanced Typography, or AAT, and its table for this is <code>morx</code>. HarfBuzz runs those too. In it no rule sets off another. It has state machines, that go over the text from one end to the other, a glyph at a time. One knows the state it’s in and the glyph it’s at, and no more. It can replace that glyph, or one that it has marked on its way, and go on in another state. When it comes to the end it’s done, and the next one starts.</p>
-
-        <h4 id="morx-rules"><a href="#morx-rules" class="anchor">∞</a>1. It reads the rules</h4>
-        <p>The first state machine checks that the line is a machine’s, and tags its rules as it goes. The next few put the head before its cell, and make room at both ends of the tape. The tape stays in the order it’s typed.</p>
-
-        <h4 id="morx-step"><a href="#morx-step" class="anchor">∞</a>2. A step is there and back</h4>
-        <p>A state machine starts at the end of the line and goes backwards. It uses up a dot, sees the cell the head is on, and then the head’s state. With those two in mind (it has 260 states for them, one for each pair) it goes on to the rules, and marks the one it was looking for. Then another goes forwards. It finds the marked rule, and with “write 1, go right, on to B” in mind it goes on to the head, and does that.</p>
-        <p>To go left, the head has to change places with a cell that this second machine has already passed. So it leaves that to the next one, which comes from the other side.</p>
-
-        <h4 id="morx-loop"><a href="#morx-loop" class="anchor">∞</a>3. And again, 480 times</h4>
-        <p>There’s no loop, and that’s why it isn’t universal: with all of HarfBuzz’s limits lifted it would still end there. The font has a list of 1,014 state machines to run, of which 960 are these two, taking turns. In the file they’re there only once. It can’t have many more, as HarfBuzz allows a font 1,024.</p>
-
-        <h4 id="one-stack"><a href="#one-stack" class="anchor">∞</a>Why it can’t be universal</h4>
-        <p><code>morx</code> isn’t Turing complete, by its design: lifting HarfBuzz’s limits wouldn’t change that. A font has a fixed list of these state machines, none sets off another, and each has to finish before the next one starts. So a loop without an end would have to be inside one of them. There can be one, as a state machine can stay where it is and go on in another state. But it can’t work out enough that way.</p>
-        <p>There are five kinds. Four of them never make the text longer. Then there are only so many ways for it to be, so one of those either finishes or goes round in a circle.</p>
-        <p>The fifth puts in new glyphs. Those it puts in ahead of itself it reads next, the last ones first: that’s a stack. Those it puts in behind, it never sees again. A finite state machine with a stack is a <a href="https://en.wikipedia.org/wiki/Pushdown_automaton">pushdown automaton</a>, and this is no more than that. It’s even less, as the text is on the same stack, below: to get to the next glyph typed, all that was put on top has to go first, and then only the state is left to remember anything by. A Turing machine needs two stacks, one for each side of the head, and that’s how the <code>GSUB</code> font does it. With one, it can always be told whether it will ever finish. With a Turing machine it can’t.</p>
-        <p>(Such a machine can also mark where it is, and put glyphs in there later. That’s a place in the text, and soon behind it. So it is in HarfBuzz, and we assume that Apple’s own shaper does the same.)</p>
-
-        <h4 id="compare"><a href="#compare" class="anchor">∞</a>The two side by side</h4>
-        <div class="wide"><table class="compare">
-          <tr><th></th><th><code>GSUB</code> <small>OpenType Layout</small></th><th><code>morx</code> <small>AAT</small></th></tr>
-          <tr><td>What there is</td><td>rules that replace glyphs, and set off other rules</td><td>state machines, each going over the text once</td></tr>
-          <tr><td>The tape</td><td>folded at the head, in two stacks</td><td>as typed, with the head in it</td></tr>
-          <tr><td>Finding the rule</td><td>a lookup that ignores all the others</td><td>a state that waits for it</td></tr>
-          <tr><td>A step</td><td>a rule at the head, and those it sets off</td><td>two state machines, there and back</td></tr>
-          <tr><td>The loop</td><td>each lookup runs the one below it twice, and the last one runs itself</td><td>none: the step is in the list 480 times</td></tr>
-          <tr><td>Machines</td><td>26 states, 10 symbols</td><td>the same</td></tr>
-          <tr><td><a href="#universal">Universal</a></td><td>yes</td><td>no, it ends after 480 steps, and <a href="#one-stack">can’t be made so</a></td></tr>
-          <tr><td>Steps with !!</td><td>till the machine stops, or HarfBuzz does</td><td>480</td></tr>
-          <tr><td>Steps with !</td><td>512</td><td>480, or fewer in Chrome if it goes far</td></tr>
-          <tr><td>Steps with dots</td><td>3,000 to 12,000 and more, in Chrome</td><td>480</td></tr>
-          <tr><td>New cells with !</td><td>48</td><td>no limit but the steps</td></tr>
-          <tr><td>What ends it</td><td>the machine, or HarfBuzz’s budget for work</td><td>the font: it has no more steps in it</td></tr>
-          <tr><td>In the font</td><td>19,750 glyphs, 1,200 lookups</td><td>1,271 glyphs, 9 state machines</td></tr>
-          <tr><td>As a web font</td><td>in Chrome, Firefox and Safari</td><td>not there, as they take <code>morx</code> out; it has to be installed</td></tr>
-        </table></div>
-
-        <h4 id="morx-try"><a href="#morx-try" class="anchor">∞</a>To try it</h4>
-        <p>It has to be installed. Chrome and Firefox check each web font before they use it, and leave out the tables that the check doesn’t know, and <code>morx</code> is one. No setting of theirs lets it through. But they don’t check the fonts that are installed, so with <a href="https://github.com/behdad/two-ring/raw/main/dist/TwoRingAAT.ttf">TwoRingAAT.ttf</a> installed they run it. (Tried on Linux.) So does HarfBuzz’s own <code>hb-shape</code>. AAT is Apple’s, but whether Apple’s own shaper takes a font like this one hasn’t been tried. Its code is <a href="https://github.com/behdad/two-ring/blob/main/aat_machine.py">aat_machine.py</a>.</p>
-      </details>
+      <p>No, and that’s by its design, not for any shaper’s limits. <code>morx</code> is the table for this in Apple Advanced Typography (AAT). It has a fixed list of state machines. Each goes over the text once, none sets off another, and each has to finish before the next one starts. So a loop without an end would have to be inside one of them.</p>
+      <p id="one-stack">There can be one, as a state machine can stay where it is and go on in another state. But of the five kinds, four never make the text longer. Then there are only so many ways for it to be, so one of those either finishes or goes round in a circle. The fifth puts in new glyphs. Those it puts in ahead of itself it reads next, the last ones first: that’s a stack. Those it puts in behind, it never sees again. A finite state machine with a stack is a <a href="https://en.wikipedia.org/wiki/Pushdown_automaton">pushdown automaton</a>, and of one of those it can always be told whether it will ever finish. A Turing machine needs two stacks, one for each side of the head, and that’s <a href="#how-tape">how <code>GSUB</code> does it</a> here.</p>
+      <p>In 2018 <a href="https://x.com/behdadesfahbod/status/958065026262183936">I tweeted</a> that I had just proved it is. I never wrote it down, and I was wrong: it’s one stack short.</p>
+      <p id="morx">What it can do is simulate a machine for so many steps. There’s <a href="https://github.com/behdad/two-ring#a-simulator-in-aats-morx">a second font</a> that does, for 480.</p>
     </div>
   </details>
   <details>
@@ -554,7 +508,7 @@ dd code { white-space: nowrap; }
   <details>
     <summary><h3 id="new"><a href="#new" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Is this new?</h3></summary>
     <div>
-      <p>To my knowledge, yes. It comes from my 2015 talk, <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>, where I showed that OpenType Layout’s <code>GSUB</code> is Turing complete, with a Turing machine written in its rules. The name is from there too: <span class="whole">2️⃣💍</span>. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is. And by chance the name now says how it loops: each lookup calls the one below it twice, and the one on top calls itself. A two, and a ring.</p>
+      <p>To my knowledge, yes. It comes from my 2015 talk, <a href="https://behdad.org/doc/?slide=31#universal-shaping">Universal Shaping</a>, where I showed that OpenType Layout’s <code>GSUB</code> is Turing complete, with a Turing machine written in its rules. The name is from there too: <span class="whole">2️⃣💍</span>. That was one machine at a time, built into the rules, and it never stopped. This font reads the machine from the text, stops when it does, and runs in HarfBuzz as it is.</p>
       <p>In 2019 there was the <a href="https://litherum.blogspot.com/2019/03/addition-font.html">Addition Font</a>, which made the rounds as <a href="https://news.ycombinator.com/item?id=19358255">“Proving the Turing Completeness of Fonts”</a>. It made the case that <code>GSUB</code> has what it takes, but what it showed was a font that adds two numbers, in a HarfBuzz with its limit on depth taken out. Adding takes much less than a Turing machine, so that alone showed neither Turing completeness nor universality.</p>
     </div>
   </details>
@@ -572,11 +526,12 @@ Works in Chrome, Firefox and Safari. Safari has a shaper of its own, with <a hre
 </main>
 
 <script>
-// Each with its name, its line, what it does, and how; and its clock, if it takes more than a ! to run it.
+// Each with its name, its line, what it does, and how; its clock, if it takes more than a ! to run it; and what to see in the end.
 const MACHINES = [
   ["Sort", "0LZ1RA2RB_0LZ2LC2RB_------1LD_0RA1LD2LD:0>212112100",
     "Sorts its tape: 2121121 becomes 1111222.",
-    "It swaps a 2 and a 1 right after it, till there are none."],            // short: on a phone, the box is to be in sight
+    "It swaps a 2 and a 1 right after it, till there are none.",             // short: on a phone, the box is to be in sight
+    "!", "The 1s are black, and the 2s are teal."],
   ["Collatz", "---0LB0LA_1RZ1LC2LD_2LD1LC2LD_1RF2LC1LE_0RF1LD2LE_0LA1RF2RF:000000000011>1",
     "If the number is even, halve it; if it’s odd, triple it and add one; and so on till it’s 1. From 7 that’s 22, 11, 34, 17 and on. Does it end for every number? Nobody knows.",
     "That’s the <a href='https://en.wikipedia.org/wiki/Collatz_conjecture'>Collatz conjecture</a>. The number is in binary, with a 2 for a digit 0, as 0 is the blank tape. A takes the 0s off its end, and each halves it. At a 1, B to E triple it and add one, going left, and F goes back. When there’s only that 1, it stops."],
@@ -601,8 +556,8 @@ const MACHINES = [
   // From universal.py.  The machine has no use for those 0s, but HarfBuzz allows a longer line more work.
   ["Neary and Woods’ universal machine", "1LA0RB2LC_0RC0RB2RB_0RC1RD2LA_1RI1RD2RD_0LF---2RH_1RD1LF2LF_2RD1LG2LG_0LG0LI2LH_1RE0LH0LA:2111211111111111111>10020020020000000020022002002000000000000000020022002002000000000000000020000000000000000000000000000000000220020020000000020000000000000000002200201001" + "0".repeat(1700),
     "9 states, 3 symbols, and universal: it can compute anything, and stop when it’s done. What to compute is on its tape. Here that’s to add one to 1, in binary: 01 becomes 10. It takes 23,825 steps, so give it a moment.",
-    "What you see is the left end of the tape, and the seven 1s there are the digit 1. The 0 after it was the last thing the machine read, and it wipes what it reads. The green disc and square are a long way to the right. More: <a href='#inside'>A machine in the machine</a>.",
-    "!!"],
+    "What you see is the left end of the tape. The 0 after the black squares was the last thing the machine read, and it wipes what it reads. The green disc and square are a long way to the right. More: <a href='#inside'>A machine in the machine</a>.",
+    "!!", "Before: 01. After: 10. The seven black squares are its 1."],
 ];
 const FIRST = 0;                                    // the one to start with; #3 in the address is another
 const COUNTS = [10, 50, 200];                       // of steps, for the history to show at a time
@@ -685,11 +640,12 @@ function show() {
   $("less").disabled = clock === "";
   [...$("machines").children].forEach((button, i) => button.classList.toggle("chosen", MACHINES[i][1] === machine));
 
-  const [, , whatItDoes, how] = MACHINES.find(([, itsLine]) => itsLine === machine) || [];
+  const [, , whatItDoes, how, , result] = MACHINES.find(([, itsLine]) => itsLine === machine) || [];
   $("about").hidden = !whatItDoes;
   $("link").disabled = !linkTo(line.value);
   remember(line.value, Boolean(whatItDoes));
   $("about").innerHTML = whatItDoes ? whatItDoes + " " + how : "";
+  $("caption").textContent = runs && whatItDoes && result || "";
   if (past.machine !== machine) {
     showHistory(machine, 0);
     if ($("explanation").open) explain();
@@ -714,6 +670,7 @@ function showHistory(machine, first, count = past.count) {
 }
 
 function setLine(text) {
+  if (opening) stopOpening();
   pause();
   put(text);
 }
@@ -772,12 +729,54 @@ $("more").onclick = () => setClock(clock => clock + ".");
 $("less").onclick = () => setClock(clock => clock.slice(0, -1));
 $("start").onclick = () => setClock(() => "");
 // The text stays as it is, and only the font's rules are turned off and on.
-$("raw").onclick = () => {
-  const isRaw = line.classList.toggle("raw");
+function setRaw(isRaw) {
+  line.classList.toggle("raw", isRaw);
   $("raw").classList.toggle("chosen", isRaw);
   $("raw").querySelector("span").textContent = isRaw ? "Show computed" : "Show raw text";
   scrollToTape();
-};
+}
+$("raw").onclick = () => setRaw(!line.classList.contains("raw"));
+
+// The page opens with the first machine as plain text.  Then the font's rules are turned on, and then a dot is typed for each
+// step.  As with Play, only the font knows when the machine has stopped, so the dots go on, for as many steps as a ! is good
+// for.  It starts once the box is in sight, and ends at once at a touch, or as anything else is put in the box.
+const OPENING = { plain: 2400, still: 1500, every: 60 };                        // in milliseconds
+let opening = 0;                                    // its timer
+function prepareOpening() {
+  const { machine } = split(line.value), start = () => {
+    setRaw(false);
+    $("caption").textContent = "The same text, with the font’s rules turned on.";
+    opening = setTimeout(run, OPENING.still);
+  }, run = () => {
+    $("caption").textContent = "Now a dot is typed for each step. The font does the rest, and knows when it’s done.";
+    const began = performance.now();
+    opening = setInterval(() => {
+      const dots = Math.floor((performance.now() - began) / OPENING.every);
+      if (dots > PLAY.steps) return endOpening();
+      line.value = machine + ".".repeat(dots);
+      scrollToTape();
+    }, OPENING.every);
+  };
+  line.value = machine;
+  setRaw(true);
+  $("caption").textContent = "Plain text: a machine’s rules, and a tape of 2s and 1s to sort.";
+  const sight = new IntersectionObserver(([box]) => {
+    if (box.isIntersecting && opening) { sight.disconnect(); opening = setTimeout(start, OPENING.plain); }
+  }, { threshold: 1 });
+  opening = -1;                                     // it's to come
+  document.fonts.load('20px "Two Ring"').then(() => sight.observe(line));
+}
+function stopOpening() {
+  clearTimeout(opening);
+  opening = 0;
+  if (line.classList.contains("raw")) setRaw(false);
+}
+function endOpening() {
+  const { machine } = split(line.value);
+  stopOpening();
+  setLine(machine + "!");
+}
+for (const what of ["pointerdown", "focusin"]) $("input").addEventListener(what, () => { if (opening) endOpening(); }, true);
 // For a moment its icon is a tick, or a cross if the browser won't.
 async function copy(button, text) {
   const icon = button.querySelector("svg"), was = button.dataset.icon ||= icon.innerHTML;
@@ -1488,6 +1487,7 @@ for (const [name, machine, whatItDoes] of MACHINES) {
   button.title = whatItDoes;
   // It's run, or it's at its start, as the last one was run or debugged.
   button.onclick = () => {
+    if (opening) endOpening();
     setLine(machine + (split(line.value).clock.includes("!") ? clockToRun(machine) : ""));
     $("machines").scrollLeft = button.offsetLeft - $("machines").offsetLeft - 40;       // on a phone they're in a row to scroll
   };
@@ -1532,7 +1532,10 @@ for (const link of document.querySelectorAll(".anchor")) {
 line.value = "!";
 const [, asked] = location.hash.match(/^#(\d)/) || [];
 const openLinked = () => { const linked = lineFrom(location.hash); if (linked) setLine(linked); return linked; };
-if (!openLinked()) ($("machines").children[asked] || $("machines").children[FIRST]).click();
+if (!openLinked()) {
+  ($("machines").children[asked] || $("machines").children[FIRST]).click();
+  if (!asked) prepareOpening();
+}
 window.addEventListener("hashchange", openLinked);
 document.fonts.ready.then(() => {
   scrollToTape();

@@ -88,7 +88,8 @@ ever (denial of service) or use up the memory.  In HarfBuzz:
   glyphs,** and the outermost one of a loop adds up every step.  So the line
   must not grow as the loop runs: a dot is deleted for each step, and with `!`
   a new cell uses up one of 48 glyphs put there for it.  With `!!` it does grow,
-  and when the loop has been given up on it's set off again, up to 64 times.
+  and when the loop has been given up on it's set off again, up to 64 times.  (That's only for
+  a shaper that gives up.  With one that doesn't, the first loop goes on till the machine stops.)
 - **There's a budget of operations** for each character of the text.  A machine
   that takes too many steps runs out of it, and nonsense is drawn.  Nearly all
   of it goes to move along the line, from the head to where something is to be
