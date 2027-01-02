@@ -23,8 +23,8 @@ from fontTools.ttLib.tables.DefaultTable import DefaultTable
 import aat_glyphs
 import aat_machine
 import machine
-from glyphs import marks, nothing, ordinary, stop_sign, typed
-from tiles import add_colours, draw_dots, draw_head, draw_stop_sign, draw_tiles
+from glyphs import clock_end, marks, nothing, ordinary, stop_sign, typed
+from tiles import add_colours, draw_cut_off_sign, draw_dots, draw_head, draw_stop_sign, draw_tiles
 
 HERE = Path(__file__).parent
 VERSION = "1.100"
@@ -41,8 +41,10 @@ def build(source):
     font, layers = letters_and_tiles(source)
     draw_dots(font)
     layers[stop_sign] = draw_stop_sign(font)
+    layers |= draw_cut_off_sign(font)
     for glyph in [*marks, *ordinary, nothing]:
-        add_empty(font, glyph)
+        if glyph != clock_end:                       # that one's drawn, and before these: empty ones at the end take less room
+            add_empty(font, glyph)
     layout = machine.turing_machine(font.getGlyphOrder())
     font["GSUB"], font["GDEF"] = layout.gsub(), layout.gdef()
     finish(font, layers, "Two Ring", "A universal Turing machine that is a font.")

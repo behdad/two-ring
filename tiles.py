@@ -7,7 +7,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 
-from glyphs import STATES, SYMBOLS, dots, halted_tile, head_tile, stop_sign, tile, typed
+from glyphs import STATES, SYMBOLS, clock_end, cut_off, dots, halted_tile, head_tile, stop_sign, tile, typed
 
 PALETTE = [
     "#ecdcdc", "#333333", "#3aa6a0", "#e0a030", "#4a78c8", "#8a5cb8", "#e58fb8", "#8a6242", "#8fc6ea", "#c3c04a",  # 0 to 9
@@ -20,6 +20,7 @@ TILE = .8                       # a tile's width and height, with the gap around
 GAP = .03
 BOTTOM = -.08                   # below the baseline
 STOP = .4                       # the stop sign, a square
+CROSS = .09                     # the cut-off sign's corners, along its sides
 DOT = .125                      # one of nine in a glyph, a small square
 DOTS_FROM = .05                 # from the left and from the baseline: so they're in the middle of the tiles' height
 FRAME = .05                     # its line, where there are no colours
@@ -117,6 +118,26 @@ def draw_stop_sign(font):
     font["glyf"][stop_sign].recalcBounds(font["glyf"])
     font["hmtx"][stop_sign] = (width, left)
     return [(stop_sign, HALTED_COLOUR)]
+
+
+def draw_cut_off_sign(font):
+    """A cross, as large as the stop sign and in the same place.  The clock's end looks like that too: it's there as the
+    machine runs, and never once it's done, so it's seen only if the shaper gives up halfway.  Their layers."""
+    em, width = font["head"].unitsPerEm, font["hmtx"][typed["."]][0]
+    size, middle = int(STOP * em), int((BOTTOM + TILE / 2) * em)
+    half, arm = size // 2, int(CROSS * em)
+    pen = TTGlyphPen(None)
+    outline = [(-half, half - arm), (-half, half), (arm - half, half), (0, arm), (half - arm, half), (half, half), (half, half - arm), (arm, 0)]
+    outline += [(-x, -y) for x, y in outline]
+    pen.moveTo((width // 2 + outline[0][0], middle + outline[0][1]))
+    for x, y in outline[1:]:
+        pen.lineTo((width // 2 + x, middle + y))
+    pen.closePath()
+    cross = pen.glyph()
+    cross.recalcBounds(font["glyf"])
+    for name in (cut_off, clock_end):
+        font["glyf"][name], font["hmtx"][name] = deepcopy(cross), (width, cross.xMin)
+    return {name: [(name, HEAD_COLOUR)] for name in (cut_off, clock_end)}
 
 
 def draw_dots(font):

@@ -25,6 +25,9 @@ One of those is on the page: 9 states and 3 symbols, by Turlough Neary and Damie
 runs a program on its tape that adds one to 1, and stops with 2 after 23,825 steps, in Chrome and Firefox too.
 `universal.py` has the machine, and writes such tapes.
 
+The page also has [Conway's Game of Life](https://behdad.org/two-ring/#life), and
+[Snake](https://behdad.org/two-ring/#snake) to play.  Those are machines too, and the font runs them.
+
 [What limits it](#what-limits-it) is not the font but the shaper: HarfBuzz, like
 others, stops a font that asks for too much work, on purpose, so that none can
 hang a program or use up its memory.
@@ -111,7 +114,7 @@ is allowed more work, so 0s at the end of the tape help:
 | as it is                                            |      1,012 |        16,368 |
 | with 400 more 0s                                    |     16,368 |       131,053 |
 
-**In Safari** it's CoreText that runs the font, with limits of its own.  They haven't been measured,
+**In Safari** it's Core Text that runs the font, with limits of its own.  They haven't been measured,
 so the numbers here aren't for it: it may get less far, or further.  It does run the universal machine
 of `universal.py` to its end, 23,825 steps.
 
@@ -153,7 +156,7 @@ What limits it, again in HarfBuzz:
 
 **Where it runs:** in HarfBuzz.  Chrome and Firefox drop `morx` from web fonts, and have no
 setting for it, but not from installed ones: with `dist/TwoRingAAT.ttf` installed, both run it.
-Whether Apple's CoreText takes it hasn't been tried; its shared tables lie outside the
+Whether Apple's Core Text takes it hasn't been tried; its shared tables lie outside the
 subtables, which HarfBuzz allows and others may not.
 
 **Why it can't be made universal:** `morx` isn't Turing complete, by its design, limits or no limits.
@@ -170,7 +173,7 @@ hold.  The idea was `DontAdvance` for the loop and insertion for the memory, and
 stack.  It would hold if a mark stayed with its glyph as others are put in before it: they'd go in at the far
 end and be read at the near one, and such a queue is as good as two stacks.  But a mark is a place in the
 text: mark `c`, put `a b` in before it, and then `X` at the mark, and HarfBuzz makes it `X a b c`, not
-`a b X c`.  CoreText is assumed to do the same; it hasn't been tried.
+`a b X c`.  Core Text is assumed to do the same; it hasn't been tried.
 
 [tweet]: https://x.com/behdadesfahbod/status/958065026262183936
 
@@ -223,7 +226,7 @@ It's Python, and writes the tables with [fontTools](https://github.com/fonttools
     python test-chrome.py                    # Chrome's pixels, against sim.py; needs Pillow
 
 Tried in HarfBuzz 11.5 and 15.2, Chrome and Firefox, and in Safari, whose shaper
-(CoreText) is another.  The tests are for HarfBuzz and Chrome only.
+(Core Text) is another.  The tests are for HarfBuzz and Chrome only.
 
 ## License
 

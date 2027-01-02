@@ -106,4 +106,5 @@ halted_tile = {(state, symbol): f"halted-tile.{state}{symbol}" for state in STAT
 DOTS = 9                                                                 # to a glyph, three by three
 dots = {count: f"dots.{count}" for count in range(1, DOTS + 1)}
 stop_sign = "stop"                                                       # after the clock, once the machine has halted
+cut_off = "cut-off"                                                      # or after !!, if it's over and the machine hasn't; clock_end looks the same
 nothing = "nothing"

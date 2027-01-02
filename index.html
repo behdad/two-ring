@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=block">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=b2269ee570) format("woff2"); font-display: block; }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=ee88e1c4f1) format("woff2"); font-display: block; }
 
 :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
@@ -328,7 +328,7 @@ dd code { white-space: nowrap; }
         <dt>: then 0 to 9</dt><dd>The tape, blank (0) as far as it needs to go. A &gt; goes before the cell to start on.</dd>
         <dt>. (dots)</dt><dd>One step for each. They’re shown nine to a letter, three by three, and those left once the machine has stopped aren’t.</dd>
         <dt>!</dt><dd>Run it, but for 512 steps at most. If it stops by then there’s a green square, and if not, you see how far it got. This is the one to use for most machines.</dd>
-        <dt>!!</dt><dd>Run it with no limit, for a machine that takes more than 512 steps and does stop. If it never stops, nor does the font: the browser cuts it off in the middle of its work, and what you see is <a href="#nonsense">nonsense</a>.</dd>
+        <dt>!!</dt><dd>Run it with no limit, for a machine that takes more than 512 steps and does stop. If it never stops, nor does the font: the browser cuts it off in the middle of its work, and what you see is a red ✕, and <a href="#nonsense">nonsense</a> or nothing before it.</dd>
       </dl>
     </div>
   </details>
@@ -357,7 +357,7 @@ dd code { white-space: nowrap; }
   <details>
     <summary><h3 id="your-own"><a href="#your-own" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>One of your own</h3></summary>
     <div>
-      <p>The smallest to start from is <code>1RA:00000000....</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed. Your machine stays in the page’s address, and the last button under the box copies a link to send to someone.</p>
+      <p>The smallest to start from is <code>1RA:00000000....</code>: on a 0 it writes 1 and goes right, and so on. Add what it should do on a 1, then a second state. If the tape is too short the font adds blank cells to it, but the history above looks best with all the cells typed. To change a tape that’s there, press <b>Show raw text</b> first, as the cursor can’t go in among the tiles. Your machine stays in the page’s address, and the last button under the box copies a link to send to someone.</p>
     </div>
   </details>
   <details>
@@ -428,9 +428,10 @@ dd code { white-space: nowrap; }
     <div><div class="cells"><b class="two">2</b><b>0</b></div>to its right</div>
   </div>
   <p>These are two stacks. To move right, the head puts the symbol it writes on the first, and takes the next one off the second; to move left, the other way round. So a step never has to go looking along the tape.</p>
+  <p>But the second stack is past all of the first. That’s where accents come in. A font says which of its glyphs are <i>marks</i>, to go on a letter, and a rule can skip those. Here the cells are marks, all but the top of the second stack. So to a rule that skips marks, that one is right next to the head, however long the tape.</p>
 
   <h3 id="how-step"><a href="#how-step" class="anchor">∞</a>3. It takes a step</h3>
-  <p>The head is a glyph for a state and the symbol read, such as A on 0. It needs its rule, which is somewhere before it among all the others. For each state and symbol there’s a lookup that ignores every glyph but those of that one rule (a <i>mark filtering set</i>), so to it the rule is right next to the head. The head turns into a glyph that has all of it, “write 1, go right, on to B”, and that one sets off the changes to the stacks.</p>
+  <p>The head is a glyph for a state and the symbol read, such as A on 0. It needs its rule, which is somewhere before it among all the others. For each state and symbol there’s a lookup that skips all marks but those of that one rule (a <i>mark filtering set</i>). The typed rules are marks too, so to it the rule is right next to the head. The head turns into a glyph that has all of it, “write 1, go right, on to B”, and that one sets off the changes to the stacks.</p>
 
   <h3 id="how-again"><a href="#how-again" class="anchor">∞</a>4. And again</h3>
   <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, for 65,536 steps. The last one runs all of those, and then itself. So the loop has no end in the font, only in the machine: once that has stopped, no rule matches and it’s over. Dots are used up on the way, 16 at a time, and it’s over too when there are none left. For a single <b>!</b> there’s a shorter loop, of 512 steps.</p>
@@ -459,7 +460,7 @@ dd code { white-space: nowrap; }
     <summary><h3 id="universal"><a href="#universal" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Is it really universal?</h3></summary>
     <div>
       <p>Yes. A universal Turing machine is one that takes the description of any other, with its tape, and does what that one would. Here the description is the line you type. That it has names for only 26 states and 10 symbols takes nothing away, as a small universal machine fits in that, and can take on any bigger one. There’s <a href="#inside">one to try</a>. And it goes on for as long as that machine does: with <b>!!</b> nothing in the font ends it but the machine.</p>
-      <p>HarfBuzz does, after a while. So we tried the same font in a HarfBuzz with its limits lifted. There it ran the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beaver</a> of two states and four symbols to its end, 3,932,964 steps, and left the right tape.</p>
+      <p>HarfBuzz does, after a while. So we tried the same font in a HarfBuzz with <a href="https://github.com/behdad/two-ring#what-limits-it">its limits lifted</a>. There it ran the <a href="https://en.wikipedia.org/wiki/Busy_beaver">Busy Beaver</a> of two states and four symbols to its end, 3,932,964 steps, and left the right tape.</p>
     </div>
   </details>
   <details>
@@ -477,7 +478,7 @@ dd code { white-space: nowrap; }
   <details>
     <summary><h3 id="nonsense"><a href="#nonsense" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Why do I see nonsense, or nothing?</h3></summary>
     <div>
-      <p>The browser’s shaper has had enough, and has stopped halfway. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
+      <p>The browser’s shaper has had enough, and has stopped halfway. Then there’s a red ✕ at the end of the line. Type fewer dots, or one <b>!</b> instead of two. Or more 0s at the end of the tape, as a longer line may take more work.</p>
     </div>
   </details>
   <details>
@@ -490,7 +491,7 @@ dd code { white-space: nowrap; }
   <details>
     <summary><h3 id="where"><a href="#where" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Where does it work?</h3></summary>
     <div>
-      <p>In Chrome and Firefox, which shape text with HarfBuzz, and in Safari, which does it with Apple’s Core Text. Those are two separate programs, and both run it, as all it needs is what the OpenType standard says. Only <a href="#limits">how far they go</a> isn’t the same. Programs that shape text with DirectWrite, on Windows, haven’t been tried.</p>
+      <p>In Chrome and Firefox, which shape text with HarfBuzz, and in Safari, which does it with Apple’s Core Text. Those are two separate programs, and both run it. Only <a href="#limits">how far they go</a> isn’t the same. On Windows too, Chrome, Edge and Firefox have HarfBuzz. Programs that leave it to Windows itself, to DirectWrite, haven’t been tried.</p>
     </div>
   </details>
   <details>

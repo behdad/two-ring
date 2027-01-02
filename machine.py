@@ -384,7 +384,8 @@ def carry_out_rule(layout, tape, use_up):
 # ---- Showing
 
 def put_stop_sign(layout):
-    """If the machine has halted, there's a sign of it after the clock."""
+    """If the machine has halted, there's a sign of it after the clock.  If it hasn't, and there's a !!, there's one of that:
+    it was cut off, as HarfBuzz has given up on the loop each time."""
     layout.run(layout.expand({tick: [], room: []}))         # those that are left, to have the clock's end next to the tape
     stopped = HALTED | {arriving[state, HALTS] for state in STATES}
     stop = layout.replace({clock_end: stop_sign})
@@ -393,6 +394,7 @@ def put_stop_sign(layout):
             Rule([stopped, RIGHT_TOPS, *bangs, {clock_end}], do=[(2 + len(bangs), stop)])
             for bangs in ([], [{bang}], [{two_bangs}, {typed["!"]}])
         ),
+        Rule([{clock_end}], before=[{two_bangs}, {typed["!"]}], do=[(0, layout.replace({clock_end: cut_off}))]),
         skip_marks=True,
     ))
 
