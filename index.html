@@ -21,7 +21,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Aleo:wght@600&family=Anton&family=PT+Sans:wght@400;700&display=block">
 <style>
-@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=ee88e1c4f1) format("woff2"); font-display: block; }
+@font-face { font-family: "Two Ring"; src: url(dist/TwoRing.woff2?v=a37d68dd14) format("woff2"); font-display: block; }
 
 :root { --accent: #c84e4e; --dark: #843542; --link: #ad4141; --ink: #333; --quiet: #777; --page: #fef7f7; --tint: #fbeaea; --line: #ecdcdc; }
 * { box-sizing: border-box; }
@@ -431,7 +431,7 @@ dd code { white-space: nowrap; }
   <p>But the second stack is past all of the first. That’s where accents come in. A font says which of its glyphs are <i>marks</i>, to go on a letter, and a rule can skip those. Here the cells are marks, all but the top of the second stack. So to a rule that skips marks, that one is right next to the head, however long the tape.</p>
 
   <h3 id="how-step"><a href="#how-step" class="anchor">∞</a>3. It takes a step</h3>
-  <p>The head is a glyph for a state and the symbol read, such as A on 0. It needs its rule, which is somewhere before it among all the others. For each state and symbol there’s a lookup that skips all marks but those of that one rule (a <i>mark filtering set</i>). The typed rules are marks too, so to it the rule is right next to the head. The head turns into a glyph that has all of it, “write 1, go right, on to B”, and that one sets off the changes to the stacks.</p>
+  <p>The head is a glyph for a state and the symbol read, such as A on 0. It needs its rule, which is somewhere before it among all the others. For each state and symbol there are two lookups that skip all marks but those of that one rule (a <i>mark filtering set</i>). The typed rules are marks too, so to these the rule is right next to the head. One finds the next state, and the other the rest. The head turns into a glyph that has all of it, “write 1, go right, on to B”, and that one sets off the changes to the stacks.</p>
 
   <h3 id="how-again"><a href="#how-again" class="anchor">∞</a>4. And again</h3>
   <p>One lookup takes a step. The next runs that one twice, the next runs <i>that</i> twice, and so on, for 65,536 steps. The last one runs all of those, and then itself. So the loop has no end in the font, only in the machine: once that has stopped, no rule matches and it’s over. Dots are used up on the way, 16 at a time, and it’s over too when there are none left. For a single <b>!</b> there’s a shorter loop, of 512 steps.</p>
@@ -453,7 +453,7 @@ dd code { white-space: nowrap; }
   <details>
     <summary><h3 id="ordinary"><a href="#ordinary" class="anchor">∞</a><svg viewBox="0 0 16 16"><path d="M5 2.5L10.5 8 5 13.5"/></svg>Is it an ordinary font?</h3></summary>
     <div>
-      <p>Yes, a standard OpenType font. The machine is in <code>GSUB</code>, the same table that ligatures are in, and the colours of the tiles are in <code>COLR</code> and <code>CPAL</code>. It has 19,750 glyphs, 1,200 lookups and some 50,000 rules, in 64 kB. It passes the <a href="https://github.com/khaledhosny/ots">OpenType Sanitizer</a>, the check that’s made for web fonts, with <code>GSUB</code> and all. (Chrome leaves that one out, so that it works there wouldn’t tell.) It needs no extension, no script and no setting.</p>
+      <p>Yes, a standard OpenType font. The machine is in <code>GSUB</code>, the same table that ligatures are in, and the colours of the tiles are in <code>COLR</code> and <code>CPAL</code>. It has 19,750 glyphs, 1,470 lookups and some 60,000 rules, in 67 kB. It passes the <a href="https://github.com/khaledhosny/ots">OpenType Sanitizer</a>, the check that’s made for web fonts, with <code>GSUB</code> and all. (Chrome leaves that one out, so that it works there wouldn’t tell.) It needs no extension, no script and no setting.</p>
     </div>
   </details>
   <details>
@@ -558,7 +558,7 @@ const MACHINES = [
     "2 states, 3 symbols, and universal: it can compute anything, from the right tape. Stephen Wolfram thought it likely, in A New Kind of Science, in 2002, and Alex Smith proved it in 2007. This tape is blank. It never stops, so Run shows how far it gets in 512 steps.",
     "It’s universal in <a href='https://en.wikipedia.org/wiki/Wolfram%27s_2-state_3-symbol_Turing_machine'>a weaker sense than usual</a>: it has no rule to stop, and needs a tape that’s filled in without end."],
   // From universal.py.  The machine has no use for those 0s, but HarfBuzz allows a longer line more work.
-  ["Neary and Woods’ universal machine", "1LA0RB2LC_0RC0RB2RB_0RC1RD2LA_1RI1RD2RD_0LF---2RH_1RD1LF2LF_2RD1LG2LG_0LG0LI2LH_1RE0LH0LA:2111211111111111111>10020020020000000020022002002000000000000000020022002002000000000000000020000000000000000000000000000000000220020020000000020000000000000000002200201001" + "0".repeat(1700),
+  ["Neary and Woods’ universal machine", "1LA0RB2LC_0RC0RB2RB_0RC1RD2LA_1RI1RD2RD_0LF---2RH_1RD1LF2LF_2RD1LG2LG_0LG0LI2LH_1RE0LH0LA:2111211111111111111>10020020020000000020022002002000000000000000020022002002000000000000000020000000000000000000000000000000000220020020000000020000000000000000002200201001" + "0".repeat(2100),
     "9 states, 3 symbols, and universal: it can compute anything, and stop when it’s done. What to compute is on its tape. Here that’s to add one to 1, in binary: 01 becomes 10. It takes 23,825 steps, so give it a moment.",
     "What you see is the left end of the tape. The 0 after the black squares was the last thing the machine read, and it wipes what it reads. The green disc and square are a long way to the right. More: <a href='#inside'>A machine in a machine</a>.",
     "!!", "Before: 01. After: 10. The seven black squares are its 1."],

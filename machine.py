@@ -292,42 +292,44 @@ def run_machine(layout, tape):
 def fetch_rule(layout):
     """The head turns into its rule: what to write, which way to move, and what's next.
 
-    The rule is somewhere before it, among all the others.  There's a lookup for each situation, that sees the
-    glyphs of that rule only, so to it they're right before the head.  But for that the lookups are the same, and
-    share a subtable.
+    The rule is somewhere before it, among all the others.  There are two lookups for each situation, that see
+    the glyphs of that rule only, so to them they're right before the head: one for what's next, and one for the rest.  But
+    for what they see they're the same for all situations, and share their subtables.
     """
-    fetch_write = {w: layout.replace({on: fetched_write[w] for on in HEADS}) for w in SYMBOLS}
-    fetch_move = {m: layout.replace({fetched_write[w]: fetched_move[w, m] for w in SYMBOLS}) for m in MOVES}
-    fetch_next = {
-        to: layout.replace({fetched_move[w, m]: fetched[(w, m, *to)] for w in SYMBOLS for m in MOVES}) for to in NEXTS
-    }
-
-    writes = {w: {rule_write[at, w] for at in SITUATIONS} for w in SYMBOLS}
-    moves = {m: {rule_move[at, m] for at in SITUATIONS} for m in MOVES}
+    # That's 52 rules to try at most, and then 20, where in one lookup it would be 1,040.  For each that it tries HarfBuzz looks
+    # back past all the typed rules in between, which takes time.  In three it would be fewer yet, but a rule that matches uses up
+    # some of HarfBuzz's budget, by how far back it is, and one that doesn't match doesn't.
     nexts = {
         (state, after): {(rule_next if after == GOES_ON else rule_next_halts)[at, state] for at in SITUATIONS}
         for state, after in NEXTS
     }
-    any_rule = layout.class_subtable(
-        [
-            Rule([HEADS], before=[writes[w], moves[m], nexts[to]], do=[(0, fetch_write[w]), (0, fetch_move[m]), (0, fetch_next[to])])
-            for to in NEXTS for m in MOVES for w in SYMBOLS
-        ],
-        match_classes=[HEADS],
-        before_classes=[*writes.values(), *moves.values(), *nexts.values()],
-    )
+    moves = {m: {rule_move[at, m] for at in SITUATIONS} for m in MOVES}
+    writes = {w: {rule_write[at, w] for at in SITUATIONS} for w in SYMBOLS}
+    any_next, with_next = frozenset().union(*nexts.values()), set(fetched_next.values())
+    fetch_next = {to: layout.replace({on: fetched_next[to] for on in HEADS}) for to in NEXTS}
+    fetch_rest = {(w, m): layout.replace({fetched_next[to]: fetched[(w, m, *to)] for to in NEXTS}) for w in SYMBOLS for m in MOVES}
+    parts = [
+        layout.class_subtable(
+            [Rule([HEADS], before=[nexts[to]], do=[(0, fetch_next[to])]) for to in NEXTS],
+            match_classes=[HEADS], before_classes=nexts.values(),
+        ),
+        layout.class_subtable(
+            [Rule([with_next], before=[writes[w], moves[m], any_next], do=[(0, fetch_rest[w, m])]) for m in MOVES for w in SYMBOLS],
+            match_classes=[with_next], before_classes=[*writes.values(), *moves.values(), any_next],
+        ),
+    ]
     fetch = {}
     for at in SITUATIONS:
         this_rule = {
             *(rule_write[at, w] for w in SYMBOLS), *(rule_move[at, m] for m in MOVES),
             *(rule_next[at, state] for state in STATES), *(rule_next_halts[at, state] for state in STATES),
         }
-        fetch[at] = layout.rules(any_rule, see_only=this_rule)
+        fetch[at] = [(0, layout.rules(part, see_only=this_rule)) for part in parts]
 
     # Still a head after that: there's no such rule, and the machine halts.
     no_rule = layout.replace({head[on]: halted[on] for on in head})
     return layout.class_rules(
-        [Rule([{head[at[0], at[1]]}], do=[(0, fetch[at]), (0, no_rule)]) for at in SITUATIONS],
+        [Rule([{head[at[0], at[1]]}], do=[*fetch[at], (0, no_rule)]) for at in SITUATIONS],
         match_classes=[{head[at[0], at[1]]} for at in SITUATIONS],
     )
 

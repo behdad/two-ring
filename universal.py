@@ -37,8 +37,8 @@ Program = namedtuple("Program", "symbols states rules")
 ADD_ONE = Program(2, 2, {(1, 1): (2, 2), (1, 2): (1, 1)})
 
 # 0s for the far end of the tape.  The machine has no use for them, but the longer the line the more work HarfBuzz allows it.
-# Chrome 158 needs 1,450 to add one to 01.  Anything that takes more steps needs more: 4,000 are enough for 011.
-ROOM = 1700
+# Chrome 158 needs 1,750 to add one to 01.  Anything that takes more steps needs more: 4,000 are enough for 011.
+ROOM = 2100
 
 
 def mirrored_rules():

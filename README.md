@@ -66,8 +66,9 @@ This is the `GSUB` font, so OpenType Layout.
    nearest cell first, and the tape right of it.  A move is a push on one
    and a pop off the other, so all of a step starts at the head.
 3. A step looks back from the head for its rule.  All that's typed is marks,
-   and there's a lookup for each state and symbol whose mark filtering set
-   has only that rule's glyphs, so it sees no other.  They share a subtable.
+   and there are two lookups for each state and symbol whose mark filtering set
+   has only that rule's glyphs, so they see no other: one for the next state, and
+   one for the rest.  They share their subtables.
 4. The loop is a lookup that takes 65,536 steps, and then calls itself.  It has no
    end but the machine's: once the head has stopped, no rule matches.  The 65,536
    are by a lookup that calls the one below it twice, and so on down.  (Calling

@@ -81,8 +81,7 @@ paused = {(state, symbol): f"paused.{state}.{symbol}" for state in STATES for sy
 seeking = {symbol: f"seeking.{symbol}" for symbol in TAPE_SYMBOLS}
 
 # The head as it fetches its rule, a part at a time, and then has all of it.
-fetched_write = {symbol: f"fetched.{symbol}" for symbol in SYMBOLS}
-fetched_move = {(symbol, move): f"fetched.{symbol}{move}" for symbol in SYMBOLS for move in MOVES}
+fetched_next = {to: f"fetched.{to[0]}.{to[1]}" for to in NEXTS}
 fetched = {(symbol, move, *to): f"fetched.{symbol}{move}{to[0]}.{to[1]}" for symbol in SYMBOLS for move in MOVES for to in NEXTS}
 
 colon_base = "colon.base"                                                # the colon in the rewind, when it has to be found
@@ -94,7 +93,7 @@ room = "room"                                                            # with 
 
 ordinary = [
     *lifted.values(), *right_top.values(), *arriving.values(), *head.values(), *halted.values(), *paused.values(), *seeking.values(),
-    *fetched_write.values(), *fetched_move.values(), *fetched.values(), colon_base, tick, bang, two_bangs, clock_end, room,
+    *fetched_next.values(), *fetched.values(), colon_base, tick, bang, two_bangs, clock_end, room,
 ]
 
 
